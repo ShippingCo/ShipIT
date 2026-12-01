@@ -125,16 +125,19 @@
 .console-scope-single { margin: 0; font-size: 15px; line-height: 20px; color: var(--console-ink-muted); }
 
 /* ============================================================
-   Ocean SaaS finish (21st.dev theme) — see styles/ocean.css for the why.
+   OpenClaw finish (21st.dev theme) — the frame and the rail.
    Kept here because this sheet loads with the console and would otherwise
-   override the same rules written anywhere earlier.
+   override the same rules written anywhere earlier. The controls themselves
+   (buttons, fields, cards) live in styles/system.css.
    ============================================================ */
-/* ---------- The frame and the sheet ---------- */
+/* ---------- The frame and the sheet ----------
+   On a desktop the rail and the frame around the page are one zinc plane, and the
+   work sits on a white sheet inset 8px from the window (shadcn's "inset" sidebar). */
 @media (min-width: 1021px) {
   .shell.console-frame {
     --console-rail: var(--grey-100);
-    --console-rail-hover: rgba(24, 24, 27, 0.055);
-    --console-hairline: rgba(12, 10, 9, 0.08);
+    --console-rail-hover: rgba(9, 9, 11, 0.05);
+    --console-hairline: rgba(9, 9, 11, 0.08);
     background: var(--grey-100);
   }
   .shell.console-frame .drawer-pane { background: transparent; border-right: 0; }
@@ -153,31 +156,30 @@
   .shell.console-frame .appbar { border-bottom-color: var(--console-hairline); }
 }
 
-/* ---------- The rail ---------- */
+/* ---------- The rail ----------
+   OpenClaw's sidebar accent: the destination you are on sits on the indigo wash
+   with indigo ink, the same pair the theme uses for a selected menu row. */
 .console-frame .drawer-item { color: var(--grey-700); }
 .console-frame .drawer-item > .msym { color: var(--grey-600); }
 .console-frame .drawer-item:is(:hover, :focus-visible) { background: var(--console-rail-hover); color: var(--text); }
 .console-frame .drawer-item.active,
 .console-frame .drawer-item.active:hover {
-  background: var(--surface); color: var(--text); font-weight: 600;
-  box-shadow: 0 0 0 1px rgba(12, 10, 9, 0.07), 0 1px 3px rgba(12, 10, 9, 0.08);
+  background: var(--blue-100); color: var(--blue-800); font-weight: 600; box-shadow: none;
 }
 .console-frame .drawer-item.active > .msym { color: var(--accent); }
-.console-frame .drawer-item.active .count { background: var(--blue-50); border-color: var(--blue-200); color: var(--blue-800); }
-.console-frame .console-group-label { color: var(--grey-600); font-weight: 550; }
-.console-frame .drawer-head .avatar {
-  background: linear-gradient(160deg, var(--blue-500), var(--blue-800));
-  color: #fff; box-shadow: var(--shadow-accent);
-}
+.console-frame .drawer-item.active .count { background: #fff; border-color: var(--blue-200); color: var(--blue-800); }
+.console-frame .console-group-label { color: var(--grey-600); font-weight: 500; }
+.console-frame .drawer-head .avatar { background: var(--accent); color: #fff; box-shadow: none; }
 
-/* New booking: the one blue on the rail, with a top light so it reads as a key. */
+/* New booking: the one filled action on the rail. */
 .console-frame .console-create {
-  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0) 60%);
-  box-shadow: var(--shadow-accent);
+  min-height: 44px; padding: 10px 16px; border-radius: var(--radius-md);
+  background: var(--accent); background-image: none; box-shadow: 0 1px 2px rgba(9, 9, 11, 0.05);
+  font-weight: 500;
 }
-.console-frame .console-create:hover { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 1px 2px rgba(0, 70, 115, 0.3), 0 8px 18px -6px rgba(0, 105, 168, 0.6); }
+.console-frame .console-create:hover { background: var(--blue-700); box-shadow: 0 1px 2px rgba(9, 9, 11, 0.05); }
 
-/* ---------- Search in the app bar ---------- */
-.console-frame .appbar-search { box-shadow: 0 1px 2px rgba(12, 10, 9, 0.05); }
+/* ---------- The app bar: the search and back button are controls like any other ---------- */
+.console-frame .appbar-search { min-height: 44px; border-radius: var(--radius-md); border-color: var(--border-strong); box-shadow: 0 1px 2px rgba(9, 9, 11, 0.05); font-size: 15px; color: var(--text-secondary); }
 .console-frame .appbar-search .searchbar-kbd { font-family: var(--font-mono); }
-
+.console-frame .appbar .iconbtn { width: 44px; height: 44px; border-radius: var(--radius-md); }

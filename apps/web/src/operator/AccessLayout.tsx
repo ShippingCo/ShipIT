@@ -18,13 +18,13 @@ const chapters = [
 /** Each stage holds for this long before the parcel moves on, unless a person has picked one. */
 const STAGE_MS = 7000;
 
-/** The mark, in the Ocean SaaS blue: a parcel's three layers, lit from above. */
+/** The mark, in the OpenClaw indigo: a parcel's three layers, lit from above. */
 export function ParcelMark() {
   const id = useId().replace(/:/g, '');
   return <svg viewBox="0 0 40 40" width="36" height="36" fill="none" aria-hidden="true" className="parcel-mark">
     <defs>
       <linearGradient id={id} x1="0" y1="0" x2="0" y2="40" gradientUnits="userSpaceOnUse">
-        <stop offset="0" stopColor="#0081c6"/><stop offset="1" stopColor="#004673"/>
+        <stop offset="0" stopColor="#6575db"/><stop offset="1" stopColor="#4652be"/>
       </linearGradient>
     </defs>
     <rect width="40" height="40" rx="11" fill={`url(#${id})`}/>
@@ -36,7 +36,7 @@ export function ParcelMark() {
 /**
  * What the software does, as the route a parcel takes across the country.
  *
- * The panel is deep water: the Ocean SaaS blue at its darkest, with a dotted map of the
+ * The panel is OpenClaw's dark ground lit with its indigo, with a dotted map of the
  * subcontinent (RouteMap). One parcel at a time is booked in one city and delivered in another,
  * and at every stage the customer's WhatsApp update appears beside the city it happened in,
  * without anyone at the shop sending it. The stage moves on its own every seven seconds, or the

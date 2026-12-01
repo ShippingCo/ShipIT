@@ -30,18 +30,18 @@
 @media (min-width:768px) { .public-menu-button { display:none; } }
 
 /* The drawn scenes need the dark ground they were drawn for (operator/access-illustrations.tsx). */
-/* The same deep water as the sign-in panel (Ocean SaaS blue at its darkest), so the drawings
-   sit on one ground wherever they appear. */
+/* The same ground as the sign-in panel (OpenClaw's dark palette), so the drawings sit on one
+   ground wherever they appear. */
 .public-scene {
-  border-radius:20px; padding:clamp(20px,3vw,32px); color:#f1f9fe;
+  border-radius:20px; padding:clamp(20px,3vw,32px); color:#fafafa;
   background:
-    radial-gradient(70% 60% at 80% 0%, rgb(0 129 198 / .38), transparent 70%),
-    linear-gradient(180deg, #002640, var(--blue-950) 70%);
-  box-shadow:inset 0 0 0 1px rgb(190 226 255 / .10), 0 24px 48px -28px rgb(0 24 43 / .6);
+    radial-gradient(70% 60% at 80% 0%, rgb(89 104 217 / .36), transparent 70%),
+    linear-gradient(180deg, #12141a, #0d0e12 70%);
+  box-shadow:inset 0 0 0 1px rgb(255 255 255 / .08), 0 24px 48px -28px rgb(9 9 11 / .5);
 }
 .public-scene .access-scene { width:100%; height:auto; aspect-ratio:16/11; }
-.public-scene-name { font-size:15px; line-height:21px; font-weight:600; color:var(--blue-300); letter-spacing:.01em; }
-.public-scene-step { display:grid; place-items:center; width:28px; height:28px; border:1px solid rgb(190 226 255 / .3); border-radius:999px; font-size:15px; }
+.public-scene-name { font-size:15px; line-height:21px; font-weight:600; color:#b1bdf6; letter-spacing:.01em; }
+.public-scene-step { display:grid; place-items:center; width:28px; height:28px; border:1px solid rgb(255 255 255 / .24); border-radius:999px; font-size:15px; }
 
 .public-section { scroll-margin-top:64px; }
 

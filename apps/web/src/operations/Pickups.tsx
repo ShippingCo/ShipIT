@@ -99,7 +99,7 @@ export function Queue({source,canDecide}:{source:PickupSource;canDecide:boolean}
    :absent?<Empty title="Pickups over WhatsApp are not set up"
      body="Customers can only ask for a pickup once this shop's WhatsApp number is connected. Nothing is missing from this screen."/>
    :page.phase==='error'?<Failure label="Pickup requests are unavailable." retry={page.reload}/>
-   :rows.length===0?<Empty title={bucket==='waiting'?'✓ Nothing waiting':bucket==='agreed'?'Nothing agreed yet':'Nothing turned down'}
+   :rows.length===0?<Empty title={bucket==='waiting'?'Nothing waiting':bucket==='agreed'?'Nothing agreed yet':'Nothing turned down'}
      body={bucket==='waiting'?'When a customer asks to be collected from, their request appears here.':'Requests move here once you have answered them.'}/>
    :<RecordTable mobile="stack" label="Pickup requests" caption="Open a request to see where it is and answer it."
      rows={rows} rowKey={p=>p.id} selectedKey={selected} columns={[

@@ -9,7 +9,7 @@ html { -webkit-text-size-adjust: 100%; }
 
 body {
   font-family: var(--font-sans);
-  font-feature-settings: 'ss01' 0, 'cv11' 1;
+  font-feature-settings: 'cv11', 'ss03';
   background: var(--md-background);
   color: var(--md-on-surface);
   font-size: 14px;
@@ -21,7 +21,7 @@ body {
 
 #root { min-height: 100vh; }
 
-/* Geist's figures are proportional by default; anything that lines up in a column wants them even. */
+/* Inter's figures are proportional by default; anything that lines up in a column wants them even. */
 .num, table, .kpi-value, .value-xl, .t-figure { font-variant-numeric: tabular-nums; }
 
 button { font-family: inherit; border: none; background: none; color: inherit; cursor: pointer; font-size: inherit; }

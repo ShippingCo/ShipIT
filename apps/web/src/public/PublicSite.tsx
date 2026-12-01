@@ -115,14 +115,15 @@ function PlanCard({plan}: {plan: Plan}) {
     </span>
     <div className="flex flex-col gap-1.5 pt-1">
       <h3 id={titleId} className="m-0 text-[24px] font-semibold leading-8 tracking-[-0.02em] text-foreground">{plan.name}</h3>
-      <p className="m-0 text-[15px] leading-[22px] text-[var(--text-secondary)]">{plan.summary}</p>
+      {/* Two lines tall whatever the summary's length, so both cards' rows below line up. */}
+      <p className="m-0 min-h-[44px] text-[15px] leading-[22px] text-[var(--text-secondary)]">{plan.summary}</p>
     </div>
     <div className="border-y border-border py-5">
       {available
         ? <><p className="m-0 text-[26px] font-semibold leading-8 tracking-[-0.02em] text-foreground">{priceNotSet.label}</p>
-            <p className="m-0 mt-1.5 text-[15px] leading-[22px] text-[var(--text-secondary)]">{priceNotSet.detail}</p></>
+            <p className="m-0 mt-1.5 min-h-[66px] text-[15px] leading-[22px] text-[var(--text-secondary)]">{priceNotSet.detail}</p></>
         : <><p className="m-0 text-[26px] font-semibold leading-8 tracking-[-0.02em] text-[var(--text-secondary)]">No price yet</p>
-            <p className="m-0 mt-1.5 text-[15px] leading-[22px] text-[var(--text-secondary)]">No price, features or billing have been set for this plan, so it cannot be chosen or bought yet.</p></>}
+            <p className="m-0 mt-1.5 min-h-[66px] text-[15px] leading-[22px] text-[var(--text-secondary)]">No price, features or billing have been set for this plan, so it cannot be chosen or bought yet.</p></>}
     </div>
     {available && <div>
       <p className="m-0 mb-3 text-[15px] font-semibold text-foreground">What your shop can use</p>
@@ -141,7 +142,7 @@ function PlanCard({plan}: {plan: Plan}) {
 }
 
 export function PricingPlans() {
-  return <div className="grid grid-cols-1 gap-8 md:grid-cols-2 md:gap-5">
+  return <div className="grid grid-cols-1 gap-8 md:grid-cols-2 md:gap-4">
     {plans.map(plan => <PlanCard key={plan.id} plan={plan}/>)}
   </div>;
 }
@@ -158,9 +159,10 @@ function SectionHead({id, kicker, title, lead}: {id: string; kicker: string; tit
 
 export function PublicFooter() {
   return <footer className="border-t border-border bg-background">
-    <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-8 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+    <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-8 sm:flex-row sm:items-start sm:justify-between sm:px-6">
       <div className="flex flex-col gap-1"><Brand/><p className="m-0 text-[15px] text-[var(--text-secondary)]">Courier counter software for Indian courier shops.</p></div>
-      <nav aria-label="Footer" className="flex flex-wrap gap-1">
+      {/* The links' own 12px padding is taken back, so their words sit on the content edge. */}
+      <nav aria-label="Footer" className="-ml-3 flex flex-wrap gap-1 sm:-mr-3 sm:ml-0">
         <Link to="/pricing" className={action.quiet}>Pricing</Link>
         <Link to="/sign-in" className={action.quiet}>Sign in</Link>
       </nav>
@@ -256,7 +258,7 @@ export default function PublicSite({visitor, section}: {visitor: Visitor; sectio
         <div className="mx-auto flex max-w-4xl flex-col items-center gap-5 px-4 py-14 text-center sm:px-6 md:py-20">
           <h2 id="start-title" className="m-0 text-balance text-[clamp(24px,3vw,32px)] font-bold leading-tight tracking-[-0.03em] text-foreground">Ready to set up your shop?</h2>
           <p className="m-0 max-w-xl text-[17px] leading-7 text-[var(--text-secondary)]">Verify your phone or email, name your business and first branch, review, and open your counter.</p>
-          <div className="flex flex-wrap justify-center gap-3">
+          <div className="flex w-full flex-col items-stretch gap-3 sm:w-auto sm:flex-row sm:justify-center">
             <Link to="/start/individual" className={action.primary}>Set up your shop<Msym name="arrow_forward"/></Link>
             <Link to={signIn.to} className={action.secondary}>{visitor === 'signed_out' || visitor === 'checking' ? 'I already have an account' : signIn.label}</Link>
           </div>

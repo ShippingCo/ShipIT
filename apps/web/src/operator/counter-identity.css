@@ -1,8 +1,8 @@
 /* The pre-sign-in page: the form on the left, the route a parcel takes on the right.
  *
- * Theme: the 21st.dev "Ocean SaaS" palette (tokens.css). The form side is the theme's white,
- * lit by one faint ocean glow and a fading grid, with one column at a reading width. All the
- * character lives in the panel: the ocean blue at its darkest, a dotted map of the
+ * Theme: the 21st.dev "OpenClaw" palette (tokens.css). The form side is the theme's white,
+ * lit by one faint indigo glow and a fading grid, with one column at a reading width. All the
+ * character lives in the panel: OpenClaw's dark ground, a dotted map of the
  * subcontinent, and one parcel at a time crossing it while the customer's WhatsApp updates
  * arrive beside the cities they happen in.
  *
@@ -13,21 +13,23 @@
  * the stages below it), which is the one place text may scale with the picture. */
 .access-layout {
   --access-ink:var(--text); --access-blue:var(--accent);
-  --panel-ground:var(--blue-950);
-  --panel-text:#f1f9fe; --panel-muted:rgb(224 241 255 / .74); --panel-quiet:rgb(190 226 255 / .5);
-  --panel-line:rgb(190 226 255 / .16); --panel-parcel:var(--amber-400);
+  /* OpenClaw's dark palette: #0d0e12 ground, #12141a card, indigo #5968d9, lavender
+     #9b94ff and cyan #36bfce from its chart colours. */
+  --panel-ground:#0d0e12;
+  --panel-text:#fafafa; --panel-muted:rgb(250 250 250 / .72); --panel-quiet:rgb(161 161 170 / .7);
+  --panel-line:rgb(255 255 255 / .12); --panel-dot:#9b94ff; --panel-trail:#9b94ff; --panel-parcel:#36bfce;
   position:relative; isolation:isolate;
   min-height:100svh; box-sizing:border-box;
   display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.08fr); grid-template-rows:auto 1fr;
   padding:clamp(12px,1.4vw,20px); gap:0 clamp(24px,3.4vw,56px);
   background:var(--surface); color:var(--access-ink);
 }
-/* The form side's light: one ocean glow from the top corner and a grid that fades out before it
+/* The form side's light: one indigo glow from the top corner and a grid that fades out before it
  * reaches the form, so the white still reads as white where the reading happens. */
 .access-layout::before {
   content:''; position:absolute; inset:0 auto 0 0; width:52%; z-index:-1; pointer-events:none;
   background:
-    radial-gradient(60% 42% at 8% 0%, rgb(0 129 198 / .10), transparent 72%),
+    radial-gradient(60% 42% at 8% 0%, rgb(89 104 217 / .10), transparent 72%),
     linear-gradient(to right, rgb(12 10 9 / .045) 1px, transparent 1px) 0 0 / 44px 44px,
     linear-gradient(to bottom, rgb(12 10 9 / .045) 1px, transparent 1px) 0 0 / 44px 44px;
   -webkit-mask-image:radial-gradient(90% 60% at 0% 0%, #000 20%, transparent 70%);
@@ -39,12 +41,12 @@
   font-size:1.3rem; font-weight:700; letter-spacing:-.045em; color:inherit; text-decoration:none;
 }
 .access-brand:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
-.parcel-mark { flex:none; filter:drop-shadow(0 1px 1px rgb(0 70 115 / .3)) drop-shadow(0 6px 12px rgb(0 105 168 / .28)); }
+.parcel-mark { flex:none; filter:drop-shadow(0 1px 1px rgb(9 9 11 / .18)) drop-shadow(0 4px 10px rgb(89 104 217 / .28)); }
 .access-task { display:grid; place-items:center; min-width:0; padding:24px clamp(8px,3vw,40px) 56px; }
 /* The form, and under it the one line that leads somewhere else (plans, or back to sign-in). */
 .access-task-stack { display:grid; justify-items:stretch; gap:24px; width:100%; max-width:408px; min-width:0; }
 .access-after { margin:0; padding-top:18px; border-top:1px solid var(--grey-200); font-size:15px; line-height:22px; color:var(--text-secondary); }
-.access-after a { font-weight:600; color:var(--text-link); text-decoration:underline; text-decoration-color:var(--blue-200); text-underline-offset:4px; }
+.access-after a { font-weight:600; color:var(--text-link); text-decoration:underline; text-decoration-color:var(--blue-300); text-underline-offset:4px; }
 .access-after a:hover { text-decoration-color:currentColor; }
 
 /* The page's one entrance: the form settles in while the map's network draws itself. */
@@ -62,16 +64,16 @@
   display:flex; flex-direction:column; gap:clamp(12px,2vh,24px);
   border-radius:24px; padding:clamp(24px,3vw,48px) clamp(24px,3.2vw,56px) clamp(24px,3vw,44px);
   background:
-    radial-gradient(70% 55% at 78% 8%, rgb(0 129 198 / .42), transparent 70%),
-    radial-gradient(60% 50% at 0% 100%, rgb(0 105 168 / .30), transparent 70%),
-    linear-gradient(180deg, #002640, var(--panel-ground) 62%);
+    radial-gradient(70% 55% at 78% 4%, rgb(89 104 217 / .38), transparent 70%),
+    radial-gradient(55% 45% at 0% 100%, rgb(140 89 217 / .22), transparent 70%),
+    linear-gradient(180deg, #12141a, var(--panel-ground) 62%);
   color:var(--panel-text);
-  box-shadow:inset 0 0 0 1px rgb(190 226 255 / .10), 0 24px 48px -24px rgb(0 24 43 / .6);
+  box-shadow:inset 0 0 0 1px rgb(255 255 255 / .08), 0 24px 48px -24px rgb(9 9 11 / .5);
 }
 /* A hairline of light along the top edge, as on glass. */
 .access-panel::before {
   content:''; position:absolute; inset:0 0 auto; height:1px; z-index:1;
-  background:linear-gradient(90deg, transparent, rgb(190 226 255 / .45), transparent);
+  background:linear-gradient(90deg, transparent, rgb(155 148 255 / .5), transparent);
 }
 .panel-stage { position:relative; flex:1 1 auto; min-height:0; display:grid; place-items:center; }
 .panel-copy { position:relative; flex:none; display:grid; gap:18px; }
@@ -83,20 +85,20 @@
 /* ---- The map ---- */
 .route-map { display:block; width:100%; height:100%; max-height:58vh; overflow:visible; }
 /* Dots: one zero-length dash per unit, round caps, so each run of land is a row of dots. */
-.route-map-land { fill:none; stroke:var(--blue-300); stroke-opacity:.42; stroke-width:.5; stroke-linecap:round; stroke-dasharray:0 1; }
-.route-map-network path { fill:none; stroke:rgb(190 226 255 / .26); stroke-width:.14; stroke-dasharray:1; stroke-dashoffset:0; }
-.route-map-cities circle { fill:var(--blue-200); fill-opacity:.75; }
+.route-map-land { fill:none; stroke:var(--panel-dot); stroke-opacity:.36; stroke-width:.5; stroke-linecap:round; stroke-dasharray:0 1; }
+.route-map-network path { fill:none; stroke:rgb(155 148 255 / .3); stroke-width:.14; stroke-dasharray:1; stroke-dashoffset:0; }
+.route-map-cities circle { fill:#d9defb; fill-opacity:.8; }
 
-/* The parcel's route: drawn by RouteMap as it travels, from ocean light to the parcel's amber. */
+/* The parcel's route: drawn by RouteMap as it travels, from lavender to the parcel's cyan. */
 .route-map-trail { fill:none; stroke-width:.34; stroke-linecap:round; stroke-dasharray:1; stroke-dashoffset:1; }
-.route-map-trail-start { stop-color:var(--blue-300); }
+.route-map-trail-start { stop-color:var(--panel-trail); }
 .route-map-trail-end { stop-color:var(--panel-parcel); }
-.route-map-node { fill:var(--panel-ground); stroke:var(--blue-200); stroke-width:.3; transition:fill 400ms ease, stroke 400ms ease; }
+.route-map-node { fill:var(--panel-ground); stroke:#d9defb; stroke-width:.3; transition:fill 400ms ease, stroke 400ms ease; }
 .route-map-ring { fill:none; stroke:var(--panel-parcel); stroke-width:.2; opacity:0; transform-box:fill-box; transform-origin:center; }
 .route-map-journey.is-stage-0 .is-origin .route-map-node,
 .route-map-journey.is-stage-2 .is-destination .route-map-node { fill:var(--panel-parcel); stroke:#fff; }
-.route-map-journey.is-stage-1 .is-origin .route-map-node { fill:var(--blue-300); }
-.route-map-journey.is-stage-2 .is-origin .route-map-node { fill:var(--blue-300); }
+.route-map-journey.is-stage-1 .is-origin .route-map-node { fill:var(--panel-trail); }
+.route-map-journey.is-stage-2 .is-origin .route-map-node { fill:var(--panel-trail); }
 .route-map-parcel-glow { fill:var(--panel-parcel); opacity:.22; }
 .route-map-parcel-core { fill:var(--panel-parcel); stroke:#fff; stroke-width:.22; }
 .route-map-journey.is-stage-2 .route-map-parcel { opacity:0; transition:opacity 500ms ease 200ms; }
@@ -105,7 +107,7 @@
 .route-map-update-card { fill:#fff; filter:drop-shadow(0 3px 4px rgb(0 0 0 / .25)) drop-shadow(0 16px 24px rgb(0 0 0 / .35)); }
 .route-map-update-icon { fill:#008069; }
 .route-map-update-tick { fill:none; stroke:#fff; stroke-width:3.6; stroke-linecap:round; stroke-linejoin:round; }
-.route-map-update-ticks { fill:none; stroke:var(--blue-500); stroke-width:2.6; stroke-linecap:round; stroke-linejoin:round; }
+.route-map-update-ticks { fill:none; stroke:#53bdeb; stroke-width:2.6; stroke-linecap:round; stroke-linejoin:round; }
 .route-map-update-title { font:600 15px var(--font-sans); letter-spacing:-.2px; fill:var(--text); }
 .route-map-update-note { font:500 12px var(--font-sans); fill:var(--text-secondary); }
 .route-map-update { transform-box:fill-box; transform-origin:center top; }
@@ -123,7 +125,7 @@
 @keyframes route-pulse { 0% { opacity:.9; transform:scale(.35); } 100% { opacity:0; transform:scale(1.25); } }
 @keyframes route-update-in { from { opacity:0; transform:translateY(-8px) scale(.94); } }
 
-/* ---- The stages: three stops on one line, the leg behind the parcel in amber ---- */
+/* ---- The stages: three stops on one line, the leg behind the parcel in cyan ---- */
 .route {
   --route-at:0; position:relative; list-style:none; margin:0; padding:0;
   display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px;
@@ -134,7 +136,7 @@
 }
 .route::before { background:var(--panel-line); }
 .route::after {
-  background:linear-gradient(90deg, var(--blue-300), var(--panel-parcel));
+  background:linear-gradient(90deg, var(--panel-trail), var(--panel-parcel));
   transform-origin:left; transform:scaleX(calc(var(--route-at) / 2));
   transition:transform 650ms cubic-bezier(.3,.7,.2,1);
 }
@@ -149,8 +151,8 @@
   border:2px solid var(--panel-quiet); background:var(--panel-ground);
   transition:border-color 300ms ease, background-color 300ms ease, box-shadow 300ms ease;
 }
-.route-stop.is-reached .route-node { border-color:var(--blue-300); background:var(--blue-300); }
-.route-stop.is-now .route-node { border-color:#fff; background:var(--panel-parcel); box-shadow:0 0 0 6px rgb(255 184 70 / .2); }
+.route-stop.is-reached .route-node { border-color:var(--panel-trail); background:var(--panel-trail); }
+.route-stop.is-now .route-node { border-color:#fff; background:var(--panel-parcel); box-shadow:0 0 0 6px rgb(54 191 206 / .22); }
 .route-name { font-size:16px; line-height:22px; font-weight:600; letter-spacing:-.01em; color:var(--panel-muted); transition:color 300ms ease; }
 .route-stop.is-now .route-name, .route-pick:hover .route-name { color:#fff; }
 .route-caption { margin:0; min-height:42px; max-width:52ch; font-size:15px; line-height:21px; color:var(--panel-muted); text-wrap:pretty; }
@@ -174,7 +176,7 @@
   .access-layout::before { width:100%; height:60vh; }
   .access-brand { justify-self:stretch; padding:14px clamp(16px,5vw,42px); border-radius:0; border-bottom:1px solid var(--grey-200); }
   .access-task { place-items:start center; padding:clamp(24px,5vh,48px) clamp(16px,5vw,42px) 32px; }
-  .access-panel { grid-area:auto; margin:0 clamp(12px,3vw,24px); padding:22px 18px 20px; gap:14px; border-radius:20px; }
+  .access-panel { grid-area:auto; margin:0 clamp(16px,5vw,42px); padding:22px 18px 20px; gap:14px; border-radius:20px; }
   .panel-stage { height:min(78vw, 420px); margin-bottom:8px; }
   .route-map { max-height:none; }
   .panel-headline { font-size:22px; }

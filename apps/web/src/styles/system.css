@@ -1,0 +1,461 @@
+/* ============================================================
+   ShippingCo component system — the shared controls, on 21st.dev recipes
+   ============================================================
+
+   One definition each for the button, the field, the card and the page frame, so
+   every screen draws them the same way. An audit of every console screen found
+   buttons at seven corner radii (square to pill) and five weights, fields at 44,
+   46, 56 and 60px, label gaps from 4 to 8px, card padding from 17 to 30px and
+   page titles at two sizes and four positions. Those came from forty sheets each
+   restating a control; this sheet ends that.
+
+   Sources, all from 21st.dev:
+   - Button: Origin UI "Button" (21st.dev/@originui/components/button) — 8px radius,
+     medium weight, a 1px contact shadow, hover one step lighter, outline hover on
+     the accent wash, a 2px focus outline at 70% offset by 2px.
+   - Field: Origin UI "Input" (21st.dev/@originui/components/input) — 8px radius,
+     input-coloured border, contact shadow, 12px side padding, focus border in the
+     ring colour with a 3px ring at 20%.
+   - Field layout: shadcn studio "Form Layout" (21st.dev/@clevision/components/
+     shadcn-studio-form-layout-02) — label, control and description 8px apart,
+     fields 24px apart, actions right-aligned 12px apart.
+   - Card: shadcn Card — 12px radius, hairline, soft shadow, 24px inside.
+   - Colour: the "OpenClaw" theme in tokens.css.
+
+   Two of this product's own rules sit on top and are not negotiable: no text a
+   person must read below 15px, nothing tappable below 44px. So the controls are
+   the recipes above at 44px tall rather than the catalogue's 36px.
+
+   How it wins: every rule is scoped to :is(#root, [role="dialog"]) — the React mount, and
+   the dialogs it portals outside it — which carries an id's weight, so it outranks the
+   screen sheets (which never use an id) whatever order they load in. It is loaded
+   from BusinessShell after every screen's own sheet as well. Change a control
+   HERE; a screen sheet may place a control, never restyle one.
+
+   What it never sets: `display` or a control's outer `margin`. Screens show and hide
+   controls by size and with the hidden attribute, and place them with margins; an
+   id-scoped rule would overrule both.
+   ============================================================ */
+
+:root {
+  --control-h: 44px;
+  --ring: 0 0 0 3px rgb(89 104 217 / 0.2);
+  --ring-danger: 0 0 0 3px rgb(220 38 38 / 0.18);
+  --shadow-xs: 0 1px 2px rgb(9 9 11 / 0.05);
+  --field-gap: 8px;      /* label → control → description */
+  --form-gap: 24px;      /* field → field */
+  --card-pad: 24px;
+  --page-gap: 24px;      /* section → section on a page */
+}
+@media (max-width: 700px) {
+  :root { --card-pad: 16px; --form-gap: 20px; --page-gap: 20px; }
+}
+
+/* =====================================================================
+   BUTTON
+   ===================================================================== */
+:is(#root, [role="dialog"]) .btn {
+  position: relative; align-items: center; justify-content: center; gap: 8px;
+  box-sizing: border-box; height: auto; min-height: var(--control-h); max-width: 100%;
+  padding: 11px 16px; border: 1px solid transparent; border-radius: var(--radius-md);
+  font-family: inherit; font-size: 15px; line-height: 20px; font-weight: 500; letter-spacing: -0.006em;
+  white-space: nowrap; text-align: center; text-decoration: none; vertical-align: middle;
+  box-shadow: none; cursor: pointer; overflow: hidden;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, box-shadow 150ms ease, transform 100ms ease;
+}
+:is(#root, [role="dialog"]) .btn::before { display: none; }
+:is(#root, [role="dialog"]) .btn .msym { flex: none; font-size: 18px; line-height: 1; }
+:is(#root, [role="dialog"]) .btn:focus-visible { outline: 2px solid rgb(89 104 217 / 0.7); outline-offset: 2px; }
+:is(#root, [role="dialog"]) .btn:active:not(:disabled) { transform: translateY(1px); }
+:is(#root, [role="dialog"]) .btn:disabled, :is(#root, [role="dialog"]) .btn[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; box-shadow: none; transform: none; }
+@media (max-width: 640px) { :is(#root, [role="dialog"]) .btn { white-space: normal; } }
+@media (prefers-reduced-motion: reduce) { :is(#root, [role="dialog"]) .btn { transition: none; } #root .btn:active:not(:disabled) { transform: none; } }
+
+/* default — the one filled action on a screen */
+:is(#root, [role="dialog"]) .btn-filled { background: var(--accent); color: #fff; box-shadow: var(--shadow-xs); }
+:is(#root, [role="dialog"]) .btn-filled:hover:not(:disabled) { background: var(--blue-700); }
+/* outline — every secondary action */
+:is(#root, [role="dialog"]) :is(.btn-outlined, .btn-tonal, .btn-elevated) { background: #fff; color: var(--text); border-color: var(--border-strong); box-shadow: var(--shadow-xs); }
+:is(#root, [role="dialog"]) :is(.btn-outlined, .btn-tonal, .btn-elevated):hover:not(:disabled) { background: var(--blue-100); border-color: var(--blue-200); color: var(--blue-800); }
+/* ghost — inline and tertiary actions */
+:is(#root, [role="dialog"]) .btn-text { background: transparent; color: var(--accent); padding-inline: 12px; box-shadow: none; }
+:is(#root, [role="dialog"]) .btn-text:hover:not(:disabled) { background: var(--blue-100); color: var(--blue-800); }
+/* destructive and outcome colours */
+:is(#root, [role="dialog"]) .btn-danger { background: var(--danger); color: #fff; box-shadow: var(--shadow-xs); }
+:is(#root, [role="dialog"]) .btn-danger:hover:not(:disabled) { background: #b91c1c; }
+:is(#root, [role="dialog"]) .btn-success { background: var(--success); color: #fff; box-shadow: var(--shadow-xs); }
+:is(#root, [role="dialog"]) .btn-success:hover:not(:disabled) { background: #166534; }
+:is(#root, [role="dialog"]) .btn-wa { background: #008069; color: #fff; box-shadow: var(--shadow-xs); }
+:is(#root, [role="dialog"]) .btn-wa:hover:not(:disabled) { background: #006e5a; }
+/* sizes: small keeps the 44px floor and gives up padding instead */
+:is(#root, [role="dialog"]) .btn-sm { padding-inline: 12px; }
+:is(#root, [role="dialog"]) .btn-lg { min-height: 48px; padding-inline: 24px; font-size: 16px; }
+:is(#root, [role="dialog"]) .btn-block { width: 100%; }
+
+/* Icon button: a 44px square, quiet until pointed at. */
+:is(#root, [role="dialog"]) .iconbtn {
+  align-items: center; justify-content: center; flex: none;
+  width: var(--control-h); height: var(--control-h); min-height: var(--control-h); padding: 0;
+  border: 0; border-radius: var(--radius-md); background: transparent; color: var(--text-secondary);
+  transition: background-color 150ms ease, color 150ms ease;
+}
+:is(#root, [role="dialog"]) .iconbtn::before { display: none; }
+:is(#root, [role="dialog"]) .iconbtn:hover:not(:disabled) { background: var(--state-hover); color: var(--text); }
+:is(#root, [role="dialog"]) .iconbtn:focus-visible { outline: 2px solid rgb(89 104 217 / 0.7); outline-offset: 2px; }
+:is(#root, [role="dialog"]) .iconbtn .msym { font-size: 20px; }
+:is(#root, [role="dialog"]) .iconbtn-filled { background: var(--accent); color: #fff; }
+:is(#root, [role="dialog"]) .iconbtn-filled:hover:not(:disabled) { background: var(--blue-700); color: #fff; }
+
+/* A run of actions: one gap everywhere, and every action the same height. */
+:is(#root, [role="dialog"]) :is(.ops-actions, .workspace-header-actions, .finance-section-actions, .workspace-state-actions, .ops-toolbar) {
+  flex-wrap: wrap; align-items: center; gap: 12px;
+}
+
+/* =====================================================================
+   FIELD
+   ===================================================================== */
+:is(#root, [role="dialog"]) .tf { position: relative; flex-direction: column; gap: var(--field-gap); min-width: 0; }
+:is(#root, [role="dialog"]) .tf .tf-label,
+:is(#root, [role="dialog"]) .tf.float .tf-label,
+:is(#root, [role="dialog"]) .tf:focus-within .tf-label {
+  position: static; transform: none; z-index: auto; max-width: 100%;
+  margin: 0; padding: 0; background: transparent; pointer-events: auto;
+  font-size: 15px; line-height: 20px; font-weight: 500; letter-spacing: -0.006em; color: var(--text);
+  white-space: normal; overflow: visible; text-overflow: clip; transition: none;
+}
+:is(#root, [role="dialog"]) .tf.err .tf-label { color: var(--text); }
+:is(#root, [role="dialog"]) .tf .tf-box { position: relative; z-index: auto; min-width: 0; }
+
+:is(#root, [role="dialog"]) .tf :is(input, select, textarea),
+:is(#root, [role="dialog"]) .ops-page :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]), select, textarea) {
+  box-sizing: border-box; width: 100%; max-width: 100%; min-width: 0;
+  height: var(--control-h); min-height: var(--control-h); margin: 0; padding: 0 12px;
+  border: 1px solid var(--border-strong); border-radius: var(--radius-md);
+  background-color: #fff; box-shadow: var(--shadow-xs);
+  font-family: inherit; font-size: 15px; line-height: 20px; font-weight: 400; color: var(--text);
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+:is(#root, [role="dialog"]) .tf textarea, :is(#root, [role="dialog"]) .ops-page textarea {
+  height: auto; min-height: 96px; padding: 10px 12px; line-height: 22px; resize: vertical;
+}
+:is(#root, [role="dialog"]) .tf select, :is(#root, [role="dialog"]) .ops-page select { appearance: none; -webkit-appearance: none; cursor: pointer; padding-right: 40px; }
+:is(#root, [role="dialog"]) .tf :is(input, textarea)::placeholder, :is(#root, [role="dialog"]) .ops-page :is(input, textarea)::placeholder { color: var(--grey-500); opacity: 1; }
+:is(#root, [role="dialog"]) .tf :is(input, select, textarea):hover:not(:disabled):not(:focus),
+:is(#root, [role="dialog"]) .ops-page :is(input, select, textarea):hover:not(:disabled):not(:focus) { border-color: var(--grey-400); }
+:is(#root, [role="dialog"]) .tf :is(input, select, textarea):focus,
+:is(#root, [role="dialog"]) .ops-page :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea):focus {
+  outline: none; border-color: var(--accent); box-shadow: var(--ring);
+}
+:is(#root, [role="dialog"]) .tf.err :is(input, select, textarea),
+:is(#root, [role="dialog"]) :is(input, select, textarea)[aria-invalid="true"] { border-color: var(--danger); }
+:is(#root, [role="dialog"]) .tf.err :is(input, select, textarea):focus,
+:is(#root, [role="dialog"]) :is(input, select, textarea)[aria-invalid="true"]:focus { border-color: var(--danger); box-shadow: var(--ring-danger); }
+:is(#root, [role="dialog"]) .tf :is(input, select, textarea):disabled,
+:is(#root, [role="dialog"]) .ops-page :is(input, select, textarea):disabled {
+  opacity: 1; background-color: var(--grey-50); color: var(--text-secondary); border-color: var(--border); box-shadow: none; cursor: not-allowed;
+}
+:is(#root, [role="dialog"]) .tf .tf-help {
+  align-items: flex-start; gap: 6px; margin: 0; padding: 0;
+  font-size: 15px; line-height: 20px; font-weight: 400; color: var(--text-secondary);
+}
+:is(#root, [role="dialog"]) .tf.err .tf-help { color: var(--danger); font-weight: 500; }
+:is(#root, [role="dialog"]) .tf .tf-help .msym { flex: none; font-size: 18px; line-height: 20px; }
+:is(#root, [role="dialog"]) .tf .tf-trail { position: absolute; top: 50%; right: 12px; transform: translateY(-50%); color: var(--text-secondary); pointer-events: none; }
+:is(#root, [role="dialog"]) .tf .tf-trail .msym { font-size: 20px; }
+:is(#root, [role="dialog"]) .tf:focus-within select ~ .tf-trail { transform: translateY(-50%) rotate(180deg); }
+:is(#root, [role="dialog"]) .tf.has-trail :is(input, select) { padding-right: 40px; }
+:is(#root, [role="dialog"]) .tf input[type="date"], :is(#root, [role="dialog"]) .tf input[type="datetime-local"], :is(#root, [role="dialog"]) .tf input[type="time"] { font-variant-numeric: tabular-nums; }
+
+/* A label written straight into a form, outside a field component. */
+:is(#root, [role="dialog"]) :is(.ops-form, .ops-form-grid) > label:not(.tf):not(:has(> input[type="checkbox"], > input[type="radio"])) {
+  gap: var(--field-gap); font-size: 15px; line-height: 20px; font-weight: 500; color: var(--text);
+}
+
+/* Checkbox and radio: an 18px box, centred on the first line of its label. */
+:is(#root, [role="dialog"]) input[type="checkbox"], :is(#root, [role="dialog"]) input[type="radio"] { width: 18px; height: 18px; margin: 0; flex: none; accent-color: var(--accent); cursor: pointer; }
+:is(#root, [role="dialog"]) label:has(> input[type="checkbox"]):not([hidden]), :is(#root, [role="dialog"]) label:has(> input[type="radio"]):not([hidden]) {
+  display: inline-flex; align-items: center; gap: 10px; min-height: var(--control-h); line-height: 20px; cursor: pointer;
+}
+
+/* A form's grid: one column gap and one row gap, so fields sit on a shared grid. */
+:is(#root, [role="dialog"]) :is(.ops-form, .ops-form-grid, .form-grid) { gap: var(--form-gap); }
+:is(#root, [role="dialog"]) .ops-form-grid { column-gap: var(--form-gap); row-gap: 20px; }
+
+/* A button that ends a row of fields lines up with the fields, not with their labels. */
+:is(#root, [role="dialog"]) :is(.workspace-filterbar, .ops-form-row, .finance-search-row) { align-items: flex-end; gap: 12px; }
+:is(#root, [role="dialog"]) .workspace-filterbar > :is(.btn, button) { align-self: flex-end; margin-top: 0; }
+
+/* =====================================================================
+   CARD
+   ===================================================================== */
+:is(#root, [role="dialog"]) .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-rest); }
+:is(#root, [role="dialog"]) :is(.card-pad, .ops-card) { padding: var(--card-pad); }
+:is(#root, [role="dialog"]) .card-head { align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding: 16px var(--card-pad); border-bottom: 1px solid var(--border); }
+
+/* =====================================================================
+   PAGE FRAME — one position and one size for every page title
+   ===================================================================== */
+:is(#root, [role="dialog"]) .operator-workspace.ops-workspace { padding: 32px 32px 48px; gap: var(--page-gap); max-width: none; }
+/* Screens wrapped in the older .page block brought their own 28px/36px padding as well:
+   eight of them had the frame's padding switched off to make room for it, and two (the
+   dashboard and New booking) got both. The frame pads every screen; .page pads none. */
+:is(#root, [role="dialog"]) .operator-workspace .page { padding-top: 0; padding-inline: 0; padding-bottom: 0; max-width: none; margin: 0; }
+/* New booking owned a 28px/36px gutter of its own and switched the frame's off; now the
+   frame pads it like every other screen. */
+:is(#root, [role="dialog"]) .operator-workspace .booking-counter-page { padding: 0; max-width: none; margin: 0; }
+:is(#root, [role="dialog"]) .operator-workspace .booking-counter-page > .page { padding-bottom: 70px; }
+@media (max-width: 1080px) { :is(#root, [role="dialog"]) .operator-workspace .booking-counter-page > .page { padding-bottom: 104px; } }
+@media (max-width: 1100px) { :is(#root, [role="dialog"]) .operator-workspace.ops-workspace { padding-inline: 24px; } }
+@media (max-width: 700px) { :is(#root, [role="dialog"]) .operator-workspace.ops-workspace { padding: 20px 16px 40px; } }
+/* Top-aligned, so a title sits at the same height whether or not the page has a
+   description or actions; the actions are nudged up 4px so a 44px button centres on
+   the 36px title line. */
+:is(#root, [role="dialog"]) .workspace-page-header { flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 16px 24px; margin: 0; padding: 0; }
+:is(#root, [role="dialog"]) :is(.workspace-page-header, .booking-page-heading, .board-head) h1 { margin: 0; font-size: 28px; line-height: 36px; font-weight: 600; letter-spacing: -0.025em; color: var(--text); }
+:is(#root, [role="dialog"]) .booking-counter-page .booking-page-heading { margin: 0 0 var(--page-gap); align-items: center; }
+:is(#root, [role="dialog"]) .workspace-page-description { margin: 4px 0 0; max-width: 72ch; font-size: 15px; line-height: 22px; color: var(--text-secondary); }
+:is(#root, [role="dialog"]) .workspace-header-actions { padding: 0; margin: -4px 0 0; }
+@media (max-width: 700px) { :is(#root, [role="dialog"]) :is(.workspace-page-header, .booking-page-heading, .board-head) h1 { font-size: 24px; line-height: 32px; } }
+
+:is(#root, [role="dialog"]) .workspace-section-header { flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 16px; margin: 0 0 16px; }
+:is(#root, [role="dialog"]) .workspace-section-header h2 { margin: 0; font-size: 17px; line-height: 24px; font-weight: 600; letter-spacing: -0.012em; }
+:is(#root, [role="dialog"]) .workspace-section-header h3 { margin: 0; font-size: 16px; line-height: 22px; font-weight: 600; }
+:is(#root, [role="dialog"]) .workspace-section-header .ops-note { margin: 2px 0 0; }
+
+/* =====================================================================
+   SEGMENTED SWITCH — shadcn Tabs: a zinc track, the chosen item a white tile
+   ===================================================================== */
+:is(#root, [role="dialog"]) .workspace-view-switch { gap: 3px; padding: 3px; border-radius: 11px; background: var(--grey-100); box-shadow: inset 0 0 0 1px var(--border); }
+:is(#root, [role="dialog"]) .workspace-view-switch > button {
+  min-height: var(--control-h); padding: 0 14px; border: 0; border-radius: var(--radius-md);
+  font-size: 15px; line-height: 20px; font-weight: 500; color: var(--text-secondary); background: transparent; box-shadow: none;
+}
+:is(#root, [role="dialog"]) .workspace-view-switch > button:hover:not(:disabled):not([aria-pressed="true"]) { color: var(--text); background: rgb(255 255 255 / 0.6); }
+:is(#root, [role="dialog"]) .workspace-view-switch > button[aria-pressed="true"] { background: #fff; color: var(--text); font-weight: 500; box-shadow: 0 1px 2px rgb(9 9 11 / 0.08), 0 0 0 1px rgb(9 9 11 / 0.04); }
+
+/* =====================================================================
+   STATUS BADGE — one pill
+   ===================================================================== */
+:is(#root, [role="dialog"]) :is(.pill, .workspace-status, .ops-pill) {
+  align-items: center; gap: 6px; width: fit-content;
+  padding: 2px 10px; border: 1px solid transparent; border-radius: 999px;
+  font-size: 15px; line-height: 20px; font-weight: 500; letter-spacing: 0; white-space: nowrap;
+}
+
+/* =====================================================================
+   NOTICE — 8px radius like every control, 12px 16px inside
+   ===================================================================== */
+:is(#root, [role="dialog"]) :is(.ops-alert, .ops-success, .ops-uncertain, .workspace-command-state) { padding: 12px 16px; border-radius: var(--radius-md); }
+
+/* =====================================================================
+   TYPE DETAILS
+   ===================================================================== */
+:is(#root, [role="dialog"]) :is(.ops-mono, .mono, code, kbd) { font-family: var(--font-mono); }
+
+/* =====================================================================
+   SEARCH AND FILTER CONTROLS — fields and buttons, so they look like them
+   ===================================================================== */
+/* The search bar was a 46px pill beside 44px, 8px-cornered fields. */
+:is(#root, [role="dialog"]) .searchbar {
+  height: var(--control-h); min-height: var(--control-h); padding: 0 6px 0 12px; gap: 8px;
+  border: 1px solid var(--border-strong); border-radius: var(--radius-md); background: #fff; box-shadow: var(--shadow-xs);
+}
+:is(#root, [role="dialog"]) .searchbar:focus-within { border-color: var(--accent); box-shadow: var(--ring); }
+:is(#root, [role="dialog"]) .searchbar > .msym { font-size: 20px; color: var(--text-secondary); }
+:is(#root, [role="dialog"]) .searchbar input { height: 40px; min-height: 40px; border: 0; box-shadow: none; padding: 0; background: transparent; font-size: 15px; }
+:is(#root, [role="dialog"]) .searchbar input:focus { box-shadow: none; }
+:is(#root, [role="dialog"]) :is(.toolbar, .pkg-toolbar) { gap: 12px; }
+@media (min-width: 701px) { :is(#root, [role="dialog"]) :is(.toolbar, .pkg-toolbar) { align-items: center; } }
+/* The date filter is an outline button. */
+:is(#root, [role="dialog"]) .datefilter-btn {
+  height: var(--control-h); min-height: var(--control-h); padding: 0 14px; gap: 8px;
+  border: 1px solid var(--border-strong); border-radius: var(--radius-md); background: #fff; box-shadow: var(--shadow-xs);
+  font-size: 15px; font-weight: 500; color: var(--text);
+}
+:is(#root, [role="dialog"]) .datefilter-btn:hover { background: var(--blue-100); border-color: var(--blue-200); color: var(--blue-800); }
+:is(#root, [role="dialog"]) .datefilter-btn.on { background: var(--blue-100); border-color: var(--blue-200); color: var(--blue-800); }
+/* Filter chips stay pills (a chip is a toggle, not an action) but share one size and one
+   selected look: the theme's accent wash, as on the rail. */
+:is(#root, [role="dialog"]) :not(.pkg-tabs) > .fchip {
+  min-height: var(--control-h); padding: 0 14px; gap: 8px; border: 1px solid var(--border-strong); border-radius: 999px;
+  background: #fff; box-shadow: var(--shadow-xs); font-size: 15px; line-height: 20px; font-weight: 500; color: var(--text-secondary);
+}
+:is(#root, [role="dialog"]) :not(.pkg-tabs) > .fchip:hover { background: var(--grey-50); color: var(--text); }
+:is(#root, [role="dialog"]) :not(.pkg-tabs) > .fchip.on { background: var(--blue-100); border-color: var(--blue-200); color: var(--blue-800); box-shadow: none; }
+
+/* =====================================================================
+   TABLE HEADERS — one style for every table: sentence case, 15px, medium
+   ===================================================================== */
+:is(#root, [role="dialog"]) :is(.record-table, .ops-table, .tbl, .pkg-tbl) thead th {
+  height: 44px; padding-block: 0; background: var(--grey-50); border-bottom: 1px solid var(--border);
+  font-size: 15px; line-height: 20px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--text-secondary);
+  white-space: nowrap; vertical-align: middle;
+}
+:is(#root, [role="dialog"]) .pkg-sort { text-transform: none; letter-spacing: 0; font-weight: 500; }
+
+/* =====================================================================
+   SEGMENTED CHOICE — an outline button group (Origin UI "Button group")
+   One outline, 8px corners like a button, hairline dividers, the choice on the
+   accent wash. Used where the options are few and always visible (Cash now /
+   UPI now / To Pay, kg / g).
+   ===================================================================== */
+:is(#root, [role="dialog"]) .seg { border: 1px solid var(--border-strong); border-radius: var(--radius-md); background: #fff; box-shadow: var(--shadow-xs); overflow: hidden; }
+:is(#root, [role="dialog"]) .seg-btn {
+  min-height: calc(var(--control-h) - 2px); padding: 0 16px; gap: 6px; border: 0; border-right: 1px solid var(--border-strong);
+  background: #fff; color: var(--text-secondary); font-size: 15px; line-height: 20px; font-weight: 500;
+}
+:is(#root, [role="dialog"]) .seg-btn:last-child { border-right: 0; }
+:is(#root, [role="dialog"]) .seg-btn:hover:not(.on) { background: var(--grey-50); color: var(--text); }
+:is(#root, [role="dialog"]) .seg-btn.on { background: var(--blue-100); color: var(--blue-800); font-weight: 600; }
+:is(#root, [role="dialog"]) .seg-btn:focus-visible { outline: 2px solid rgb(89 104 217 / 0.7); outline-offset: -2px; }
+
+/* =====================================================================
+   MONEY PAGES — the page header is a header, like everywhere else
+   Their title sat inside a raised card behind a 48px icon, so it landed 97px to
+   the right of every other page's title. The header is now flat, and whatever the
+   intro holds under it (a customer search, a notice) follows at the page rhythm.
+   ===================================================================== */
+:is(#root, [role="dialog"]) main.money-workspace .finance-workspace-intro {
+  gap: 20px; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none;
+}
+:is(#root, [role="dialog"]) .workspace-page-header.has-mark { justify-content: space-between; gap: 16px 24px; }
+:is(#root, [role="dialog"]) .workspace-page-header > .workspace-page-mark { display: none; }
+:is(#root, [role="dialog"]) main.money-workspace .workspace-page-header h1 { font-size: 28px; line-height: 36px; }
+@media (max-width: 700px) { :is(#root, [role="dialog"]) main.money-workspace .workspace-page-header h1 { font-size: 24px; line-height: 32px; } }
+
+/* =====================================================================
+   EMPTY STATES INSIDE A CARD — a soft well, never a second bordered box
+   ===================================================================== */
+:is(#root, [role="dialog"]) .card :is(.ops-state, .ph-box, .empty) { border: 0; border-radius: var(--radius-md); background: var(--grey-50); box-shadow: none; }
+
+/* A view switch with more options than fit on a phone becomes a 2-column grid
+   instead of a strip that runs off the screen. */
+@media (max-width: 640px) {
+  :is(#root, [role="dialog"]) .workspace-view-switch:not([hidden]) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
+  :is(#root, [role="dialog"]) .workspace-view-switch > button { white-space: normal; text-align: center; }
+}
+
+/* A button beside a field lines up with the field, not with the field's label. The
+   offset is one 20px label line plus the 8px label gap; it is a top offset rather than
+   bottom alignment so a helper line under the field does not drag the button down. */
+:is(#root, [role="dialog"]) :is(.finance-inline-form, .logistics-lookup-search) { align-items: flex-start; }
+:is(#root, [role="dialog"]) :is(.finance-inline-form, .logistics-lookup-search) > .btn { margin: 28px 0 0; align-self: flex-start; }
+@media (max-width: 600px) { :is(#root, [role="dialog"]) :is(.finance-inline-form, .logistics-lookup-search) > .btn { margin-top: 0; } }
+/* Money pages: Refresh sits level with the page's own action, top-aligned like the header. */
+:is(#root, [role="dialog"]) main.money-workspace .finance-workspace-intro > :is(.data-refresh, .finance-account-create) { align-self: start; margin-top: -4px; }
+
+/* =====================================================================
+   DISCLOSURE — one marker for every "show more": a chevron at the right edge
+   that turns over when open. Screens had a chevron, a "+"/"−", or nothing at all.
+   ===================================================================== */
+:is(#root, [role="dialog"]) .operator-workspace details > summary { list-style: none; gap: 8px; cursor: pointer; }
+:is(#root, [role="dialog"]) .operator-workspace details > summary::-webkit-details-marker { display: none; }
+:is(#root, [role="dialog"]) .operator-workspace details > summary::after {
+  content: ""; flex: none; width: 7px; height: 7px; margin: -4px 4px 0 auto;
+  border: 0; border-right: 2px solid var(--text-secondary); border-bottom: 2px solid var(--text-secondary);
+  transform: rotate(45deg); transition: transform 150ms ease; font-size: 0;
+}
+:is(#root, [role="dialog"]) .operator-workspace details[open] > summary::after { transform: rotate(-135deg); margin-top: 4px; }
+
+/* Phones: field text at 16px, so iOS does not zoom the page when a field takes focus. */
+@media (max-width: 700px) {
+  :is(#root, [role="dialog"]) .tf :is(input, select, textarea),
+  :is(#root, [role="dialog"]) .ops-page :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea),
+  :is(#root, [role="dialog"]) .searchbar input { font-size: 16px; }
+}
+
+/* =====================================================================
+   EMPTY, LOADING AND ERROR STATES — one look for both components
+   The page used two: a 48px outlined square with 6px gaps (.empty) and a 52px grey
+   circle with 15px gaps (.ops-state), and their sentences ended on one-word lines.
+   ===================================================================== */
+:is(#root, [role="dialog"]) .empty { gap: 0; padding: 40px 24px; }
+:is(#root, [role="dialog"]) :is(.empty .empty-icon, .workspace-state-icon) {
+  width: 48px; height: 48px; margin: 0 0 16px; border: 0; border-radius: 999px;
+  background: var(--grey-100); color: var(--text-secondary);
+}
+:is(#root, [role="dialog"]) :is(.empty .empty-icon, .workspace-state-icon) .msym { font-size: 24px; }
+:is(#root, [role="dialog"]) .ops-state { gap: 0; padding: 40px 24px; }
+:is(#root, [role="dialog"]) .ops-state > .workspace-state-icon { margin-bottom: 16px; }
+:is(#root, [role="dialog"]) :is(.empty h4, .ops-state h2) { margin: 0; font-size: 17px; line-height: 24px; font-weight: 600; color: var(--text); }
+:is(#root, [role="dialog"]) :is(.empty p, .ops-state p) { margin: 4px auto 0; max-width: 56ch; font-size: 15px; line-height: 22px; color: var(--text-secondary); text-wrap: balance; }
+:is(#root, [role="dialog"]) .empty > :is(.btn, button, a) { margin-top: 16px; }
+:is(#root, [role="dialog"]) .ops-state .workspace-state-actions { margin-top: 16px; }
+
+/* =====================================================================
+   TABLES — a right-aligned column is right-aligned in its header too, and a row
+   holding a 44px control is not padded to 73px around it
+   ===================================================================== */
+:is(#root, [role="dialog"]) :is(.tbl, .ops-table, .record-table, .pkg-tbl) :is(th, td):is(.ta-r, .record-numeric) { text-align: right; }
+:is(#root, [role="dialog"]) :is(.tbl, .ops-table, .record-table) td:has(> :is(.btn, button, label.check, .check)) { padding-block: 6px; }
+
+/* =====================================================================
+   THE RAIL — every box on it shares one 12px inset
+   The select, New booking, the active pill and the dividers sat at 9, 18, 20 and
+   10px from the edge.
+   ===================================================================== */
+:is(#root, [role="dialog"]) .console-frame .drawer-head { padding-inline: 12px; }
+:is(#root, [role="dialog"]) .console-frame .console-scope { padding: 12px 12px 4px; }
+:is(#root, [role="dialog"]) .console-frame .console-create { margin: 12px 12px 14px; }
+:is(#root, [role="dialog"]) .console-frame .console-navigation { padding: 4px 12px 24px; }
+:is(#root, [role="dialog"]) .console-frame .drawer-foot { padding-inline: 12px; }
+:is(#root, [role="dialog"]) .console-frame .console-group-label { margin-inline: 12px; }
+/* The list scrolls under the profile footer; its last rows fade instead of being cut. */
+:is(#root, [role="dialog"]) .console-frame .console-navigation { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent); }
+
+/* =====================================================================
+   THE APP BAR — its controls line up with the page's content edges
+   ===================================================================== */
+@media (min-width: 1021px) {
+  /* The search ends on the content's right edge (32px), and a leading back arrow's glyph
+     sits on its left edge (32px less the button's 12px inset). */
+  :is(#root, [role="dialog"]) .console-frame .appbar { padding-inline: 32px; }
+  :is(#root, [role="dialog"]) .console-frame .appbar:has(> .iconbtn:not(.burger)) { padding-left: 20px; }
+}
+@media (max-width: 1020px) {
+  :is(#root, [role="dialog"]) .console-frame .appbar { padding-inline: 4px 16px; }
+  :is(#root, [role="dialog"]) .console-frame .appbar-search { width: 44px; min-width: 44px; height: 44px; padding: 0; justify-content: center; }
+}
+@media (max-width: 700px) { :is(#root, [role="dialog"]) .console-frame .appbar { padding-inline: 4px 16px; } }
+
+/* The dashboard's range switch is the same switch as every other: a zinc track, the
+   chosen option a white tile, the same weight chosen or not (so nothing shifts). */
+:is(#root, [role="dialog"]) .segmented { gap: 3px; padding: 3px; border-radius: 11px; background: var(--grey-100); box-shadow: inset 0 0 0 1px var(--border); }
+:is(#root, [role="dialog"]) .segmented button { min-height: var(--control-h); padding: 0 14px; border-radius: var(--radius-md); font-size: 15px; font-weight: 500; color: var(--text-secondary); }
+:is(#root, [role="dialog"]) .segmented button:hover:not([aria-pressed="true"]) { background: rgb(255 255 255 / 0.6); color: var(--text); }
+:is(#root, [role="dialog"]) .segmented button[aria-pressed="true"] { background: #fff; color: var(--text); font-weight: 500; box-shadow: 0 1px 2px rgb(9 9 11 / 0.08), 0 0 0 1px rgb(9 9 11 / 0.04); }
+
+/* A table drawn inside a card does not draw a second border of its own. */
+:is(#root, [role="dialog"]) .card > :is(.tbl-wrap, .ops-table-wrap, .record-table-region) { border: 0; border-radius: inherit; box-shadow: none; }
+
+/* Sentences under fields and in cards break evenly instead of leaving one word alone. */
+:is(#root, [role="dialog"]) :is(.tf-help, .workspace-page-description, .ops-note, .board-card-title p, .chart-caption) { text-wrap: pretty; }
+
+/* Every page wrapped in the older .page block spaces its blocks the same way as the frame:
+   24px apart, set by the page rather than by margins each block brought with it (Receipts'
+   toolbar sat 4px under its title; its More button sat on the table). */
+:is(#root, [role="dialog"]) .operator-workspace .page:not(.booking-counter-page > .page) { display: flex; flex-direction: column; gap: var(--page-gap); }
+:is(#root, [role="dialog"]) .operator-workspace .page:not(.booking-counter-page > .page) > * { margin-block: 0; }
+/* A lone button in a page's column sits at its natural width (Load more, More receipts). */
+:is(#root, [role="dialog"]) .operator-workspace .page:not(.booking-counter-page > .page) > :is(.btn, button, a.btn) { align-self: flex-start; }
+
+/* =====================================================================
+   DIALOG — shadcn Dialog: 16px corners, the modal shadow, a 20px title, actions
+   12px apart. Dialogs are portaled outside #root, which is why every rule in this
+   sheet is scoped to :is(#root, [role="dialog"]).
+   ===================================================================== */
+.dialog[role="dialog"] { border-radius: var(--radius-xl); padding: 24px; box-shadow: var(--shadow-modal); }
+:is(#root, [role="dialog"]) .dlg-title { margin-bottom: 20px; font-size: 20px; line-height: 28px; font-weight: 600; letter-spacing: -0.012em; align-items: center; }
+:is(#root, [role="dialog"]) .dlg-title > h2 { margin: 0; font: inherit; }
+:is(#root, [role="dialog"]) .dlg-title .iconbtn { margin: -8px -10px -8px 0; }
+:is(#root, [role="dialog"]) .dlg-actions { gap: 12px; margin-top: 24px; }
+@media (max-width: 700px) { .dialog[role="dialog"] { padding: 20px 16px; } }
+
+/* =====================================================================
+   GROUP LABELS — sentence case, like every heading in the console
+   (tracked capitals were left on a handful: "BAGS TO LOAD", report trend labels…)
+   ===================================================================== */
+:is(#root, [role="dialog"]) :is(.field-legend, .daily-eyebrow, .ps-section h3, .trend-fig span, .workspace-navigation-label) {
+  text-transform: none; letter-spacing: 0;
+}
+:is(#root, [role="dialog"]) .field-legend { font-size: 15px; line-height: 20px; font-weight: 600; color: var(--text); }

@@ -40,9 +40,10 @@ function AutomationFeed({api,source,cases,roles}:{api:ScopedApi;source:Messaging
  function open(event:React.MouseEvent<HTMLButtonElement>,next:Selection){trigger.current=event.currentTarget;setSelection(next);setNotice('');}
  function handled(){setSelection(null);queue.reload();setNotice('Marked as handled.');}
  return <div className="page live-automation">
-  <PageHeader title="Messages"/>
-  <div className="page-actions"><DataRefresh buttonRef={refresh} disabled={locked}
-   resource={{phase:history.phase==='loading'||queue.phase==='loading'?'loading':'ready',reload:()=>{queue.reload();history.reload();setNotice('');}}}/></div>{notice&&<p role="status">{notice}</p>}
+  {/* Refresh sits in the header, beside the title, as on every other screen. */}
+  <PageHeader title="Messages" actions={<DataRefresh buttonRef={refresh} disabled={locked}
+   resource={{phase:history.phase==='loading'||queue.phase==='loading'?'loading':'ready',reload:()=>{queue.reload();history.reload();setNotice('');}}}/>}/>
+  {notice&&<p role="status">{notice}</p>}
  {canSupport&&<><h2 className="section-label"><span className="sec-ic"><Msym name="support_agent"/></span>Needs a person<span className="count-note">{queue.phase==='loading'?'Loading…':queue.phase==='error'?'Unavailable':`${waiting.length} waiting${queue.page.has_more?' in loaded cases':''}`}</span></h2>
  {queue.phase==='loading'&&!queue.items.length?<Loading label="Loading support cases…"/>:queue.phase==='error'?<Failure label="Support cases could not be loaded." retry={queue.reload}/>:<Card>{waiting.length?waiting.map(c=><CaseRow key={c.id} value={c} canWrite={canWrite} open={(event,kind)=>open(event,{kind,id:c.id})}/>):<EmptyState icon="support_agent" title="No cases waiting" sub={queue.page.has_more?'No waiting cases in the records loaded so far. Load more cases to check earlier records.':'Customer requests that need a person appear here.'}/>}</Card>}
  {queue.page.has_more&&queue.phase!=='error'&&<Button variant="text" disabled={queue.phase==='more'} onClick={queue.loadMore}>{queue.phase==='more'?'Loading…':'Load more cases'}</Button>}</>}

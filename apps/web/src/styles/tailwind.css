@@ -6,8 +6,8 @@
    Read tokens.css first: it is the source of truth. Nothing here invents a colour.
    Every variable below is one of those tokens restated as the HSL triplet that
    shadcn components expect, so a component pulled straight from the 21st catalog
-   comes out wearing this app's palette — the 21st.dev "Ocean SaaS" theme: white
-   surfaces, one zinc hairline, one ocean blue —
+   comes out wearing this app's palette — the 21st.dev "OpenClaw" theme: white
+   surfaces, one zinc hairline, one indigo —
    with no per-component overriding.
 
    Loaded LAST in main.tsx so utilities can win, and harmless to the existing CSS
@@ -35,43 +35,41 @@
 
 :root {
   /* ---- Surfaces ----
-     21st.dev "Ocean SaaS": white page and cards, zinc for the quiet fills. The muted
-     and secondary fills are the theme's own; this app still never rests a whole
-     surface on them, so they read as wells and hover states, not as page colours. */
+     21st.dev "OpenClaw": white cards on a #fafafa page, zinc for the quiet fills. */
   --sc-background: 0 0% 100%;              /* --surface                 #ffffff */
-  --sc-foreground: 20 14% 4%;              /* --text                    #0c0a09 */
+  --sc-foreground: 240 10% 4%;             /* --text                    #09090b */
   --sc-card: 0 0% 100%;
-  --sc-card-foreground: 20 14% 4%;
+  --sc-card-foreground: 240 10% 4%;
   --sc-popover: 0 0% 100%;
-  --sc-popover-foreground: 20 14% 4%;
+  --sc-popover-foreground: 240 10% 4%;
   --sc-secondary: 240 5% 96%;              /* --grey-100                #f4f4f5 */
-  --sc-secondary-foreground: 240 4% 16%;   /* --grey-800                #27272a */
+  --sc-secondary-foreground: 240 6% 10%;   /* --grey-800                #18181b */
   --sc-muted: 0 0% 98%;                    /* --grey-50                 #fafafa */
-  --sc-muted-foreground: 240 5% 38%;       /* --text-secondary          #5c5c66 */
+  --sc-muted-foreground: 240 5% 39%;       /* --text-secondary          #5f5f6a */
 
   /* ---- Brand ---- */
-  --sc-primary: 202 100% 33%;              /* --accent      #0069a8  Ocean SaaS primary */
+  --sc-primary: 233 63% 60%;               /* --accent      #5968d9  OpenClaw primary */
   --sc-primary-foreground: 0 0% 100%;
 
   /* ---- Interaction ----
-     `accent` is what shadcn paints on hover and for the active row of a menu. */
-  --sc-accent: 240 5% 96%;                 /* --grey-100                #f4f4f5 */
-  --sc-accent-foreground: 20 14% 4%;
+     OpenClaw's accent is its indigo wash: hovered menu rows and the active row. */
+  --sc-accent: 232 79% 96%;                /* --blue-100                #eef0fd */
+  --sc-accent-foreground: 234 48% 51%;     /* --blue-700                #4652be */
 
   /* ---- Outcome colours ---- */
-  --sc-destructive: 0 100% 39%;            /* --danger      #c70000 */
+  --sc-destructive: 0 72% 51%;             /* --danger      #dc2626 */
   --sc-destructive-foreground: 0 0% 100%;
-  --sc-success: 150 83% 26%;               /* --success     #0b7a43 */
+  --sc-success: 142 72% 29%;               /* --success     #15803d */
   --sc-success-foreground: 0 0% 100%;
-  --sc-warning: 36 100% 27%;               /* --warning     #8a5300 */
+  --sc-warning: 35 100% 30%;               /* --warning     #9a5b00 */
   --sc-warning-foreground: 0 0% 100%;
 
   /* ---- Line and focus ---- */
-  --sc-border: 240 7% 86%;                 /* --border              #d9d9de — THE hairline */
-  --sc-input: 240 7% 86%;
-  --sc-ring: 202 100% 33%;                 /* focus ring matches primary */
+  --sc-border: 240 6% 90%;                 /* --border              #e4e4e7 — THE hairline */
+  --sc-input: 240 5% 84%;                  /* --border-strong       #d4d4d8 — field outlines */
+  --sc-ring: 233 63% 60%;                  /* focus ring matches primary */
 
   /* Matches --radius-lg, so an imported card shares the console's shape scale. With
-     it, Tailwind's rounded-md lands on 10px: the Ocean SaaS --radius. */
-  --sc-radius: 14px;
+     it, Tailwind's rounded-md lands on 8px: the OpenClaw --radius. */
+  --sc-radius: 12px;
 }

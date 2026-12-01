@@ -18,7 +18,7 @@
    Tokens only: no colour, radius or size below is invented here.
    ============================================================================ */
 
-.booking-counter-page { --bk-field: 46px; --bk-gap: var(--space-4); }
+.booking-counter-page { --bk-field: 44px; --bk-gap: var(--space-4); }
 
 /* ---- page header -------------------------------------------------------- */
 .booking-counter-page .booking-page-heading { align-items: center; margin-bottom: var(--space-4); }
@@ -75,7 +75,9 @@
 
 /* ---- weight + unit ------------------------------------------------------ */
 .booking-counter-page .parcel-weight { align-items: flex-end; gap: var(--space-2); }
-.booking-counter-page .parcel-weight .seg-unit { margin: 0; align-self: flex-start; margin-top: 24px; border-radius: var(--radius-md); }
+/* The unit switch lines up with the field, not its label: one 20px label line plus the
+   8px label gap (styles/system.css) above it, in both the plain and the error state. */
+.booking-counter-page .parcel-weight .seg-unit { margin: 28px 0 0; align-self: flex-start; border-radius: var(--radius-md); }
 .booking-counter-page .parcel-weight:has(.tf.err) { align-items: flex-start; }
 .booking-counter-page .seg { border-color: var(--border-strong); border-radius: var(--radius-md); }
 .booking-counter-page .seg-btn { min-height: calc(var(--bk-field) - 2px); }
@@ -254,13 +256,18 @@
 /* Two even columns like every other section. Row one is docket and weight; row two is the
    size (three short boxes, a side is at most three digits) beside the declared value; the lot
    follows. Proof stays with the parcel; adding another parcel comes last. */
-.booking-counter-page .bk-grid-parcel .parcel-size { grid-column: auto; }
+/* The size takes the whole row: at half width its three boxes were ~75px wide and their
+   labels wrapped, pushing one box below the others. */
+.booking-counter-page .bk-grid-parcel .parcel-size { grid-column: 1 / -1; }
 .booking-counter-page .bk-grid-parcel .parcel-size-fields { flex-wrap: nowrap; }
 .booking-counter-page .bk-grid-parcel .parcel-size-cell { flex: 1 1 0; }
 .booking-counter-page .bk-grid-parcel .parcel-size { gap: var(--space-1); }
 .booking-counter-page .bk-grid-parcel .parcel-size-head { line-height: 20px; }
 .booking-counter-page .bk-grid-parcel .parcel-size .tf .tf-label { font-size: var(--text-xs); line-height: 18px; }
-.booking-counter-page .bk-grid-parcel .parcel-size-x { margin-top: 34px; }
+/* Boxes line up by their bottom edge, and the × sits on the middle of the 44px box. */
+.booking-counter-page .parcel-size-fields, .booking-counter-page .parcel-size-cell { align-items: flex-end; }
+.booking-counter-page .bk-grid-parcel .parcel-size-x, .booking-counter-page .parcel-size-x { margin: 0 0 12px; line-height: 20px; }
+.booking-counter-page .parcel-size-cell .tf { flex: 1 1 auto; }
 .booking-counter-page .bk-grid-parcel .parcel-billed { grid-column: 1 / -1; }
 .booking-counter-page .attach-slot { margin-top: var(--space-4); }
 .booking-counter-page .booking-add-package { margin-top: var(--space-4); }
