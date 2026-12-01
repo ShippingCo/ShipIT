@@ -7,18 +7,19 @@
  * size below is written out rather than inherited. */
 .access-card {
   --a-ink:var(--text);
-  --a-blue:var(--accent-hover);
+  --a-blue:var(--accent);
   --a-muted:var(--text-secondary);
   --a-rule:var(--border);
   --a-bad:var(--danger);
+  --a-ring:0 0 0 4px rgb(0 105 168 / .16);
   width:100%; max-width:424px; margin:0; padding:clamp(22px,2.4vw,32px);
-  border:1px solid var(--a-rule); border-radius:16px; background:#fff;
-  box-shadow:0 1px 2px rgb(16 40 66 / .04);
+  border:1px solid var(--a-rule); border-radius:var(--radius-lg); background:#fff;
+  box-shadow:var(--shadow-rest);
   text-align:start; color:var(--a-ink);
 }
 .access-card h1 {
-  margin:0; font-size:clamp(26px,2.4vw,32px); font-weight:680; line-height:1.1;
-  letter-spacing:-.032em; text-wrap:balance; color:var(--a-ink);
+  margin:0; font-size:clamp(26px,2.4vw,32px); font-weight:600; line-height:1.08;
+  letter-spacing:-.04em; text-wrap:balance; color:var(--a-ink);
 }
 .access-card-head { margin:18px 0 0; }
 .access-lead { margin:8px 0 0; font-size:15px; line-height:22px; color:var(--a-muted); }
@@ -37,21 +38,23 @@
 }
 .access-rail-mark .msym { font-size:17px; }
 .access-rail-label { font-size:15px; line-height:21px; color:var(--a-muted); white-space:nowrap; }
-.access-rail-step.is-now .access-rail-mark { border-color:var(--a-blue); background:var(--a-blue); color:#fff; }
+.access-rail-step.is-now .access-rail-mark { border-color:var(--a-blue); background:var(--a-blue); color:#fff; box-shadow:0 0 0 4px rgb(0 105 168 / .12); }
 .access-rail-step.is-now .access-rail-label { color:var(--a-ink); font-weight:650; }
 .access-rail-step.is-done .access-rail-mark { border-color:var(--a-blue); color:var(--a-blue); }
 
 /* Fields. A 48px control is comfortable for a thumb and still calm on a desktop. */
 .access-field { display:grid; gap:7px; min-width:0; }
-.access-label { font-size:15px; line-height:21px; font-weight:650; color:var(--a-ink); }
+.access-label { font-size:15px; line-height:21px; font-weight:600; color:var(--a-ink); }
 .access-input {
   width:100%; min-height:48px; padding:0 14px; box-sizing:border-box;
-  border:1px solid var(--border-strong); border-radius:10px; background:#fff;
+  border:1px solid var(--border-strong); border-radius:var(--radius-md); background:#fff;
+  box-shadow:0 1px 2px rgb(12 10 9 / .04);
   font:inherit; font-size:16px; line-height:24px; color:var(--a-ink);
+  transition:border-color 140ms ease, box-shadow 140ms ease;
 }
-.access-input::placeholder { color:var(--border-strong); }
-.access-input:hover { border-color:var(--text-secondary); }
-.access-input:focus-visible { outline:none; border-color:var(--a-blue); box-shadow:0 0 0 3px rgb(31 81 180 / .16); }
+.access-input::placeholder { color:var(--grey-500); }
+.access-input:hover { border-color:var(--grey-500); }
+.access-input:focus-visible { outline:none; border-color:var(--a-blue); box-shadow:var(--a-ring); }
 .access-input[aria-invalid="true"] { border-color:var(--a-bad); }
 .access-input:disabled { background:var(--surface-sunken); color:var(--text-secondary); }
 .access-hint { margin:0; font-size:15px; line-height:21px; color:var(--a-muted); overflow-wrap:anywhere; }
@@ -59,24 +62,32 @@
 .access-error .msym { flex:none; font-size:19px; }
 
 /* Buttons. One filled action per screen; everything else is quiet. */
-.access-card .access-submit {
-  width:100%; min-height:48px; padding:0 18px; border:0; border-radius:10px;
-  background:var(--a-blue); color:#fff; font:inherit; font-size:16px; font-weight:650; cursor:pointer;
-  transition:background 140ms ease;
+/* The one filled action: the Ocean SaaS blue with a top light and the accent shadow. */
+.access-card .access-submit, .access-embedded .access-submit {
+  width:100%; min-height:48px; padding:0 18px; border:0; border-radius:var(--radius-md);
+  background:var(--a-blue) linear-gradient(180deg, rgb(255 255 255 / .16), rgb(255 255 255 / 0) 55%);
+  box-shadow:var(--shadow-accent);
+  color:#fff; font:inherit; font-size:16px; font-weight:600; letter-spacing:-.01em; cursor:pointer;
+  transition:background-color 140ms ease, box-shadow 160ms ease, transform 120ms ease;
 }
-.access-card .access-submit:hover:not(:disabled) { background:var(--accent-on-subtle); }
-.access-card .access-submit:disabled { background:#8ca4cd; cursor:default; }
+.access-card .access-submit:hover:not(:disabled), .access-embedded .access-submit:hover:not(:disabled) {
+  background-color:var(--accent-hover);
+  box-shadow:inset 0 1px 0 rgb(255 255 255 / .16), 0 1px 2px rgb(0 70 115 / .3), 0 10px 22px -8px rgb(0 105 168 / .7);
+}
+.access-card .access-submit:active:not(:disabled), .access-embedded .access-submit:active:not(:disabled) { transform:scale(.99); }
+.access-card .access-submit:disabled, .access-embedded .access-submit:disabled { background:var(--blue-300); box-shadow:none; cursor:default; }
+@media (prefers-reduced-motion:reduce) { .access-card .access-submit, .access-embedded .access-submit { transition:none; } }
 .access-card .access-submit:focus-visible { outline:2px solid var(--a-blue); outline-offset:3px; }
 .access-quiet {
   min-height:44px; padding:0 10px; border:0; border-radius:8px; background:transparent;
   color:var(--a-blue); font:inherit; font-size:15px; font-weight:650; cursor:pointer;
 }
-.access-quiet:hover:not(:disabled) { background:#eef3fb; }
+.access-quiet:hover:not(:disabled) { background:var(--blue-50); }
 .access-quiet:disabled { color:var(--text-secondary); cursor:default; }
 .access-quiet:focus-visible { outline:2px solid var(--a-blue); outline-offset:2px; }
 
 /* The code step: who the code went to, then the boxes to type it into. */
-.access-sent { display:grid; gap:4px; padding:12px 14px; border:1px solid var(--a-rule); border-radius:10px; }
+.access-sent { display:grid; gap:4px; padding:12px 14px; border:1px solid var(--grey-200); border-radius:var(--radius-lg); background:var(--grey-50); }
 .access-sent p { margin:0; font-size:15px; line-height:21px; color:var(--a-muted); overflow-wrap:anywhere; }
 .access-sent strong { display:block; font-size:16px; font-weight:650; color:var(--a-ink); }
 .access-actions { display:flex; flex-wrap:wrap; align-items:center; gap:4px; }
@@ -101,19 +112,20 @@
  * the two together are one fact and reading them apart invites the wrong one. */
 .access-phone-group {
   display:grid; grid-template-columns:minmax(0,8.75rem) minmax(0,1fr); min-height:48px; box-sizing:border-box;
-  border:1px solid var(--border-strong); border-radius:10px; background:#fff; overflow:hidden;
+  border:1px solid var(--border-strong); border-radius:var(--radius-md); background:#fff; overflow:hidden;
+  box-shadow:0 1px 2px rgb(12 10 9 / .04);
   transition:border-color 140ms ease, box-shadow 140ms ease;
 }
-.access-phone-group:hover { border-color:var(--text-secondary); }
-.access-phone-group:focus-within { border-color:var(--a-blue); box-shadow:0 0 0 3px rgb(31 81 180 / .16); }
+.access-phone-group:hover { border-color:var(--grey-500); }
+.access-phone-group:focus-within { border-color:var(--a-blue); box-shadow:var(--a-ring); }
 .access-phone-group.is-invalid { border-color:var(--a-bad); }
 .access-dial, .access-phone-number {
   min-width:0; min-height:46px; margin:0; border:0; border-radius:0; background:transparent;
   font:inherit; font-size:16px; line-height:24px; color:var(--a-ink); outline:none;
 }
-.access-dial { padding:0 6px 0 12px; border-right:1px solid var(--a-rule); background:var(--surface-sunken); cursor:pointer; }
+.access-dial { padding:0 6px 0 12px; border-right:1px solid var(--a-rule); background:var(--grey-50); cursor:pointer; }
 .access-phone-number { padding:0 14px; font-variant-numeric:tabular-nums; letter-spacing:.01em; }
-.access-phone-number::placeholder { color:var(--border-strong); }
+.access-phone-number::placeholder { color:var(--grey-500); }
 .access-dial:focus-visible { box-shadow:inset 0 0 0 2px var(--a-blue); }
 .access-dial:disabled, .access-phone-number:disabled { color:var(--text-secondary); cursor:default; }
 .access-safety { display:flex; align-items:flex-start; gap:8px; margin:0; font-size:15px; line-height:21px; color:var(--a-muted); }
@@ -141,24 +153,31 @@
 /* Inside Individual setup the same fields and buttons sit on the setup card, without a
  * second card of their own. The variables are the card's, so every rule above still reads. */
 .access-embedded {
-  --a-ink:var(--text); --a-blue:var(--accent-hover); --a-muted:var(--text-secondary);
-  --a-rule:var(--border); --a-bad:var(--danger);
+  --a-ink:var(--text); --a-blue:var(--accent); --a-muted:var(--text-secondary);
+  --a-rule:var(--border); --a-bad:var(--danger); --a-ring:0 0 0 4px rgb(0 105 168 / .16);
   display:grid; gap:18px; min-width:0; color:var(--a-ink);
 }
 .access-embedded .access-card-head { margin:0; }
 .access-embedded h2 { margin:0; font-size:22px; line-height:28px; font-weight:680; letter-spacing:-.02em; color:var(--a-ink); }
 .access-embedded .access-lead { margin-top:6px; }
 .access-embedded form { display:grid; gap:16px; }
-.access-embedded .access-submit {
-  width:100%; min-height:48px; padding:0 18px; border:0; border-radius:10px;
-  background:var(--a-blue); color:#fff; font:inherit; font-size:16px; font-weight:650; cursor:pointer;
-}
-.access-embedded .access-submit:hover:not(:disabled) { background:var(--accent-on-subtle); }
-.access-embedded .access-submit:disabled { background:#8ca4cd; cursor:default; }
 .access-embedded .access-submit:focus-visible { outline:2px solid var(--a-blue); outline-offset:3px; }
 
 /* The sign-in page itself sits straight on the white page: the panel beside it carries the
  * character, so the form needs no card of its own to look finished. */
 .access-layout .access-card { max-width:400px; padding:0; border:0; border-radius:0; background:transparent; box-shadow:none; }
-.access-layout .access-card h1 { font-size:clamp(30px,2.6vw,38px); letter-spacing:-.035em; }
+.access-layout .access-card h1 { font-size:clamp(32px,2.8vw,42px); letter-spacing:-.045em; }
+
+/* The code: one real field (paste, autofill and screen readers all work), set in Geist Mono
+ * with room between the digits, and the eight bars under it filling in ocean as they are typed. */
+.access-card .verification-code { max-inline-size:none; }
+.access-card .verification-code input {
+  min-height:58px; padding-inline:16px; border-radius:var(--radius-md);
+  font-family:var(--font-mono); font-size:24px; font-weight:500; letter-spacing:.42em; text-align:center;
+  box-shadow:0 1px 2px rgb(12 10 9 / .04);
+}
+.access-card .verification-code input:focus { box-shadow:var(--a-ring); }
+.access-card .verification-code-progress { gap:6px; margin-top:10px; }
+.access-card .verification-code-progress span { height:4px; border-radius:4px; background:var(--grey-200); transition:background-color 160ms ease, box-shadow 160ms ease; }
+.access-card .verification-code-progress [data-filled] { background:var(--a-blue); box-shadow:0 0 8px rgb(0 129 198 / .45); }
 .access-layout .access-card-head { margin-top:22px; }

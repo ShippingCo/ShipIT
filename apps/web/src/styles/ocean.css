@@ -1,0 +1,44 @@
+/* ============================================================
+   Ocean SaaS — the console's finish
+   ============================================================
+
+   tokens.css carries the 21st.dev "Ocean SaaS" theme's values (palette, Geist,
+   radii, shadows), and those reach every screen through the existing roles. This
+   sheet adds the few things a palette cannot say on its own:
+
+   - The canvas is a sheet. On a desktop the rail and the frame around the page are
+     one zinc plane, and the work sits on a white sheet inset 8px from the window,
+     with the theme's contact shadow. The rail stops being a second panel and becomes
+     the table the sheet rests on, which is what tells the eye where the work is.
+   - The selected destination is a white key on that table, not a blue wash: the
+     one blue on the rail is the New booking button.
+   - Filled actions get a top light and the accent shadow, so the primary button
+     reads as pressable at a glance on a cheap, washed-out monitor.
+
+   The console's own frame (the sheet, the rail) lives at the end of
+   components/workspace/console-frame.css, because that sheet loads with the
+   console and would otherwise win over this one.
+
+   Imported at the top of readability.css: after the screen sheets, before the
+   floor. It changes colour, shadow, radius and placement only: no size here goes
+   under the 15px / 44px floor, and the floor still loads after it. */
+
+/* ---------- Filled actions ---------- */
+.btn-filled {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0) 60%);
+  box-shadow: var(--shadow-accent);
+}
+.btn-filled:hover { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 1px 2px rgba(0, 70, 115, 0.3), 0 8px 18px -6px rgba(0, 105, 168, 0.6); }
+.btn-outlined, .btn-tonal { box-shadow: 0 1px 2px rgba(12, 10, 9, 0.05); }
+
+/* ---------- Fields ---------- */
+.tf:focus-within .tf-box > input,
+.tf:focus-within .tf-box > select,
+.tf:focus-within .tf-box > textarea { box-shadow: 0 0 0 3px rgba(0, 105, 168, 0.16); }
+
+/* ---------- Headings: Geist wants to be set a little tighter than Inter did ---------- */
+.workspace-page-header h1, .hero h1, .t-display-md, .t-headline-md, .t-headline-sm { letter-spacing: -0.028em; }
+.appbar-title { letter-spacing: -0.015em; }
+
+/* ---------- Docket numbers and codes ---------- */
+.ops-mono, .mono, code, kbd { font-family: var(--font-mono); }

@@ -2,8 +2,10 @@
    ShippingCo — design tokens
    ============================================================
 
-   Mirrors "D:\ShipIT Design and PRDs\00 Design System\tokens.css" v1.0.
-   If that file and this one disagree, that file is right. Keep them in step.
+   Started from "D:\ShipIT Design and PRDs\00 Design System\tokens.css" v1.0.
+   Since v1.1 the colour, type, radius and shadow VALUES come from the 21st.dev
+   theme "Ocean SaaS"; the structure and the three deviations below are unchanged.
+   Update the design-system file to match before treating it as the source again.
 
    One file decides every colour, radius, shadow, type step and spacing step in
    the console. Nothing below this line invents a value; screens borrow from here.
@@ -37,46 +39,60 @@
      semantic roles in section 2. A raw value in a component file is a bug.
      ----------------------------------------------------------------------- */
 
-  /* Brand blue. The one accent. Airbnb uses Rausch exactly this way: for the
-     single most important action on a screen, and almost nowhere else. */
-  --blue-50:  #eef4ff;
-  --blue-100: #dbe7ff;
-  --blue-200: #bcd2fe;
-  --blue-300: #8fb4fc;
-  --blue-400: #5b8ef7;
-  --blue-500: #2f6ce8;
-  --blue-600: #0b5ed7;   /* BRAND. White 15px/600 on this is 5.2:1 — passes AA */
-  --blue-700: #0a4fb4;
-  --blue-800: #0c4292;
-  --blue-900: #0e3874;
+  /* THEME: 21st.dev "Ocean SaaS" (21st.dev/community/themes/ocean-saas).
+     Its primary is oklch(0.5 0.134 242.7) — a deep ocean blue, #0069a8 — and the
+     ramp below is that one hue stepped in OKLCH lightness, so every tint is the same
+     blue rather than a neighbouring one. The --blue-* names stay because ~40 call
+     sites use them; the values are now the ocean ramp.
 
-  /* Neutrals, close to Airbnb's own ramp: a true grey with no blue cast, which
-     keeps the accent the only coloured thing on the screen. */
+     Still one accent, used for the single most important action on a screen. */
+  --blue-50:  #f1f9fe;
+  --blue-100: #e0f1ff;
+  --blue-200: #bee2ff;
+  --blue-300: #8dc8f7;
+  --blue-400: #48a0df;
+  --blue-500: #0081c6;
+  --blue-600: #0069a8;   /* BRAND (Ocean SaaS primary). White text on it: 5.86:1 — passes AA */
+  --blue-700: #00578e;
+  --blue-800: #004673;
+  --blue-900: #003150;
+  --blue-950: #00182b;   /* the deep-water panel behind sign-in */
+
+  /* Neutrals: Ocean SaaS draws its secondary and muted roles from zinc, a grey with
+     the faintest cool cast, which sits next to the ocean blue without looking dirty. */
   --grey-0:   #ffffff;
-  --grey-25:  #fcfcfc;
-  --grey-50:  #f7f7f7;   /* Airbnb's hover/surface grey */
-  --grey-100: #f1f1f3;   /* navigation rail */
-  --grey-200: #ebebeb;
-  --grey-300: #dddddd;   /* Airbnb's border grey. THE hairline. */
-  --grey-400: #c2c2c2;
-  --grey-500: #949494;
-  --grey-600: #6a6a6a;   /* Airbnb's muted text. 5.41:1 on white — passes AA */
-  --grey-700: #4a4a4a;
-  --grey-800: #333333;
-  --grey-900: #222222;   /* Airbnb's primary text. 15.91:1 on white */
+  --grey-25:  #fcfcfc;   /* Ocean SaaS card */
+  --grey-50:  #fafafa;   /* Ocean SaaS muted */
+  --grey-100: #f4f4f5;   /* navigation rail and the frame around the canvas */
+  --grey-200: #e4e4e7;   /* Ocean SaaS secondary */
+  --grey-300: #d9d9de;   /* THE hairline. Between zinc-200 and the theme's 0.87 border. */
+  --grey-400: #c4c4cb;
+  --grey-500: #8e8e98;
+  --grey-600: #5c5c66;   /* muted text. 6.61:1 on white, 6.01:1 on the rail — passes AA */
+  --grey-700: #3f3f46;
+  --grey-800: #27272a;   /* Ocean SaaS muted-foreground */
+  --grey-900: #0c0a09;   /* Ocean SaaS foreground, oklch(0.147 0.004 49). 19.8:1 on white */
 
   /* Status. Each is a trio: a solid for icons and text on white, a container
      wash for notice backgrounds, and an "on-container" for text inside it. */
-  --green-600:  #0e7a3c;
-  --green-100:  #e7f6ed;
-  --green-900:  #0a4a24;
-  --amber-500:  #d08700;   /* chart fills only — too light for text */
+  --green-600:  #0b7a43;
+  --green-100:  #e3f6ec;
+  --green-900:  #064a29;
+  --amber-400:  #ffb846;   /* the parcel on the dark sign-in panel */
+  --amber-500:  #e19412;   /* chart fills only — too light for text */
   --amber-600:  #8a5300;
   --amber-100:  #fdf1dd;
   --amber-900:  #593500;
-  --red-600:    #c3182b;
-  --red-100:    #fdecee;
-  --red-900:    #7a0e1b;
+  --red-600:    #c70000;   /* Ocean SaaS destructive */
+  --red-100:    #fdeceb;
+  --red-900:    #7a0b0b;
+
+  /* Ocean SaaS chart ramp, light to dark, for any series that needs more than one blue. */
+  --chart-1: #91c5ff;
+  --chart-2: #3a81f6;
+  --chart-3: #2563ef;
+  --chart-4: #1a4eda;
+  --chart-5: #1f3fad;
 
   /* -----------------------------------------------------------------------
      2. COLOUR — SEMANTIC ROLES
@@ -134,8 +150,10 @@
      most characteristic thing about Airbnb's type, and the reason their dense
      screens stay calm.
      ----------------------------------------------------------------------- */
-  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-mono: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+  /* Ocean SaaS sets Geist. It is narrow enough for dense tables and keeps its
+     figures even, which matters on a screen made mostly of money and docket numbers. */
+  --font-sans: 'Geist', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
 
   /* 15px is the floor — see deviation 1 at the top of this file. */
   --text-xs:    13px;   /* legal lines, table superscripts. Never a sentence. */
@@ -182,12 +200,14 @@
      filter or select are pills. Copying that variation is most of what makes
      an interface read as "Airbnb-like".
      ----------------------------------------------------------------------- */
+  /* Ocean SaaS --radius is 0.625rem (10px): that is the control radius, and the
+     other steps keep their role-based spread around it. */
   --radius-xs:   6px;    /* tags, inline code, swatches */
   --radius-sm:   8px;    /* ghost and text buttons, menu items, nav rows */
-  --radius-md:   12px;   /* inputs, selects, filled and outlined buttons */
-  --radius-lg:   16px;   /* cards, panels, notices, table containers */
-  --radius-xl:   20px;   /* modals, sheets, popovers */
-  --radius-2xl:  28px;   /* the hero/command surface */
+  --radius-md:   10px;   /* inputs, selects, filled and outlined buttons — the theme radius */
+  --radius-lg:   14px;   /* cards, panels, notices, table containers */
+  --radius-xl:   18px;   /* modals, sheets, popovers, the work canvas */
+  --radius-2xl:  24px;   /* the hero/command surface */
   --radius-full: 999px;  /* chips, filter pills, avatars, status dots */
 
   /* -----------------------------------------------------------------------
@@ -197,11 +217,13 @@
      overlays.
      ----------------------------------------------------------------------- */
   --shadow-none:    none;
-  --shadow-rest:    0 1px 2px rgba(0, 0, 0, 0.04), 0 2px 8px -2px rgba(0, 0, 0, 0.06);
-  --shadow-raised:  0 2px 4px rgba(0, 0, 0, 0.06), 0 10px 24px -8px rgba(0, 0, 0, 0.12);
-  --shadow-popover: 0 8px 24px rgba(0, 0, 0, 0.14), 0 0 0 1px rgba(0, 0, 0, 0.04);
-  --shadow-modal:   0 8px 28px rgba(0, 0, 0, 0.28);
-  --shadow-accent:  0 1px 2px rgba(11, 94, 215, 0.24), 0 6px 16px -8px rgba(11, 94, 215, 0.5);
+  /* Ocean SaaS's shadow is 0 1px 3px at 10% black: a contact shadow, not a glow.
+     The resting tier is exactly that; the others grow from it. */
+  --shadow-rest:    0 1px 3px rgba(12, 10, 9, 0.07), 0 1px 2px -1px rgba(12, 10, 9, 0.07);
+  --shadow-raised:  0 1px 3px rgba(12, 10, 9, 0.08), 0 12px 24px -12px rgba(12, 10, 9, 0.18);
+  --shadow-popover: 0 0 0 1px rgba(12, 10, 9, 0.06), 0 4px 8px -2px rgba(12, 10, 9, 0.08), 0 16px 32px -8px rgba(12, 10, 9, 0.16);
+  --shadow-modal:   0 0 0 1px rgba(12, 10, 9, 0.06), 0 24px 48px -12px rgba(12, 10, 9, 0.32);
+  --shadow-accent:  inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 1px 2px rgba(0, 70, 115, 0.3), 0 6px 14px -6px rgba(0, 105, 168, 0.55);
 
   --z-base:    1;
   --z-sticky:  10;
@@ -305,15 +327,15 @@
   --md-outline-variant:     var(--border);
 
   /* Transient interaction feedback only — never a resting background. */
-  --state-hover: rgba(34, 34, 34, 0.045);
-  --state-press: rgba(34, 34, 34, 0.085);
+  --state-hover: rgba(24, 24, 27, 0.045);
+  --state-press: rgba(24, 24, 27, 0.085);
   /* Neutral track for progress and meters, which need a visible unfilled part. */
   --track: var(--grey-200);
 
   --md-inverse-surface:    var(--grey-900);
   --md-inverse-on-surface: var(--grey-50);
   --md-inverse-primary:    var(--blue-300);
-  --md-scrim:              rgba(34, 34, 34, 0.45);
+  --md-scrim:              rgba(9, 9, 11, 0.42);
 
   /* Shape aliases */
   --shape-xs:     var(--radius-xs);

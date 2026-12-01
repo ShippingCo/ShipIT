@@ -265,7 +265,7 @@
 .chip-click { cursor: pointer; }
 .chip-x { display: inline-flex; margin-right: -8px; border-radius: 50%; width: 22px; height: 22px; align-items: center; justify-content: center; color: inherit; }
 .chip-x .msym { font-size: 15px; }
-.chip-x:hover { background: rgba(11, 87, 208, 0.1); }
+.chip-x:hover { background: rgba(0, 105, 168, 0.1); }
 
 .seg {
   display: inline-flex; border: 1px solid var(--md-outline-variant);

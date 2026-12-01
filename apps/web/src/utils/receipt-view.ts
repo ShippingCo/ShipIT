@@ -88,7 +88,7 @@ export function renderReceiptView(view:ReceiptView):string {
     <div style="background:#f5f8fd;border:1px solid #dde5ef;border-radius:10px;padding:12px 14px;margin-bottom:14px;overflow-wrap:anywhere">Customer: ${escape(view.customer)}</div>
     ${view.rows.map(([label,value])=>`<div style="display:flex;justify-content:space-between;gap:16px;padding:6px 0;border-bottom:1px dashed #dde5ef;font-size:13px;overflow-wrap:anywhere"><span>${escape(label)}</span><b style="text-align:right">${escape(value)}</b></div>`).join('')}
     ${(view.taxLines??[]).map(line=>`<div style="display:flex;justify-content:space-between;gap:16px;padding:6px 0;border-bottom:1px dashed #dde5ef;font-size:13px;overflow-wrap:anywhere"><span>${escape(line.label)} <span style="color:#5a6b7b">@ ${escape(line.rate)}</span></span><b style="text-align:right">${escape(line.amount)}</b></div>`).join('')}
-    <div style="display:flex;justify-content:space-between;gap:16px;background:#0b57d0;color:#fff;border-radius:10px;padding:12px 14px;margin-top:12px;font-weight:700"><span>${escape(view.totalLabel)}</span><span>${escape(view.total)}</span></div>
+    <div style="display:flex;justify-content:space-between;gap:16px;background:#0069a8;color:#fff;border-radius:10px;padding:12px 14px;margin-top:12px;font-weight:700"><span>${escape(view.totalLabel)}</span><span>${escape(view.total)}</span></div>
     <p style="font-size:13px;color:#5a6b7b">${escape(view.note)}</p>
     ${view.terms?`<p style="font-size:13px;color:#5a6b7b;border-top:1px solid #dde5ef;padding-top:8px;margin-top:8px">${escape(view.terms)}</p>`:''}
   </div>`;
