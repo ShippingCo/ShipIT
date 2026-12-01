@@ -77,7 +77,7 @@
   margin: 12px 10px 14px; padding: 12px 16px; min-height: 48px;
   color: #fff; background: var(--md-primary); border-radius: var(--shape-button);
   text-decoration: none; font-size: 15px; line-height: 20px; font-weight: 650;
-  box-shadow: 0 1px 2px rgba(11, 94, 215, 0.24), 0 6px 16px -8px rgba(11, 94, 215, 0.5);
+  box-shadow: var(--shadow-accent);
 }
 .console-frame .console-create:hover { background: var(--md-primary-hover); }
 
@@ -123,3 +123,61 @@
 }
 /* One shop needs no picker: name the counter instead of offering a list of one. */
 .console-scope-single { margin: 0; font-size: 15px; line-height: 20px; color: var(--console-ink-muted); }
+
+/* ============================================================
+   Ocean SaaS finish (21st.dev theme) — see styles/ocean.css for the why.
+   Kept here because this sheet loads with the console and would otherwise
+   override the same rules written anywhere earlier.
+   ============================================================ */
+/* ---------- The frame and the sheet ---------- */
+@media (min-width: 1021px) {
+  .shell.console-frame {
+    --console-rail: var(--grey-100);
+    --console-rail-hover: rgba(24, 24, 27, 0.055);
+    --console-hairline: rgba(12, 10, 9, 0.08);
+    background: var(--grey-100);
+  }
+  .shell.console-frame .drawer-pane { background: transparent; border-right: 0; }
+  .shell.console-frame .drawer-head,
+  .shell.console-frame .drawer-foot { border-color: var(--console-hairline); }
+  .shell.console-frame .main-area {
+    flex: 1 1 auto; width: auto; min-width: 0;
+    margin: 8px 8px 8px 0; min-height: calc(100dvh - 16px);
+    background: var(--surface);
+    border: 1px solid var(--console-hairline); border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-rest);
+    /* `clip`, not `hidden`: it rounds the sheet's corners without becoming a scroll
+       container, so the sticky app bar still sticks to the window. */
+    overflow: clip;
+  }
+  .shell.console-frame .appbar { border-bottom-color: var(--console-hairline); }
+}
+
+/* ---------- The rail ---------- */
+.console-frame .drawer-item { color: var(--grey-700); }
+.console-frame .drawer-item > .msym { color: var(--grey-600); }
+.console-frame .drawer-item:is(:hover, :focus-visible) { background: var(--console-rail-hover); color: var(--text); }
+.console-frame .drawer-item.active,
+.console-frame .drawer-item.active:hover {
+  background: var(--surface); color: var(--text); font-weight: 600;
+  box-shadow: 0 0 0 1px rgba(12, 10, 9, 0.07), 0 1px 3px rgba(12, 10, 9, 0.08);
+}
+.console-frame .drawer-item.active > .msym { color: var(--accent); }
+.console-frame .drawer-item.active .count { background: var(--blue-50); border-color: var(--blue-200); color: var(--blue-800); }
+.console-frame .console-group-label { color: var(--grey-600); font-weight: 550; }
+.console-frame .drawer-head .avatar {
+  background: linear-gradient(160deg, var(--blue-500), var(--blue-800));
+  color: #fff; box-shadow: var(--shadow-accent);
+}
+
+/* New booking: the one blue on the rail, with a top light so it reads as a key. */
+.console-frame .console-create {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0) 60%);
+  box-shadow: var(--shadow-accent);
+}
+.console-frame .console-create:hover { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 1px 2px rgba(0, 70, 115, 0.3), 0 8px 18px -6px rgba(0, 105, 168, 0.6); }
+
+/* ---------- Search in the app bar ---------- */
+.console-frame .appbar-search { box-shadow: 0 1px 2px rgba(12, 10, 9, 0.05); }
+.console-frame .appbar-search .searchbar-kbd { font-family: var(--font-mono); }
+

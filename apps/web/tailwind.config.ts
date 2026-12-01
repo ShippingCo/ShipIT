@@ -22,11 +22,17 @@ export default {
   	extend: {
   		fontFamily: {
   			sans: [
+  				'Geist',
   				'Inter',
   				'-apple-system',
   				'Segoe UI',
   				'Roboto',
   				'sans-serif'
+  			],
+  			mono: [
+  				'Geist Mono',
+  				'ui-monospace',
+  				'monospace'
   			]
   		},
   		colors: {

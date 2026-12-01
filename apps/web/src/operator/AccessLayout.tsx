@@ -1,6 +1,6 @@
-import {useEffect, useRef, useState, type ReactNode} from 'react';
+import {useEffect, useId, useRef, useState, type CSSProperties, type ReactNode} from 'react';
 import {Link} from 'react-router-dom';
-import {CounterScene, DispatchScene, HandoverScene} from './access-illustrations';
+import {RouteMap, journeys} from './RouteMap';
 import {stages} from '../public/catalog';
 import './counter-identity.css';
 
@@ -10,73 +10,72 @@ import './counter-identity.css';
  * out-for-delivery, delivery). They are labels for the drawing, not anyone's real messages.
  */
 const chapters = [
-  {...stages[0], Scene: CounterScene, update: 'Booking confirmed'},
-  {...stages[1], Scene: DispatchScene, update: 'Out for delivery'},
-  {...stages[2], Scene: HandoverScene, update: 'Delivered'},
+  {...stages[0], update: 'Booking confirmed'},
+  {...stages[1], update: 'Out for delivery'},
+  {...stages[2], update: 'Delivered'},
 ];
 
+/** Each stage holds for this long before the parcel moves on, unless a person has picked one. */
+const STAGE_MS = 7000;
+
+/** The mark, in the Ocean SaaS blue: a parcel's three layers, lit from above. */
 export function ParcelMark() {
-  return <svg viewBox="0 0 40 40" width="36" height="36" fill="none" aria-hidden="true">
-    <rect width="40" height="40" rx="10" fill="#174bb6"/>
+  const id = useId().replace(/:/g, '');
+  return <svg viewBox="0 0 40 40" width="36" height="36" fill="none" aria-hidden="true" className="parcel-mark">
+    <defs>
+      <linearGradient id={id} x1="0" y1="0" x2="0" y2="40" gradientUnits="userSpaceOnUse">
+        <stop offset="0" stopColor="#0081c6"/><stop offset="1" stopColor="#004673"/>
+      </linearGradient>
+    </defs>
+    <rect width="40" height="40" rx="11" fill={`url(#${id})`}/>
+    <rect x=".5" y=".5" width="39" height="39" rx="10.5" stroke="white" strokeOpacity=".18"/>
     <path d="m8 15 12-6 12 6-12 6zM8 19l12 6 12-6M8 23l12 6 12-6" stroke="white" strokeWidth="2.25" strokeLinejoin="round"/>
   </svg>;
 }
 
-/** WhatsApp's two read ticks, drawn small enough to sit inside a message bubble. */
-function ReadTicks() {
-  return <svg viewBox="0 0 18 12" width="18" height="12" fill="none" aria-hidden="true" className="route-ticks">
-    <path d="m1 6.5 3 3L10.5 3M7 9.5 13.5 3" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
-  </svg>;
-}
-
 /**
- * What the software does, as the route a parcel takes.
+ * What the software does, as the route a parcel takes across the country.
  *
- * The panel used to be a dark grey slab holding one scene, one sentence and three thin
- * segments. It is now the brand's own navy, on a faint grid like a route map, and it tells one
- * story: the parcel moves from the counter to the door, and at every stop the customer gets the
- * WhatsApp update without anyone at the shop sending it. The route moves only when the stage
- * changes (on its own every seven seconds, or the moment a person picks a stop, after which it
- * stays where they put it): the next leg fills in amber and that stop's message arrives. Adapted from the
- * 21st.dev "Split Login" (login-03) layout and "Vertical How It Works Timeline"
- * (how-it-works-02) pattern, both used as patterns only.
+ * The panel is deep water: the Ocean SaaS blue at its darkest, with a dotted map of the
+ * subcontinent (RouteMap). One parcel at a time is booked in one city and delivered in another,
+ * and at every stage the customer's WhatsApp update appears beside the city it happened in,
+ * without anyone at the shop sending it. The stage moves on its own every seven seconds, or the
+ * moment a person picks one, after which it stays where they put it.
+ *
+ * Built from the 21st.dev "Split Login" (login-03) layout and "World Map" (world-map)
+ * component, both adapted rather than installed; see RouteMap for what changed.
  */
 function RoutePanel() {
-  const [chapter, setChapter] = useState(0);
+  // One counter drives both: the stage is where in a lap we are, the journey is which lap.
+  const [tick, setTick] = useState(0);
+  const [still] = useState(() => typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const paused = useRef(false);
   useEffect(() => {
-    if (typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const timer = window.setInterval(() => { if (!paused.current) setChapter(index => (index + 1) % chapters.length); }, 7000);
+    if (still) return;
+    const timer = window.setInterval(() => { if (!paused.current) setTick(value => value + 1); }, STAGE_MS);
     return () => window.clearInterval(timer);
-  }, []);
-  const choose = (index: number) => { paused.current = true; setChapter(index); };
+  }, [still]);
+  const chapter = tick % chapters.length, journey = Math.floor(tick / chapters.length) % journeys.length;
+  const choose = (index: number) => { paused.current = true; setTick(value => value - (value % chapters.length) + index); };
   return <aside className="access-panel" aria-label="What ShippingCo does">
-    <div className="panel-stage">
-      {chapters.map((item, index) =>
-        <div key={item.name} className={'panel-slide' + (index === chapter ? ' is-on' : '')} aria-hidden={index !== chapter}>
-          <item.Scene/>
-        </div>)}
-    </div>
-    <p className="panel-headline">Book it once. Every update after that reaches your customer on WhatsApp.</p>
-    <ol className="route" aria-label="A parcel’s route">
-      {chapters.map((item, index) => {
-        const reached = index <= chapter, now = index === chapter, passed = index < chapter;
-        return <li key={item.name} className={'route-stop' + (reached ? ' is-reached' : '') + (now ? ' is-now' : '') + (passed ? ' is-passed' : '')}>
-          <button type="button" className="route-pick" aria-pressed={now} onClick={() => choose(index)}>
-            <span className="route-node" aria-hidden="true"/>
-            <span className="route-text">
+    <div className="panel-stage"><RouteMap journey={journey} chapter={chapter} still={still}/></div>
+    <div className="panel-copy">
+      <p className="panel-headline">Book it once. Every update after that reaches your customer on WhatsApp.</p>
+      <ol className="route" aria-label="A parcel’s route" style={{'--route-at': chapter} as CSSProperties}>
+        {chapters.map((item, index) => {
+          const now = index === chapter, reached = index <= chapter;
+          return <li key={item.name} className={'route-stop' + (reached ? ' is-reached' : '') + (now ? ' is-now' : '')}>
+            <button type="button" className="route-pick" aria-pressed={now} onClick={() => choose(index)}>
+              <span className="route-node" aria-hidden="true"/>
               <span className="route-name">{item.name}</span>
-              <span className="route-caption">{item.caption}</span>
-            </span>
-          </button>
-          {/* Kept in the layout before it arrives, so the panel never jumps when it does. */}
-          <p className="route-update" aria-hidden={!reached}>
-            <span className="workspace-visually-hidden">The customer gets on WhatsApp: </span>
-            {item.update}<ReadTicks/>
-          </p>
-        </li>;
-      })}
-    </ol>
+            </button>
+            <span className="workspace-visually-hidden">{item.caption} The customer gets on WhatsApp: {item.update}.</span>
+          </li>;
+        })}
+      </ol>
+      {/* One line for the stage in view, under all three: it is already read out in each stop above. */}
+      <p key={chapter} className="route-caption" aria-hidden="true">{chapters[chapter].caption}</p>
+    </div>
   </aside>;
 }
 

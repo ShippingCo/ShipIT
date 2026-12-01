@@ -1,115 +1,185 @@
 /* The pre-sign-in page: the form on the left, the route a parcel takes on the right.
  *
- * The form side is quiet on purpose: white, no card floating in an empty field, one column at
- * a reading width. All the character lives in the panel, which is the brand's navy ink on a
- * faint route-map grid, with the drawn scenes and the WhatsApp updates a customer receives.
+ * Theme: the 21st.dev "Ocean SaaS" palette (tokens.css). The form side is the theme's white,
+ * lit by one faint ocean glow and a fading grid, with one column at a reading width. All the
+ * character lives in the panel: the ocean blue at its darkest, a dotted map of the
+ * subcontinent, and one parcel at a time crossing it while the customer's WhatsApp updates
+ * arrive beside the cities they happen in.
  *
  * The floors hold here as they do everywhere else in this product: no text a person must read
  * below 15px, nothing tappable below 44px. These screens sit outside `.operator-shell`, so the
- * app-wide readability sheet never reaches them and every size is written out. */
+ * app-wide readability sheet never reaches them and every size is written out. The words on
+ * the map itself are part of the drawing (hidden from assistive technology, and repeated in
+ * the stages below it), which is the one place text may scale with the picture. */
 .access-layout {
-  --access-ink:#122943; --access-blue:var(--accent-hover);
-  --panel-text:#eef3f9; --panel-muted:#b6c6db; --panel-quiet:#7f97b8; --panel-line:rgb(255 255 255 / .16);
+  --access-ink:var(--text); --access-blue:var(--accent);
+  --panel-ground:var(--blue-950);
+  --panel-text:#f1f9fe; --panel-muted:rgb(224 241 255 / .74); --panel-quiet:rgb(190 226 255 / .5);
+  --panel-line:rgb(190 226 255 / .16); --panel-parcel:var(--amber-400);
+  position:relative; isolation:isolate;
   min-height:100svh; box-sizing:border-box;
-  display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.04fr); grid-template-rows:auto 1fr;
-  padding:clamp(16px,1.8vw,24px); gap:0 clamp(24px,3.4vw,56px);
+  display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.08fr); grid-template-rows:auto 1fr;
+  padding:clamp(12px,1.4vw,20px); gap:0 clamp(24px,3.4vw,56px);
   background:var(--surface); color:var(--access-ink);
 }
-.access-brand { display:flex; align-items:center; gap:10px; justify-self:start; min-height:44px; padding:12px clamp(4px,2vw,24px); font-size:1.3rem; font-weight:700; letter-spacing:-.04em; color:inherit; text-decoration:none; border-radius:12px; }
+/* The form side's light: one ocean glow from the top corner and a grid that fades out before it
+ * reaches the form, so the white still reads as white where the reading happens. */
+.access-layout::before {
+  content:''; position:absolute; inset:0 auto 0 0; width:52%; z-index:-1; pointer-events:none;
+  background:
+    radial-gradient(60% 42% at 8% 0%, rgb(0 129 198 / .10), transparent 72%),
+    linear-gradient(to right, rgb(12 10 9 / .045) 1px, transparent 1px) 0 0 / 44px 44px,
+    linear-gradient(to bottom, rgb(12 10 9 / .045) 1px, transparent 1px) 0 0 / 44px 44px;
+  -webkit-mask-image:radial-gradient(90% 60% at 0% 0%, #000 20%, transparent 70%);
+          mask-image:radial-gradient(90% 60% at 0% 0%, #000 20%, transparent 70%);
+}
+.access-brand {
+  display:flex; align-items:center; gap:10px; justify-self:start; min-height:44px;
+  padding:12px clamp(4px,2vw,24px); border-radius:12px;
+  font-size:1.3rem; font-weight:700; letter-spacing:-.045em; color:inherit; text-decoration:none;
+}
+.access-brand:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+.parcel-mark { flex:none; filter:drop-shadow(0 1px 1px rgb(0 70 115 / .3)) drop-shadow(0 6px 12px rgb(0 105 168 / .28)); }
 .access-task { display:grid; place-items:center; min-width:0; padding:24px clamp(8px,3vw,40px) 56px; }
 /* The form, and under it the one line that leads somewhere else (plans, or back to sign-in). */
-.access-task-stack { display:grid; justify-items:stretch; gap:22px; width:100%; max-width:400px; min-width:0; }
-.access-after { margin:0; padding-top:18px; border-top:1px solid var(--border); font-size:15px; line-height:22px; color:var(--text-secondary); }
-.access-after a { font-weight:600; color:var(--text-link); text-decoration:underline; text-underline-offset:3px; }
+.access-task-stack { display:grid; justify-items:stretch; gap:24px; width:100%; max-width:408px; min-width:0; }
+.access-after { margin:0; padding-top:18px; border-top:1px solid var(--grey-200); font-size:15px; line-height:22px; color:var(--text-secondary); }
+.access-after a { font-weight:600; color:var(--text-link); text-decoration:underline; text-decoration-color:var(--blue-200); text-underline-offset:4px; }
+.access-after a:hover { text-decoration-color:currentColor; }
 
-/* ---- The panel: a parcel's route ---- */
+/* The page's one entrance: the form settles in while the map's network draws itself. */
+@media (prefers-reduced-motion:no-preference) {
+  .access-task-stack > * { animation:access-rise 640ms var(--ease-spring) both; }
+  .access-task-stack > *:nth-child(2) { animation-delay:90ms; }
+  .access-panel { animation:access-panel-in 900ms var(--ease-spring) both; }
+}
+@keyframes access-rise { from { opacity:0; transform:translateY(10px); } }
+@keyframes access-panel-in { from { opacity:0; transform:scale(.985); } }
+
+/* ---- The panel: deep water ---- */
 .access-panel {
-  grid-area:1 / 2 / 3 / 3; min-width:0; overflow:hidden; position:relative;
-  display:flex; flex-direction:column; justify-content:center; gap:clamp(16px,2.6vh,30px);
-  border-radius:24px; padding:clamp(28px,3.4vw,56px) clamp(28px,3.6vw,64px);
-  background-color:var(--access-ink); color:var(--panel-text);
-  /* A faint grid, like the squares of a route map. A pattern, not a wash: one dot per cell. */
-  background-image:radial-gradient(circle, rgb(255 255 255 / .075) 1px, transparent 1.5px);
-  background-size:24px 24px; background-position:12px 12px;
+  grid-area:1 / 2 / 3 / 3; min-width:0; overflow:hidden; position:relative; isolation:isolate;
+  display:flex; flex-direction:column; gap:clamp(12px,2vh,24px);
+  border-radius:24px; padding:clamp(24px,3vw,48px) clamp(24px,3.2vw,56px) clamp(24px,3vw,44px);
+  background:
+    radial-gradient(70% 55% at 78% 8%, rgb(0 129 198 / .42), transparent 70%),
+    radial-gradient(60% 50% at 0% 100%, rgb(0 105 168 / .30), transparent 70%),
+    linear-gradient(180deg, #002640, var(--panel-ground) 62%);
+  color:var(--panel-text);
+  box-shadow:inset 0 0 0 1px rgb(190 226 255 / .10), 0 24px 48px -24px rgb(0 24 43 / .6);
 }
-.panel-stage { position:relative; flex:0 1 auto; width:100%; max-width:440px; aspect-ratio:16/11; max-height:32vh; margin-inline:auto; }
-.panel-slide { position:absolute; inset:0; opacity:0; transition:opacity 700ms ease; }
-.panel-slide.is-on { opacity:1; }
-.access-scene { display:block; width:100%; height:100%; }
+/* A hairline of light along the top edge, as on glass. */
+.access-panel::before {
+  content:''; position:absolute; inset:0 0 auto; height:1px; z-index:1;
+  background:linear-gradient(90deg, transparent, rgb(190 226 255 / .45), transparent);
+}
+.panel-stage { position:relative; flex:1 1 auto; min-height:0; display:grid; place-items:center; }
+.panel-copy { position:relative; flex:none; display:grid; gap:18px; }
 .panel-headline {
-  margin:0; max-width:24ch; font-size:clamp(24px,2.3vw,32px); line-height:1.18; font-weight:650;
-  letter-spacing:-.025em; text-wrap:balance; color:#fff;
+  margin:0; max-width:23ch; font-size:clamp(24px,2.25vw,34px); line-height:1.12; font-weight:600;
+  letter-spacing:-.032em; text-wrap:balance; color:#fff;
 }
 
-/* The route: three stops on one line, each leg filled in amber once the parcel has passed it. */
-.route { position:relative; list-style:none; margin:0; padding:0; display:grid; gap:6px; }
-.route-stop { position:relative; display:flex; flex-wrap:wrap; align-items:flex-start; justify-content:space-between; gap:4px 16px; }
-/* One leg per stop, from its node down to the next stop's node. */
-.route-stop:not(:last-child)::before, .route-stop:not(:last-child)::after {
-  content:''; position:absolute; left:15px; top:26px; bottom:-16px; width:2px; border-radius:2px;
+/* ---- The map ---- */
+.route-map { display:block; width:100%; height:100%; max-height:58vh; overflow:visible; }
+/* Dots: one zero-length dash per unit, round caps, so each run of land is a row of dots. */
+.route-map-land { fill:none; stroke:var(--blue-300); stroke-opacity:.42; stroke-width:.5; stroke-linecap:round; stroke-dasharray:0 1; }
+.route-map-network path { fill:none; stroke:rgb(190 226 255 / .26); stroke-width:.14; stroke-dasharray:1; stroke-dashoffset:0; }
+.route-map-cities circle { fill:var(--blue-200); fill-opacity:.75; }
+
+/* The parcel's route: drawn by RouteMap as it travels, from ocean light to the parcel's amber. */
+.route-map-trail { fill:none; stroke-width:.34; stroke-linecap:round; stroke-dasharray:1; stroke-dashoffset:1; }
+.route-map-trail-start { stop-color:var(--blue-300); }
+.route-map-trail-end { stop-color:var(--panel-parcel); }
+.route-map-node { fill:var(--panel-ground); stroke:var(--blue-200); stroke-width:.3; transition:fill 400ms ease, stroke 400ms ease; }
+.route-map-ring { fill:none; stroke:var(--panel-parcel); stroke-width:.2; opacity:0; transform-box:fill-box; transform-origin:center; }
+.route-map-journey.is-stage-0 .is-origin .route-map-node,
+.route-map-journey.is-stage-2 .is-destination .route-map-node { fill:var(--panel-parcel); stroke:#fff; }
+.route-map-journey.is-stage-1 .is-origin .route-map-node { fill:var(--blue-300); }
+.route-map-journey.is-stage-2 .is-origin .route-map-node { fill:var(--blue-300); }
+.route-map-parcel-glow { fill:var(--panel-parcel); opacity:.22; }
+.route-map-parcel-core { fill:var(--panel-parcel); stroke:#fff; stroke-width:.22; }
+.route-map-journey.is-stage-2 .route-map-parcel { opacity:0; transition:opacity 500ms ease 200ms; }
+
+/* The WhatsApp update, as it lands on the customer's phone. */
+.route-map-update-card { fill:#fff; filter:drop-shadow(0 3px 4px rgb(0 0 0 / .25)) drop-shadow(0 16px 24px rgb(0 0 0 / .35)); }
+.route-map-update-icon { fill:#008069; }
+.route-map-update-tick { fill:none; stroke:#fff; stroke-width:3.6; stroke-linecap:round; stroke-linejoin:round; }
+.route-map-update-ticks { fill:none; stroke:var(--blue-500); stroke-width:2.6; stroke-linecap:round; stroke-linejoin:round; }
+.route-map-update-title { font:600 15px var(--font-sans); letter-spacing:-.2px; fill:var(--text); }
+.route-map-update-note { font:500 12px var(--font-sans); fill:var(--text-secondary); }
+.route-map-update { transform-box:fill-box; transform-origin:center top; }
+.route-map-update.is-above { transform-origin:center bottom; }
+
+@media (prefers-reduced-motion:no-preference) {
+  .route-map:not(.is-still) .route-map-network path { stroke-dashoffset:1; animation:route-draw 1400ms cubic-bezier(.3,.7,.2,1) forwards; }
+  .route-map-journey.is-stage-0 .is-origin .route-map-ring,
+  .route-map-journey.is-stage-2 .is-destination .route-map-ring { animation:route-pulse 1.8s ease-out infinite; }
+  .route-map-update { animation:route-update-in 520ms cubic-bezier(.2,.9,.3,1.2) both; }
+  /* On the road, the update waits for the parcel to arrive before it lands. */
+  .route-map-journey.is-stage-1 .route-map-update { animation-delay:2400ms; }
 }
-.route-stop:not(:last-child)::before { background:var(--panel-line); }
-.route-stop:not(:last-child)::after {
-  background:var(--amber-500); transform:scaleY(0); transform-origin:top;
+@keyframes route-draw { to { stroke-dashoffset:0; } }
+@keyframes route-pulse { 0% { opacity:.9; transform:scale(.35); } 100% { opacity:0; transform:scale(1.25); } }
+@keyframes route-update-in { from { opacity:0; transform:translateY(-8px) scale(.94); } }
+
+/* ---- The stages: three stops on one line, the leg behind the parcel in amber ---- */
+.route {
+  --route-at:0; position:relative; list-style:none; margin:0; padding:0;
+  display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px;
+}
+/* The track runs node to node: from the middle of the first column's node to the last's. */
+.route::before, .route::after {
+  content:''; position:absolute; top:21px; left:7px; right:calc((100% - 16px) / 3 - 7px); height:2px; border-radius:2px;
+}
+.route::before { background:var(--panel-line); }
+.route::after {
+  background:linear-gradient(90deg, var(--blue-300), var(--panel-parcel));
+  transform-origin:left; transform:scaleX(calc(var(--route-at) / 2));
   transition:transform 650ms cubic-bezier(.3,.7,.2,1);
 }
-.route-stop.is-passed::after { transform:scaleY(1); }
+.route-stop { position:relative; min-width:0; }
 .route-pick {
-  flex:1 1 15rem; display:grid; grid-template-columns:32px minmax(0,1fr); gap:12px; align-items:start;
-  min-height:44px; padding:6px 8px 6px 0; border:0; border-radius:12px; background:none;
-  color:inherit; font:inherit; text-align:left; cursor:pointer;
+  display:grid; justify-items:start; gap:10px; width:100%; min-height:44px; padding:14px 6px 6px 0;
+  border:0; border-radius:12px; background:none; color:inherit; font:inherit; text-align:left; cursor:pointer;
 }
-.route-pick:focus-visible { outline:2px solid var(--amber-500); outline-offset:2px; }
+.route-pick:focus-visible { outline:2px solid var(--panel-parcel); outline-offset:2px; }
 .route-node {
-  width:14px; height:14px; margin:4px 0 0 9px; box-sizing:border-box; border-radius:999px;
-  border:2px solid var(--panel-quiet); background:var(--access-ink);
+  position:relative; z-index:1; width:16px; height:16px; box-sizing:border-box; border-radius:999px;
+  border:2px solid var(--panel-quiet); background:var(--panel-ground);
   transition:border-color 300ms ease, background-color 300ms ease, box-shadow 300ms ease;
 }
-.route-stop.is-reached .route-node { border-color:var(--amber-500); }
-.route-stop.is-now .route-node { background:var(--amber-500); box-shadow:0 0 0 6px rgb(240 192 115 / .2); }
-.route-text { display:grid; gap:2px; min-width:0; }
-.route-name { font-size:16px; line-height:22px; font-weight:650; color:var(--panel-muted); transition:color 300ms ease; }
-.route-stop.is-now .route-name { color:#fff; }
-.route-caption { max-width:38ch; font-size:15px; line-height:21px; color:var(--panel-quiet); transition:color 300ms ease; }
-.route-stop.is-now .route-caption { color:var(--panel-muted); }
-.route-pick:hover .route-name { color:#fff; }
-
-/* The update the customer receives at that stop, as a WhatsApp message. It arrives when the
-   parcel reaches the stop, and stays: by the door, all three are on the customer's phone. */
-.route-update {
-  flex:0 0 auto; display:inline-flex; align-items:center; gap:8px; margin:6px 0 0 44px;
-  padding:7px 10px 7px 13px; border-radius:14px 14px 14px 4px;
-  background:#fff; color:var(--text); font-size:15px; line-height:20px; font-weight:600; white-space:nowrap;
-  box-shadow:0 1px 1px rgb(0 0 0 / .18), 0 8px 18px -10px rgb(0 0 0 / .6);
-  transform-origin:left bottom; visibility:hidden;
+.route-stop.is-reached .route-node { border-color:var(--blue-300); background:var(--blue-300); }
+.route-stop.is-now .route-node { border-color:#fff; background:var(--panel-parcel); box-shadow:0 0 0 6px rgb(255 184 70 / .2); }
+.route-name { font-size:16px; line-height:22px; font-weight:600; letter-spacing:-.01em; color:var(--panel-muted); transition:color 300ms ease; }
+.route-stop.is-now .route-name, .route-pick:hover .route-name { color:#fff; }
+.route-caption { margin:0; min-height:42px; max-width:52ch; font-size:15px; line-height:21px; color:var(--panel-muted); text-wrap:pretty; }
+@media (prefers-reduced-motion:no-preference) {
+  .route-caption { animation:access-rise 420ms var(--ease-spring) both; }
 }
-.route-stop.is-reached .route-update { visibility:visible; animation:update-arrives 360ms cubic-bezier(.3,.7,.2,1) both; }
-@keyframes update-arrives { from { opacity:0; transform:translateY(6px) scale(.96); } to { opacity:1; transform:none; } }
-.route-ticks { color:var(--blue-400); flex:none; }
-@media(min-width:1180px) { .route-update { margin-left:0; } }
 
 @media(prefers-reduced-motion:reduce) {
-  .panel-slide, .route-stop::after, .route-node, .route-name, .route-caption { transition:none; }
-  .route-update { animation:none; }
+  .route::after, .route-node, .route-name, .route-map-node { transition:none; }
 }
-/* On a short laptop screen the stops keep their names and messages; only the current one keeps
-   its sentence, so the route still fits without scrolling. */
-@media(max-height:780px) and (min-width:900px) {
-  .panel-stage { max-height:26vh; }
-  .route-stop:not(.is-now) .route-caption { display:none; }
+/* On a short laptop screen the map gives way first, so the stages still fit without scrolling. */
+@media(max-height:760px) and (min-width:900px) {
+  .route-map { max-height:46vh; }
+  .panel-headline { font-size:clamp(22px,2vw,28px); }
 }
 
 @media(max-width:899px) {
   /* On a phone the panel moves under the form rather than disappearing: it is the only thing
      on the page that says what this software is for. */
-  .access-layout { grid-template-columns:1fr; grid-template-rows:auto auto auto; padding:0 0 20px; gap:0; }
-  .access-brand { justify-self:stretch; padding:14px clamp(16px,5vw,42px); border-radius:0; border-bottom:1px solid var(--border); }
+  .access-layout { grid-template-columns:1fr; grid-template-rows:auto auto auto; padding:0 0 16px; gap:0; }
+  .access-layout::before { width:100%; height:60vh; }
+  .access-brand { justify-self:stretch; padding:14px clamp(16px,5vw,42px); border-radius:0; border-bottom:1px solid var(--grey-200); }
   .access-task { place-items:start center; padding:clamp(24px,5vh,48px) clamp(16px,5vw,42px) 32px; }
-  .access-panel { grid-area:auto; margin:0 clamp(12px,3vw,24px); padding:26px 20px; gap:18px; border-radius:20px; }
-  .panel-stage { max-width:360px; max-height:none; }
+  .access-panel { grid-area:auto; margin:0 clamp(12px,3vw,24px); padding:22px 18px 20px; gap:14px; border-radius:20px; }
+  .panel-stage { height:min(78vw, 420px); margin-bottom:8px; }
+  .route-map { max-height:none; }
   .panel-headline { font-size:22px; }
-  .route-update { margin-left:44px; }
+  .route-name { font-size:15px; line-height:20px; }
 }
 
 /* Shop setup still uses the older operator card; keep it legible until it is rebuilt too. */
-.access-layout .operator-auth-card { width:100%; max-width:424px; margin:0; padding:clamp(22px,2.4vw,32px); text-align:start; box-shadow:0 1px 2px rgb(16 40 66 / .04); border:1px solid var(--border); border-radius:16px; background:#fff; }
+.access-layout .operator-auth-card { width:100%; max-width:424px; margin:0; padding:clamp(22px,2.4vw,32px); text-align:start; box-shadow:var(--shadow-rest); border:1px solid var(--border); border-radius:16px; background:#fff; }

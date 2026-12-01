@@ -6,7 +6,8 @@
    Read tokens.css first: it is the source of truth. Nothing here invents a colour.
    Every variable below is one of those tokens restated as the HSL triplet that
    shadcn components expect, so a component pulled straight from the 21st catalog
-   comes out wearing this app's palette — white surfaces, one hairline, one blue —
+   comes out wearing this app's palette — the 21st.dev "Ocean SaaS" theme: white
+   surfaces, one zinc hairline, one ocean blue —
    with no per-component overriding.
 
    Loaded LAST in main.tsx so utilities can win, and harmless to the existing CSS
@@ -34,45 +35,43 @@
 
 :root {
   /* ---- Surfaces ----
-     White is the only background colour in this app, so every shadcn surface role —
-     page, card, popover, muted, secondary — resolves to the same white. Separation
-     comes from space, then --border, then shadow. */
-  --sc-background: 0 0% 100%;              /* --md-background           #ffffff */
-  --sc-foreground: 0 0% 13%;               /* --text                    #222222 */
+     21st.dev "Ocean SaaS": white page and cards, zinc for the quiet fills. The muted
+     and secondary fills are the theme's own; this app still never rests a whole
+     surface on them, so they read as wells and hover states, not as page colours. */
+  --sc-background: 0 0% 100%;              /* --surface                 #ffffff */
+  --sc-foreground: 20 14% 4%;              /* --text                    #0c0a09 */
   --sc-card: 0 0% 100%;
-  --sc-card-foreground: 0 0% 13%;
+  --sc-card-foreground: 20 14% 4%;
   --sc-popover: 0 0% 100%;
-  --sc-popover-foreground: 0 0% 13%;
-  --sc-secondary: 0 0% 100%;
-  --sc-secondary-foreground: 0 0% 42%;     /* --text-secondary          #6a6a6a */
-  --sc-muted: 0 0% 100%;
-  --sc-muted-foreground: 0 0% 42%;
+  --sc-popover-foreground: 20 14% 4%;
+  --sc-secondary: 240 5% 96%;              /* --grey-100                #f4f4f5 */
+  --sc-secondary-foreground: 240 4% 16%;   /* --grey-800                #27272a */
+  --sc-muted: 0 0% 98%;                    /* --grey-50                 #fafafa */
+  --sc-muted-foreground: 240 5% 38%;       /* --text-secondary          #5c5c66 */
 
   /* ---- Brand ---- */
-  --sc-primary: 216 90% 44%;               /* --accent      #0b5ed7 */
+  --sc-primary: 202 100% 33%;              /* --accent      #0069a8  Ocean SaaS primary */
   --sc-primary-foreground: 0 0% 100%;
 
   /* ---- Interaction ----
-     `accent` is what shadcn paints on hover and for the active row of a menu. It is
-     the one non-white fill allowed here, and only because tokens.css already carves
-     out transient feedback as an exception to the white-only rule. This is
-     --surface-hover; it must never be used as a resting fill. */
-  --sc-accent: 0 0% 97%;                   /* --surface-hover           #f7f7f7 */
-  --sc-accent-foreground: 0 0% 13%;
+     `accent` is what shadcn paints on hover and for the active row of a menu. */
+  --sc-accent: 240 5% 96%;                 /* --grey-100                #f4f4f5 */
+  --sc-accent-foreground: 20 14% 4%;
 
   /* ---- Outcome colours ---- */
-  --sc-destructive: 353 78% 43%;           /* --danger      #c3182b */
+  --sc-destructive: 0 100% 39%;            /* --danger      #c70000 */
   --sc-destructive-foreground: 0 0% 100%;
-  --sc-success: 145 79% 27%;               /* --success     #0e7a3c */
+  --sc-success: 150 83% 26%;               /* --success     #0b7a43 */
   --sc-success-foreground: 0 0% 100%;
   --sc-warning: 36 100% 27%;               /* --warning     #8a5300 */
   --sc-warning-foreground: 0 0% 100%;
 
   /* ---- Line and focus ---- */
-  --sc-border: 0 0% 87%;                   /* --border              #dddddd — THE hairline */
-  --sc-input: 0 0% 87%;
-  --sc-ring: 216 90% 44%;                  /* focus ring matches primary */
+  --sc-border: 240 7% 86%;                 /* --border              #d9d9de — THE hairline */
+  --sc-input: 240 7% 86%;
+  --sc-ring: 202 100% 33%;                 /* focus ring matches primary */
 
-  /* Matches --radius-lg, so an imported card shares the console's shape scale. */
-  --sc-radius: 16px;
+  /* Matches --radius-lg, so an imported card shares the console's shape scale. With
+     it, Tailwind's rounded-md lands on 10px: the Ocean SaaS --radius. */
+  --sc-radius: 14px;
 }
