@@ -3,8 +3,9 @@
    ============================================================
 
    Started from "D:\ShipIT Design and PRDs\00 Design System\tokens.css" v1.0.
-   Since v1.1 the colour, type, radius and shadow VALUES come from the 21st.dev
-   theme "Ocean SaaS"; the structure and the three deviations below are unchanged.
+   Since v1.2 the colour, type, radius and shadow VALUES come from the 21st.dev
+   theme "OpenClaw" (21st.dev/community/themes/openclaw); the structure and the
+   three deviations below are unchanged.
    Update the design-system file to match before treating it as the source again.
 
    One file decides every colour, radius, shadow, type step and spacing step in
@@ -39,60 +40,63 @@
      semantic roles in section 2. A raw value in a component file is a bug.
      ----------------------------------------------------------------------- */
 
-  /* THEME: 21st.dev "Ocean SaaS" (21st.dev/community/themes/ocean-saas).
-     Its primary is oklch(0.5 0.134 242.7) — a deep ocean blue, #0069a8 — and the
-     ramp below is that one hue stepped in OKLCH lightness, so every tint is the same
-     blue rather than a neighbouring one. The --blue-* names stay because ~40 call
-     sites use them; the values are now the ocean ramp.
+  /* THEME: 21st.dev "OpenClaw" (21st.dev/community/themes/openclaw).
+     Its primary is #5968d9, an indigo, oklch(0.565 0.172 273.9). The ramp below is
+     that one hue stepped in OKLCH lightness, and its 100 step is the theme's own
+     accent wash (#eef0fd). The --blue-* names stay because ~40 call sites use them;
+     the values are now the indigo ramp.
 
      Still one accent, used for the single most important action on a screen. */
-  --blue-50:  #f1f9fe;
-  --blue-100: #e0f1ff;
-  --blue-200: #bee2ff;
-  --blue-300: #8dc8f7;
-  --blue-400: #48a0df;
-  --blue-500: #0081c6;
-  --blue-600: #0069a8;   /* BRAND (Ocean SaaS primary). White text on it: 5.86:1 — passes AA */
-  --blue-700: #00578e;
-  --blue-800: #004673;
-  --blue-900: #003150;
-  --blue-950: #00182b;   /* the deep-water panel behind sign-in */
+  --blue-50:  #f6f7fe;
+  --blue-100: #eef0fd;   /* OpenClaw accent: selected rows, the active destination */
+  --blue-200: #d9defb;
+  --blue-300: #b1bdf6;
+  --blue-400: #8597ef;
+  --blue-500: #6575db;
+  --blue-600: #5968d9;   /* BRAND (OpenClaw primary). White text on it: 4.77:1 — passes AA */
+  --blue-700: #4652be;   /* hover */
+  --blue-800: #343d8c;   /* pressed, and text on the accent wash */
+  --blue-900: #222962;
+  --blue-950: #0e1231;
 
-  /* Neutrals: Ocean SaaS draws its secondary and muted roles from zinc, a grey with
-     the faintest cool cast, which sits next to the ocean blue without looking dirty. */
-  --grey-0:   #ffffff;
-  --grey-25:  #fcfcfc;   /* Ocean SaaS card */
-  --grey-50:  #fafafa;   /* Ocean SaaS muted */
-  --grey-100: #f4f4f5;   /* navigation rail and the frame around the canvas */
-  --grey-200: #e4e4e7;   /* Ocean SaaS secondary */
-  --grey-300: #d9d9de;   /* THE hairline. Between zinc-200 and the theme's 0.87 border. */
-  --grey-400: #c4c4cb;
-  --grey-500: #8e8e98;
-  --grey-600: #5c5c66;   /* muted text. 6.61:1 on white, 6.01:1 on the rail — passes AA */
-  --grey-700: #3f3f46;
-  --grey-800: #27272a;   /* Ocean SaaS muted-foreground */
-  --grey-900: #0c0a09;   /* Ocean SaaS foreground, oklch(0.147 0.004 49). 19.8:1 on white */
+  /* Neutrals: OpenClaw is built on zinc — #fafafa page, #f4f4f5 wells, #e4e4e7
+     hairlines, #09090b ink. Two steps are darker than the theme on purpose (see
+     the deviations above): muted text, because #71717a is 4.6:1 on the page and
+     these operators read on cheap screens, and the input outline, because a field
+     drawn in the card's own hairline does not read as something to type into. */
+  --grey-0:   #ffffff;   /* OpenClaw card */
+  --grey-25:  #fcfcfd;
+  --grey-50:  #fafafa;   /* OpenClaw background */
+  --grey-100: #f4f4f5;   /* OpenClaw muted / secondary */
+  --grey-200: #e4e4e7;   /* OpenClaw border. THE hairline. */
+  --grey-300: #d4d4d8;   /* field outlines */
+  --grey-400: #a1a1aa;
+  --grey-500: #8b8b95;
+  --grey-600: #5f5f6a;   /* muted text. 6.3:1 on white, 6.0:1 on the page — passes AA */
+  --grey-700: #3f3f46;   /* OpenClaw sidebar ink */
+  --grey-800: #18181b;   /* OpenClaw secondary ink */
+  --grey-900: #09090b;   /* OpenClaw foreground. 19.9:1 on white */
 
   /* Status. Each is a trio: a solid for icons and text on white, a container
      wash for notice backgrounds, and an "on-container" for text inside it. */
-  --green-600:  #0b7a43;
-  --green-100:  #e3f6ec;
-  --green-900:  #064a29;
-  --amber-400:  #ffb846;   /* the parcel on the dark sign-in panel */
+  --green-600:  #15803d;
+  --green-100:  #e8f7ee;
+  --green-900:  #0f4a26;
+  --amber-400:  #fbbf24;
   --amber-500:  #e19412;   /* chart fills only — too light for text */
-  --amber-600:  #8a5300;
-  --amber-100:  #fdf1dd;
-  --amber-900:  #593500;
-  --red-600:    #c70000;   /* Ocean SaaS destructive */
-  --red-100:    #fdeceb;
-  --red-900:    #7a0b0b;
+  --amber-600:  #9a5b00;
+  --amber-100:  #fef3df;
+  --amber-900:  #5a3500;
+  --red-600:    #dc2626;   /* OpenClaw destructive #ef4444, one step darker so white text passes AA */
+  --red-100:    #fdeeee;
+  --red-900:    #7f1d1d;
 
-  /* Ocean SaaS chart ramp, light to dark, for any series that needs more than one blue. */
-  --chart-1: #91c5ff;
-  --chart-2: #3a81f6;
-  --chart-3: #2563ef;
-  --chart-4: #1a4eda;
-  --chart-5: #1f3fad;
+  /* OpenClaw chart colours: indigo, lavender, cyan, violet, orchid. */
+  --chart-1: #5968d9;
+  --chart-2: #9b94ff;
+  --chart-3: #36bfce;
+  --chart-4: #8c59d9;
+  --chart-5: #d159d9;
 
   /* -----------------------------------------------------------------------
      2. COLOUR — SEMANTIC ROLES
@@ -150,10 +154,10 @@
      most characteristic thing about Airbnb's type, and the reason their dense
      screens stay calm.
      ----------------------------------------------------------------------- */
-  /* Ocean SaaS sets Geist. It is narrow enough for dense tables and keeps its
-     figures even, which matters on a screen made mostly of money and docket numbers. */
-  --font-sans: 'Geist', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-mono: 'Geist Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+  /* OpenClaw sets Inter and JetBrains Mono. Inter's tabular figures line up money
+     columns; JetBrains Mono keeps docket numbers' 0/O and 1/l apart. */
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
 
   /* 15px is the floor — see deviation 1 at the top of this file. */
   --text-xs:    13px;   /* legal lines, table superscripts. Never a sentence. */
@@ -200,14 +204,14 @@
      filter or select are pills. Copying that variation is most of what makes
      an interface read as "Airbnb-like".
      ----------------------------------------------------------------------- */
-  /* Ocean SaaS --radius is 0.625rem (10px): that is the control radius, and the
-     other steps keep their role-based spread around it. */
-  --radius-xs:   6px;    /* tags, inline code, swatches */
-  --radius-sm:   8px;    /* ghost and text buttons, menu items, nav rows */
-  --radius-md:   10px;   /* inputs, selects, filled and outlined buttons — the theme radius */
-  --radius-lg:   14px;   /* cards, panels, notices, table containers */
-  --radius-xl:   18px;   /* modals, sheets, popovers, the work canvas */
-  --radius-2xl:  24px;   /* the hero/command surface */
+  /* OpenClaw --radius is 0.5rem (8px): that is the control radius. The other steps
+     follow shadcn's own spread around it (sm = radius-2, lg/xl = radius+4/+8). */
+  --radius-xs:   4px;    /* tags, inline code, swatches */
+  --radius-sm:   6px;    /* ghost and text buttons, menu items, nav rows */
+  --radius-md:   8px;    /* inputs, selects, filled and outlined buttons — the theme radius */
+  --radius-lg:   12px;   /* cards, panels, notices, table containers */
+  --radius-xl:   16px;   /* modals, sheets, popovers, the work canvas */
+  --radius-2xl:  20px;   /* the hero/command surface */
   --radius-full: 999px;  /* chips, filter pills, avatars, status dots */
 
   /* -----------------------------------------------------------------------
@@ -217,13 +221,13 @@
      overlays.
      ----------------------------------------------------------------------- */
   --shadow-none:    none;
-  /* Ocean SaaS's shadow is 0 1px 3px at 10% black: a contact shadow, not a glow.
-     The resting tier is exactly that; the others grow from it. */
-  --shadow-rest:    0 1px 3px rgba(12, 10, 9, 0.07), 0 1px 2px -1px rgba(12, 10, 9, 0.07);
-  --shadow-raised:  0 1px 3px rgba(12, 10, 9, 0.08), 0 12px 24px -12px rgba(12, 10, 9, 0.18);
-  --shadow-popover: 0 0 0 1px rgba(12, 10, 9, 0.06), 0 4px 8px -2px rgba(12, 10, 9, 0.08), 0 16px 32px -8px rgba(12, 10, 9, 0.16);
-  --shadow-modal:   0 0 0 1px rgba(12, 10, 9, 0.06), 0 24px 48px -12px rgba(12, 10, 9, 0.32);
-  --shadow-accent:  inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 1px 2px rgba(0, 70, 115, 0.3), 0 6px 14px -6px rgba(0, 105, 168, 0.55);
+  /* OpenClaw's shadow is 0 4px 10px -3px at 5% black: soft and low, never a halo.
+     The resting tier adds shadcn's 1px contact line under it; the others grow from it. */
+  --shadow-rest:    0 1px 2px rgba(9, 9, 11, 0.04), 0 4px 10px -3px rgba(9, 9, 11, 0.05);
+  --shadow-raised:  0 1px 2px rgba(9, 9, 11, 0.05), 0 10px 24px -6px rgba(9, 9, 11, 0.10);
+  --shadow-popover: 0 0 0 1px rgba(9, 9, 11, 0.05), 0 4px 10px -3px rgba(9, 9, 11, 0.08), 0 16px 32px -8px rgba(9, 9, 11, 0.14);
+  --shadow-modal:   0 0 0 1px rgba(9, 9, 11, 0.05), 0 24px 48px -12px rgba(9, 9, 11, 0.28);
+  --shadow-accent:  0 1px 2px rgba(9, 9, 11, 0.06);
 
   --z-base:    1;
   --z-sticky:  10;
@@ -327,15 +331,15 @@
   --md-outline-variant:     var(--border);
 
   /* Transient interaction feedback only — never a resting background. */
-  --state-hover: rgba(24, 24, 27, 0.045);
-  --state-press: rgba(24, 24, 27, 0.085);
+  --state-hover: rgba(9, 9, 11, 0.04);
+  --state-press: rgba(9, 9, 11, 0.08);
   /* Neutral track for progress and meters, which need a visible unfilled part. */
   --track: var(--grey-200);
 
   --md-inverse-surface:    var(--grey-900);
   --md-inverse-on-surface: var(--grey-50);
   --md-inverse-primary:    var(--blue-300);
-  --md-scrim:              rgba(9, 9, 11, 0.42);
+  --md-scrim:              rgba(9, 9, 11, 0.45);
 
   /* Shape aliases */
   --shape-xs:     var(--radius-xs);

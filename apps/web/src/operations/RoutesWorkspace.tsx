@@ -181,7 +181,8 @@ function TripCard({record,write,data,load,seal,leave,happened,printed}:{
  const [history,setHistory]=useState(false),[prints,setPrints]=useState(0);
  const r=record.route,stage=routeStage(record);
  const customerCount=new Set(record.rows.filter(p=>!terminal(p)).map(p=>p.sender.source_customer_id)).size;
- const labels:Record<string,string>={scheduled:'LOADING',delayed:'RUNNING LATE',departed:'ON THE ROAD',arrived:'ARRIVED',archived:'CLOSED'};
+ // Sentence case like every other status badge in the console.
+ const labels:Record<string,string>={scheduled:'Loading',delayed:'Running late',departed:'On the road',arrived:'Arrived',archived:'Closed'};
  const classes:Record<string,string>={scheduled:'st-booked',delayed:'st-delayed',departed:'st-dispatched',arrived:'st-delivered',archived:'st-booked'};
  const ended=stage==='arrived'||stage==='archived';
  const figures=tripLoad(record,data);
@@ -447,12 +448,12 @@ function TripSelectionDialog({source,lotSource,data,record,selectionsUnavailable
     <SelectField label="How it travels" value={mode} onChange={v=>setMode(v as RouteDto['mode'])} options={modeOptions}/>
     <TextField className="route-departure" label="When it leaves" type="datetime-local" value={departure} onChange={setDeparture} required helper="India Standard Time (IST)."/>
    </div>}
-   <div className="t-label-md muted" style={{margin:'16px 0 8px'}}>BAGS{record?'':' TO LOAD'}</div>
+   <div className="field-legend" style={{margin:'16px 0 8px'}}>Bags{record?'':' to load'}</div>
    {!candidates.length&&<p className="t-body-sm muted">{selectionsUnavailable?'Bags and bookings could not be loaded. You can plan the trip now and load it later.':record&&data.lots.length?'Every bag is already on a trip.':'No bags yet. You can load them later.'}</p>}
    {candidates.map(l=><DispatchSelection key={l.id} label={`Load the ${cityName(l.destination_key)} bag`} checked={selectedLots.has(l.id)} onChange={v=>toggle(setSelectedLots,l.id,v)} disabled={busy||started}>
     <b className="t-body-sm">{cityName(l.destination_key)}</b><span className="mono t-body-sm">{l.code}</span><span className="muted t-body-sm">{plural(l.active_member_count,'parcel')}</span></DispatchSelection>)}
    {record&&<><div className="u-between" style={{margin:'16px 0 8px',gap:12,flexWrap:'wrap'}}>
-    <span className="t-label-md muted">LOOSE PARCELS ({matchingParcels.length+matchingEntries.length} of {physical.length+entries.length})</span>
+    <span className="field-legend">Loose parcels ({matchingParcels.length+matchingEntries.length} of {physical.length+entries.length})</span>
     <TextField label="Search parcels" value={search} onChange={setSearch} trailing="search" style={{width:'min(100%, 220px)'}}/></div>
     <div className="attach-scroll">
     {!matchingParcels.length&&!matchingEntries.length&&<p className="t-body-sm muted">No parcels match that search.</p>}

@@ -29,7 +29,7 @@ describe('pickup queue',()=>{
  it('shows the three states with counts, and an empty queue keeps them',async()=>{
   const source=fixture();vi.mocked(source.list).mockResolvedValue({items:[],page:{has_more:false,next_cursor:null}});
   render(<Queue source={source} canDecide={true}/>);
-  expect(await screen.findByText('✓ Nothing waiting')).toBeVisible();
+  expect(await screen.findByText('Nothing waiting')).toBeVisible();
   for(const label of ['Waiting','Agreed','Turned down'])
    expect(screen.getByRole('button',{name:new RegExp('0 '+label)})).toBeVisible();
  });

@@ -35,6 +35,9 @@ import {consoleLinks} from '../../components/workspace/console-navigation';
 import {OperatorSearch} from '../../operations/OperatorSearch';
 import {useCommandPalette} from '../../components/workspace/use-command-palette';
 import '../../operations/operations.css';
+// The shared controls, last: after every screen's own sheet (see styles/system.css).
+import '../../styles/system.css';
+import '../../styles/screens.css';
 
 type Area='delivery'|'money'|'customers'|'reconciliation'|'customer-accounts'|'agent-settlements'|'custody'|'cashbook'|'financials'|'money-receipts'|'reports'|'support'|'pickups'|'automation'|'workspace'|'packages'|'deliveries'|'lots'|'routes'|'eway'|'booking'|'receipts'|'settings';
 // Money pages share the clean card layout in operations/money-pages.css (reconciliation keeps its own).
@@ -84,7 +87,7 @@ export default function BusinessShell({context,select,controller,profile}:{contr
    scopeSelector={context.franchises.length>1
      ? <SelectField label="Franchise" aria-label="Franchise" value={current.id} onChange={select} options={context.franchises.map(franchise=>({value:franchise.id,label:`${franchise.organization.display_name} · ${franchise.display_name}`}))}/>
      : <p className="console-scope-single">{current.display_name}</p>}>
-   <main id="workspace-content" tabIndex={-1} className={'operator-workspace ops-workspace'+(moneyAreas.includes(area)?' money-workspace':'')} style={['packages','receipts','lots','routes','eway','reports','automation','settings'].includes(area)?{padding:0,maxWidth:'none'}:undefined} key={current.id}>
+   <main id="workspace-content" tabIndex={-1} className={'operator-workspace ops-workspace'+(moneyAreas.includes(area)?' money-workspace':'')} key={current.id}>
      <OperatorDisplayPreference controller={controller} roles={roles}/>{content}
    </main>
    {searchOpen&&<OperatorSearch key={current.id} controller={controller} links={links} close={()=>setSearchOpen(false)}/>}

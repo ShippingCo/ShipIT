@@ -1,0 +1,307 @@
+/* ============================================================
+   Screen layouts — per-screen spacing and alignment corrections
+   ============================================================
+
+   styles/system.css draws the controls; this sheet only places them, screen by
+   screen, where an audit of every console screen (desktop 1440px and phone 390px,
+   with every form behind each screen's buttons opened) found them out of line.
+   Loaded straight after system.css from BusinessShell, and scoped to #root for the
+   same reason: the screen sheets load in no guaranteed order.
+   ============================================================ */
+
+/* Packages: the row's next step is an outline button like every other, 8px from its menu. */
+:is(#root, [role="dialog"]) .pkg-act { gap: 8px; }
+:is(#root, [role="dialog"]) .pkg-act-btn {
+  min-height: var(--control-h); height: auto; padding: 0 12px; border: 1px solid var(--border-strong); border-radius: var(--radius-md);
+  background: #fff; box-shadow: var(--shadow-xs); font-size: 15px; font-weight: 500; color: var(--text);
+}
+:is(#root, [role="dialog"]) .pkg-act-btn:hover:not(:disabled) { background: var(--blue-100); border-color: var(--blue-200); color: var(--blue-800); }
+:is(#root, [role="dialog"]) .pkg-more { width: var(--control-h); height: var(--control-h); border-radius: var(--radius-md); }
+/* Cash and expenses: its section tabs are 44px like every other tap target. */
+:is(#root, [role="dialog"]) main.money-workspace .cash-tab { min-height: var(--control-h); border-radius: var(--radius-md); font-weight: 500; }
+:is(#root, [role="dialog"]) main.money-workspace .cash-tab.on { font-weight: 600; }
+/* Bags: a figure may wrap on a phone rather than run past its column. */
+:is(#root, [role="dialog"]) .bag-fig { white-space: normal; overflow-wrap: anywhere; }
+
+/* ---- Customer accounts: the new-account form ------------------------------------------ */
+/* The first step's parts (name, bill-to line, customer search, linked customers, billing
+   contact) had no spacing between them, so the bill-to sentence sat on the field above. */
+:is(#root, [role="dialog"]) .finance-account-fields > section:not([hidden]) { display: grid; gap: 16px; min-width: 0; }
+:is(#root, [role="dialog"]) .finance-account-fields > section > p { margin: 0; color: var(--text-secondary); }
+:is(#root, [role="dialog"]) .finance-account-fields > section > ul:empty { display: none; }
+/* The customer search is a fieldset of its own: a quiet well, its button its natural width. */
+:is(#root, [role="dialog"]) .finance-account-fields fieldset:not(.finance-form-section) { display: grid; gap: 16px; margin: 0; padding: 16px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--grey-50); }
+:is(#root, [role="dialog"]) .finance-account-fields fieldset:not(.finance-form-section) > legend { float: left; width: 100%; padding: 0; margin: 0 0 4px; font-size: 15px; font-weight: 600; color: var(--text); }
+:is(#root, [role="dialog"]) .finance-account-fields fieldset:not(.finance-form-section) > .btn { justify-self: start; width: auto; }
+/* Billing contact and billing terms: two even columns. In three, the phone pair (country
+   code and number) had a third of the row, its label wrapped and the two boxes fell out of line. */
+:is(#root, [role="dialog"]) .finance-account-fields .finance-form-section > .ops-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 24px; }
+@media (max-width: 700px) { :is(#root, [role="dialog"]) .finance-account-fields .finance-form-section > .ops-grid { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---- Cash and expenses ------------------------------------------------------------------- */
+/* The status filter stretched across the whole card (three options in a 1,050px box) and its
+   Filters button sat alone on the next line. They are one row now: the status at a field's
+   width, Filters level with its box, and the opened filter fields below both. */
+:is(#root, [role="dialog"]) .finance-request-list { display: grid; grid-template-columns: minmax(0, 360px) auto minmax(0, 1fr); align-items: start; column-gap: 12px; }
+:is(#root, [role="dialog"]) .finance-request-list > * { grid-column: 1 / -1; min-width: 0; }
+:is(#root, [role="dialog"]) .finance-request-list > .tf { grid-column: 1; max-width: none; }
+:is(#root, [role="dialog"]) .finance-request-list > .finance-filter-disclosure { grid-column: 2 / -1; display: grid; justify-items: start; gap: 16px; }
+:is(#root, [role="dialog"]) .finance-request-list > .finance-filter-disclosure > .btn { margin-top: 28px; }
+:is(#root, [role="dialog"]) .finance-request-list > .finance-filter-disclosure > [id] { grid-column: 1 / -1; }
+@media (max-width: 700px) {
+  :is(#root, [role="dialog"]) .finance-request-list { grid-template-columns: minmax(0, 1fr); }
+  :is(#root, [role="dialog"]) .finance-request-list > :is(.tf, .finance-filter-disclosure) { grid-column: 1; }
+  :is(#root, [role="dialog"]) .finance-request-list > .finance-filter-disclosure > .btn { margin-top: 0; }
+}
+/* Its section tabs are the same switch as every other: a zinc track, the open one a white tile. */
+:is(#root, [role="dialog"]) main.money-workspace .cash-elsewhere { gap: 3px; padding: 3px; background: var(--grey-100); border: 0; border-radius: 11px; box-shadow: inset 0 0 0 1px var(--border); width: fit-content; max-width: 100%; }
+:is(#root, [role="dialog"]) main.money-workspace .cash-tab { color: var(--text-secondary); }
+:is(#root, [role="dialog"]) main.money-workspace .cash-tab:hover:not(:disabled):not(.on) { background: rgb(255 255 255 / 0.6); color: var(--text); }
+:is(#root, [role="dialog"]) main.money-workspace .cash-tab.on { background: #fff; color: var(--text); box-shadow: 0 1px 2px rgb(9 9 11 / 0.08), 0 0 0 1px rgb(9 9 11 / 0.04); }
+
+/* ---- Money pages ---------------------------------------------------------------------------- */
+/* The header row: the page title, then the page's actions and Refresh together at the right.
+   Agent settlements put its "Open COD and agent fees" on a row of its own under the title. */
+:is(#root, [role="dialog"]) main.money-workspace .finance-workspace-intro:has(> .finance-section-actions) { grid-template-columns: minmax(0, 1fr) auto auto; }
+:is(#root, [role="dialog"]) main.money-workspace .finance-workspace-intro > .finance-section-actions { grid-column: 2; grid-row: 1; align-self: start; margin-top: -4px; }
+:is(#root, [role="dialog"]) main.money-workspace .finance-workspace-intro:has(> .finance-section-actions) > .data-refresh { grid-column: 3; }
+@media (max-width: 700px) {
+  /* On a phone everything stacks in one column, 12px apart, actions at their natural width. */
+  :is(#root, [role="dialog"]) main.money-workspace .finance-workspace-intro,
+  :is(#root, [role="dialog"]) main.money-workspace .finance-workspace-intro:has(> .finance-section-actions) { grid-template-columns: minmax(0, 1fr); row-gap: 12px; }
+  :is(#root, [role="dialog"]) main.money-workspace .finance-workspace-intro > :is(.data-refresh, .finance-account-create, .finance-section-actions) { grid-column: 1; grid-row: auto; justify-self: start; margin-top: 0; }
+}
+/* A notice that cannot be acted on yet: the same 24px inset as the card around it, and its fix
+   (a button) 12px under the sentence rather than 5px. */
+:is(#root, [role="dialog"]) .ops-blocked { padding: 16px 20px; border-color: var(--border); border-radius: var(--radius-lg); }
+:is(#root, [role="dialog"]) .ops-blocked-list { gap: 12px; margin-top: 12px; }
+:is(#root, [role="dialog"]) .ops-blocked-list li { gap: 12px; padding-top: 12px; border-color: var(--border); }
+:is(#root, [role="dialog"]) .ops-blocked-fix { gap: 12px; }
+/* Close the day: the strip pads like a card. */
+:is(#root, [role="dialog"]) main.money-workspace .cash-close-foot { padding: 16px var(--card-pad); border-radius: var(--radius-lg); }
+/* The section tabs scroll sideways on a phone instead of stacking into a ragged list. */
+@media (max-width: 700px) {
+  :is(#root, [role="dialog"]) main.money-workspace .cash-elsewhere { flex-wrap: nowrap; overflow-x: auto; width: 100%; scrollbar-width: none; }
+  :is(#root, [role="dialog"]) main.money-workspace .cash-tab { flex: none; }
+}
+/* An empty state under a money page's header (Customer accounts) sits in the same well as one in a card. */
+:is(#root, [role="dialog"]) main.money-workspace .finance-workspace-intro > :is(.empty-state, .ops-state) { border: 0; border-radius: var(--radius-lg); background: var(--grey-50); box-shadow: none; }
+:is(#root, [role="dialog"]) :is(.empty-state, .card .ops-state) { padding-inline: 16px; }
+/* Agent settlements: the free-text note takes the whole row instead of half of it. */
+:is(#root, [role="dialog"]) .finance-grouped-form > .finance-span { grid-column: 1 / -1; }
+/* Parcel lookup on a phone: the field's box no longer turns its 420px width into a 420px height. */
+@media (max-width: 600px) {
+  :is(#root, [role="dialog"]) main.money-workspace .logistics-lookup-search > div { flex: none; }
+}
+/* Collapsible extras: titled like a card's own title. */
+:is(#root, [role="dialog"]) main.money-workspace details.logistics-secondary > summary { min-height: 60px; font-size: 17px; line-height: 24px; font-weight: 600; }
+:is(#root, [role="dialog"]) main.money-workspace details.logistics-secondary > summary::after { margin-top: -4px; }
+/* Match bank payments: its intro no longer ends in a rule with nothing under it, and its blocks share
+   one right edge. */
+:is(#root, [role="dialog"]) .finance-workspace-intro { border-bottom: 0; }
+:is(#root, [role="dialog"]) .reconciliation-workspace .finance-workspace-intro > * { max-width: none; }
+:is(#root, [role="dialog"]) .reconciliation-workspace .finance-workspace-intro > .tf { max-width: 360px; }
+
+/* ---- Money hub ----------------------------------------------------------------------------- */
+/* Each group: heading, its links 12px under it, the next group 32px on. Three stacked spacings left
+   ~80px of dead space under every group. */
+:is(#root, [role="dialog"]) .finance-task-home .workspace-task-group { padding: 24px 0 0; margin: 0; }
+:is(#root, [role="dialog"]) .finance-task-home .workspace-task-group > h2 { margin: 0 0 12px; }
+:is(#root, [role="dialog"]) .finance-task-home .workspace-task-list { gap: 4px 48px; }
+:is(#root, [role="dialog"]) .workspace-task-icon .msym { font-size: 20px; }
+:is(#root, [role="dialog"]) .workspace-task-link > .msym { font-size: 20px; }
+
+/* ---- Bags, Trips, E-way: the dispatch cards ------------------------------------------------- */
+/* One card inset everywhere (24px, 16px on a phone); the bag card padded 18/20/16 and the e-way
+   card 20 on every side. */
+:is(#root, [role="dialog"]) :is(.bag-card, .trip-card, .live-eway .card) { padding: var(--card-pad); }
+:is(#root, [role="dialog"]) .bag-chips { gap: 8px; }
+/* Trips: the group label no longer adds 28px on top of the list's own 24px gap. */
+:is(#root, [role="dialog"]) .trips > .section-label, :is(#root, [role="dialog"]) .bags > .section-label { margin: 0; }
+/* Trips: four figures in equal columns, like the bag card's band; two by two on a phone. */
+:is(#root, [role="dialog"]) .trip-figs { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 12px; }
+@media (max-width: 600px) { :is(#root, [role="dialog"]) .trip-figs { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* Trips: the plate in the console's mono face, not a bold Courier fallback. */
+:is(#root, [role="dialog"]) .trip-vehicle { font-family: var(--font-mono); font-weight: 600; }
+/* Trips: the history toggle's chevron sits on the card's content edge like the icons above it. */
+:is(#root, [role="dialog"]) .rt-toggle { margin-left: -3px; gap: 6px; font-size: 15px; font-weight: 500; }
+:is(#root, [role="dialog"]) .rt-toggle .msym { font-size: 20px; }
+
+/* ---- E-way bills and Reports: the period row -------------------------------------------------- */
+/* Refresh sat 8px below the period chips: the chips row kept a 16px bottom margin. */
+:is(#root, [role="dialog"]) :is(.eway-period, .report-period) .chips-row { margin: 0; }
+:is(#root, [role="dialog"]) :is(.eway-period, .report-period) { align-items: center; }
+/* The info banner no longer sits on the stat cards above it. */
+:is(#root, [role="dialog"]) .eway-boundary { margin: 16px 0; }
+/* Reports: the "captured" note is a separate line 16px under the cards, on the content edge. */
+:is(#root, [role="dialog"]) .rep-note { margin-top: 16px; padding: 12px 0 0; }
+:is(#root, [role="dialog"]) .live-reports .repgrid { margin-top: 0; }
+:is(#root, [role="dialog"]) .live-reports .repgrid + .card { margin-top: 16px; }
+:is(#root, [role="dialog"]) .report-advanced { margin-top: 8px; }
+
+/* ---- Messages ------------------------------------------------------------------------------- */
+/* Refresh moved into the page header (AutomationWorkspace.tsx), beside the title. */
+
+/* ---- Pickups: the status pills centre their label ------------------------------------------- */
+:is(#root, [role="dialog"]) .pickup-state { align-items: center; }
+
+/* ---- Who is holding what ------------------------------------------------------------------------ */
+/* The table scrolls inside its card on a phone instead of widening the page to 514px. */
+:is(#root, [role="dialog"]) .custody-table { display: block; max-width: 100%; overflow-x: auto; }
+:is(#root, [role="dialog"]) .custody-table :is(td, th):first-child { width: 1%; padding-right: 0; }
+:is(#root, [role="dialog"]) .custody-table td.mono { white-space: nowrap; }
+@media (max-width: 600px) { :is(#root, [role="dialog"]) .custody-chips > li { width: auto; } }
+/* Load more sits at its natural width. */
+:is(#root, [role="dialog"]) .ops-page > .btn { justify-self: start; }
+/* Its top-level sections are cards like every other page's: bordered and padded. */
+:is(#root, [role="dialog"]) .operator-workspace > .ops-page > .card:not(.ops-state):not(.logistics-help),
+:is(#root, [role="dialog"]) .operator-workspace > .ops-page > .ops-card { padding: var(--card-pad); }
+/* Its "Move one parcel" and "Agent access" extras are titled cards, as on the money pages. */
+:is(#root, [role="dialog"]) .operator-workspace details.logistics-secondary {
+  margin: 0; padding: 0; background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); box-shadow: var(--shadow-rest); overflow: hidden;
+}
+:is(#root, [role="dialog"]) .operator-workspace details.logistics-secondary > summary { min-height: 60px; padding: 0 var(--card-pad); font-size: 17px; line-height: 24px; font-weight: 600; color: var(--text); }
+:is(#root, [role="dialog"]) .operator-workspace details.logistics-secondary[open] > summary { border-bottom: 1px solid var(--border); margin: 0; }
+:is(#root, [role="dialog"]) .operator-workspace details.logistics-secondary > :not(summary) { margin: var(--card-pad); }
+
+/* ---- Work hubs (Delivery work, Money) ----------------------------------------------------- */
+:is(#root, [role="dialog"]) .workspace-task-group > h2 { margin: 0 0 4px; font-size: 17px; line-height: 24px; font-weight: 600; }
+:is(#root, [role="dialog"]) .workspace-task-group + .workspace-task-group { margin-top: 32px; }
+:is(#root, [role="dialog"]) .workspace-task-link { padding: 14px 0; }
+:is(#root, [role="dialog"]) .workspace-task-icon { width: 40px; height: 40px; border-radius: var(--radius-md); }
+
+/* ---- Settings ------------------------------------------------------------------------------- */
+/* A form column at a reading width, but on the page's left edge like every other page. */
+:is(#root, [role="dialog"]) .operator-workspace .shop-settings { max-width: 880px; margin: 0; }
+:is(#root, [role="dialog"]) .shop-settings > .workspace-page-header { margin-bottom: 24px; }
+:is(#root, [role="dialog"]) .shop-settings .dlg-actions { justify-content: flex-start; }
+
+/* ---- Dashboard ------------------------------------------------------------------------------ */
+/* The title row: top-aligned like every other page header, its buttons centred on the title line. */
+:is(#root, [role="dialog"]) .board-head { align-items: flex-start; }
+:is(#root, [role="dialog"]) .board-head-side { margin-top: -4px; }
+/* The two chart cards share one header height (subgrid), so their header rules line up;
+   "Parcels booked" carries a range switch and a two-line caption, "Money" a title only. */
+@media (min-width: 1101px) {
+  :is(#root, [role="dialog"]) .board-charts { grid-template-rows: auto 1fr; }
+  :is(#root, [role="dialog"]) .board-charts > .board-card { display: grid; grid-row: span 2; grid-template-rows: subgrid; row-gap: 0; }
+}
+/* Chart axis: the first and last day labels sit under their bars like the rest. */
+:is(#root, [role="dialog"]) .bar:first-child .bar-day, :is(#root, [role="dialog"]) .bar:last-child .bar-day { justify-content: center; }
+/* Stage tiles: room for a two-line label in every tile, so the numbers share a baseline. */
+:is(#root, [role="dialog"]) .journey-stage .j-head { min-height: calc(2 * 1.35em); }
+@media (max-width: 560px) {
+  /* Seven tiles in two columns: the last one takes the row instead of leaving a hole. */
+  :is(#root, [role="dialog"]) .journey > .journey-cell:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  :is(#root, [role="dialog"]) .board .kpi { min-height: 0; }
+}
+/* "Refresh payment balances" starts on the card's content edge; its own padding is taken back. */
+:is(#root, [role="dialog"]) .money-foot > .btn-text { margin-left: -12px; }
+/* One "New booking" on the dashboard: the page header has it, so the app-bar copy and the
+   floating copy (which covered the KPI footnote on a phone) are not drawn here. */
+:is(#root, [role="dialog"]) .console-frame .appbar .appbar-cta, :is(#root, [role="dialog"]) .console-booking-fab { display: none; }
+
+/* ---- New booking ---------------------------------------------------------------------------- */
+:is(#root, [role="dialog"]) .booking-counter-page .bk-section { padding: var(--card-pad); }
+/* Discard draft's words end on the content edge. */
+:is(#root, [role="dialog"]) .booking-counter-page .booking-page-heading .btn-text { margin-right: -12px; }
+/* Delivery splits its row evenly, like every other section, so the columns line up card to card. */
+@media (min-width: 701px) { :is(#root, [role="dialog"]) .booking-counter-page .bk-grid-delivery { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* "Parcel size" and its Optional tag: one 8px gap, like every other optional label (the flex gap
+   and the tag's own margin were adding up to 17px). */
+:is(#root, [role="dialog"]) .booking-counter-page .parcel-size-head.is-optional::after { margin-left: 0; }
+/* Length, width and height: three equal boxes; the × sits in the gap between them. */
+:is(#root, [role="dialog"]) .booking-counter-page .parcel-size-fields { gap: 24px; }
+:is(#root, [role="dialog"]) .booking-counter-page .parcel-size-cell { position: relative; gap: 0; }
+:is(#root, [role="dialog"]) .booking-counter-page .parcel-size-cell > .parcel-size-x { position: absolute; left: -16px; bottom: 12px; width: 8px; margin: 0; text-align: center; }
+/* Proof of parcel takes the full row, so its three buttons never run into the next column. */
+:is(#root, [role="dialog"]) .booking-counter-page .bk-grid-parcel .attach-slot { grid-column: 1 / -1; }
+:is(#root, [role="dialog"]) .booking-counter-page .field-legend { margin: 0 0 8px; }
+:is(#root, [role="dialog"]) .booking-counter-page .bk-grid-parcel .parcel-size { gap: 8px; }
+@media (max-width: 700px) {
+  /* Proof of parcel: three equal tiles, icon over label, so "Voice note" never wraps. */
+  :is(#root, [role="dialog"]) .booking-counter-page .attach-buttons { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  :is(#root, [role="dialog"]) .booking-counter-page .attach-btn { flex-direction: column; justify-content: center; gap: 4px; height: auto; min-height: 64px; padding: 8px; }
+  /* The payment choice spans the field width like the fields above it; the kg / g switch keeps
+     its own size beside the weight. */
+  :is(#root, [role="dialog"]) .booking-counter-page .seg:not(.seg-unit) { display: flex; width: 100%; }
+  :is(#root, [role="dialog"]) .booking-counter-page .seg:not(.seg-unit) > .seg-btn { flex: 1 1 0; padding-inline: 8px; }
+}
+
+/* ---- Packages ------------------------------------------------------------------------------- */
+/* The first status tab's words sit on the content edge like the title above them. */
+:is(#root, [role="dialog"]) .pkg-tabs .fchip:first-child { padding-left: 0; }
+/* A right-aligned header puts its sort arrow on the left, so the word ends where the amounts end. */
+:is(#root, [role="dialog"]) .pkg-sort.is-r { flex-direction: row-reverse; }
+/* Row actions share one width, so their left edges make a straight column. */
+:is(#root, [role="dialog"]) .pkg-act-btn { min-width: 128px; justify-content: center; }
+@media (max-width: 700px) {
+  :is(#root, [role="dialog"]) .pkg-act { width: 100%; justify-content: flex-end; }
+  /* The stage track and the status tabs scroll sideways: their last items fade out at the edge
+     instead of being cut off mid-word, which says there is more. */
+  :is(#root, [role="dialog"]) .pkg-journey ol, :is(#root, [role="dialog"]) .chips-row.pkg-tabs {
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent);
+            mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent);
+  }
+  :is(#root, [role="dialog"]) .pkg-journey ol { align-items: flex-start; }
+}
+
+/* ---- Customers ------------------------------------------------------------------------------ */
+:is(#root, [role="dialog"]) .customer-finder { border-radius: var(--radius-lg); }
+/* The search buttons line up with the field: one 20px label line plus the 8px label gap. */
+:is(#root, [role="dialog"]) .cfd-actions { margin-top: 28px; }
+:is(#root, [role="dialog"]) .cfd-actions .btn { min-height: var(--control-h); padding-inline: 20px; }
+@media (max-width: 700px) {
+  :is(#root, [role="dialog"]) .cfd-head { align-items: flex-start; }
+  /* On a phone the search keeps its button beside the field instead of dropping it below the
+     helper line, 63px from the box it submits. */
+  :is(#root, [role="dialog"]) .customer-find > .workspace-search-field { flex: 1 1 0; flex-basis: 0; }
+  :is(#root, [role="dialog"]) .cfd-actions { margin-top: 28px; }
+}
+/* Dashboard: its empty and waiting states are the same soft well as every other. */
+:is(#root, [role="dialog"]) .board-state { border: 0; background: var(--grey-50); }
+:is(#root, [role="dialog"]) .board-state p { text-wrap: balance; }
+/* New booking: its section cards, and the summary beside them, keep the page's 24px rhythm. */
+:is(#root, [role="dialog"]) .booking-counter-page .bk-form { gap: var(--page-gap); }
+:is(#root, [role="dialog"]) .booking-counter-page .booking-layout { gap: var(--page-gap); }
+
+/* ---- Receipts ------------------------------------------------------------------------------- */
+/* On a phone the search and the date switch each take the full width, on the content edge,
+   instead of shrinking into a centred stack. */
+@media (max-width: 700px) {
+  :is(#root, [role="dialog"]) .receipts-toolbar { flex-direction: column; align-items: stretch; }
+  :is(#root, [role="dialog"]) .receipts-toolbar > * { width: 100%; }
+  :is(#root, [role="dialog"]) .receipts-toolbar .seg { display: flex; }
+  :is(#root, [role="dialog"]) .receipts-toolbar .seg-btn { flex: 1 1 0; padding-inline: 8px; }
+}
+
+/* ---- Customers: section labels are sentence case, like every other one ----------------------- */
+:is(#root, [role="dialog"]) .ci-title { font-size: 15px; line-height: 20px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--text); }
+
+/* ---- Pages built on .ops-page: one column that never grows past the screen -------------------- */
+/* Its track sized itself to the widest unbreakable line (a docket in a table), so on a phone
+   Who is holding what was 514px wide and everything ran off the right edge. */
+:is(#root, [role="dialog"]) .operator-workspace .ops-page { grid-template-columns: minmax(0, 1fr); }
+:is(#root, [role="dialog"]) .operator-workspace .ops-page > * { min-width: 0; }
+:is(#root, [role="dialog"]) .operator-workspace .ops-page { gap: var(--page-gap); }
+/* Settings: every card's section heading the same size (Demo data used the smaller title style). */
+:is(#root, [role="dialog"]) .shop-settings :is(.form-sec-title, .card .t-title-md) { font-size: 17px; line-height: 24px; font-weight: 600; }
+/* Reports: the report cards fill the row (five cards in a four-column grid left one alone). */
+:is(#root, [role="dialog"]) .live-reports .repgrid { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+
+/* ---- Empty states at page level: as wide as the content they stand in for ----------------- */
+/* `.ops-state.ops-empty` was a 680px box centred on the page, so on Pickups and Problems the
+   empty card sat narrower than the filters above it. */
+:is(#root, [role="dialog"]) .operator-workspace .ops-state.ops-empty { max-width: none; width: 100%; margin: 0; }
+
+/* ---- Pickups: the chosen state is marked like every chosen chip (the accent wash) ---------- */
+:is(#root, [role="dialog"]) .pickup-states { gap: 8px; margin: 0; }
+:is(#root, [role="dialog"]) .pickup-state { border-color: var(--border-strong); box-shadow: var(--shadow-xs); }
+:is(#root, [role="dialog"]) .pickup-state.is-on { background: var(--blue-100); border-color: var(--blue-200); box-shadow: none; }
+:is(#root, [role="dialog"]) .pickup-state.is-on :is(span, strong) { color: var(--blue-800); }
+
+/* ---- Dispatch choices (Plan a trip, Add parcels): a bag's name, code and count are separate
+   words, not "Syn DestLOT-0000…" run together. */
+:is(#root, [role="dialog"]) .dispatch-choice-copy { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
+:is(#root, [role="dialog"]) .dispatch-choice-copy .mono { margin-right: 0; }

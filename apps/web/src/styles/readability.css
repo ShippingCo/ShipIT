@@ -1,8 +1,3 @@
-/* The 21st.dev "Ocean SaaS" finish (colour and depth only) loads first, so the floor below
-   still has the last word on every size. Imported here rather than from main.tsx so it sits
-   exactly between the screen sheets and the floor. */
-@import './ocean.css';
-
 /*
  * The readability floor, in one place and loaded last.
  *

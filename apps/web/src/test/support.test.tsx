@@ -38,7 +38,7 @@ describe('human support queue',()=>{
  it('handles empty, loading and retriable read errors',async()=>{
   const source=fixture();vi.mocked(source.list).mockRejectedValueOnce(new Error('offline')).mockResolvedValue({items:[],page:{has_more:false,next_cursor:null}});
   render(<SupportQueue source={source} canWrite={false}/>);expect(await screen.findByRole('alert')).toHaveTextContent('could not be loaded');
-  fireEvent.click(screen.getByRole('button',{name:'Retry'}));expect(await screen.findByText('✓ No problems open')).toBeVisible();
+  fireEvent.click(screen.getByRole('button',{name:'Retry'}));expect(await screen.findByText('No problems open')).toBeVisible();
  });
  it('claims a case then shows owner reply and internal-note actions',async()=>{
   const source=fixture();render(<SupportQueue source={source} canWrite={true}/>);fireEvent.click(await screen.findByRole('button',{name:/Review case/}));await screen.findByText(value.availability);
