@@ -77,9 +77,14 @@ export function validate(d: Draft, section: 'customer' | 'commercial' | 'booking
   }
   return e;
 }
-export function pricingInput(d: Draft, account=false): PricingQuoteInput {
-  return { ...(d.serviceOptionId?{service_option_id:d.serviceOptionId}:{}),destination_key: d.destination, service: d.service as PricingQuoteInput['service'], weight_grams: Number(d.weight),
-    ...(d.override!==''&&!d.serviceOptionId&&!account?{charges:{freight_paise:Number(d.override),packing_paise:Number(d.packing||'0')}}:d.override ? { override: { freight_paise: Number(d.override), ...(d.packing!==''?{packing_paise:Number(d.packing)}:{}), reason_code: d.reason as NonNullable<PricingQuoteInput['override']>['reason_code'] } } : {}) };
+/**
+ * The price is always what the counter typed. There are no fixed rates to look up — not by
+ * city, weight, size, named service or monthly account — so the server only checks and totals
+ * the entered amounts.
+ */
+export function pricingInput(d: Draft): PricingQuoteInput {
+  return { destination_key: d.destination, service: d.service as PricingQuoteInput['service'], weight_grams: Number(d.weight),
+    ...(d.override!==''?{charges:{freight_paise:Number(d.override),packing_paise:Number(d.packing||'0')}}:{}) };
 }
 export function taxFacts(d: Draft): TaxFacts {
   return { service_recipient_ref: d.recipientRef, registration: d.registration as TaxFacts['registration'], recipient_state: d.recipientState || null,

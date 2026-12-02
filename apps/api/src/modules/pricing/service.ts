@@ -1,4 +1,4 @@
-import {calculateAccountQuote} from '../customer-accounts/pricing.ts';
+import {calculateAccountQuote,calculateEnteredQuote} from '../customer-accounts/pricing.ts';
 import {validateSettingSuggestion} from '../settings/consumer.ts';
 import { randomUUID } from 'node:crypto';
 import { DatabaseError, type DatabasePool } from '@shippingco/db';
@@ -12,7 +12,7 @@ import { assertTenantAccess, type TenantAccess } from '../security/scope.ts';
 import { versionDto, replayDto, type PricingAction, type PricingOperation } from './types.ts';
 import * as validate from './validation.ts';
 import * as repository from './repository.ts';
-import { assertRules, calculateEntered } from './calculation.ts';
+import { assertRules } from './calculation.ts';
 import { digest, fingerprint, keyDigest } from './idempotency.ts';
 import {listServices,createService} from './service-options.ts';
 async function active(scope:TenantAccess) {
@@ -45,7 +45,7 @@ export async function validatePricingSnapshot(scope:TenantAccess,quoteId:string,
   reauthorizeQuote(scope,stored);
   if(now.getTime()<Date.parse(stored.created_at)||now.getTime()>=Date.parse(stored.expires_at)||digest(input)!==digest(stored.inputs))throw new HttpError('QUOTE_STALE');
   if(input.charges){
-    const recalculated=calculateEntered(input,new Date(stored.created_at),stored.id);
+    const recalculated=await calculateEnteredQuote(scope,input,new Date(stored.created_at),stored.id);
     if(digest(recalculated)!==digest(stored))throw new HttpError('QUOTE_STALE');
     return structuredClone(recalculated);
   }
@@ -152,7 +152,7 @@ export function createPricingService(database:DatabasePool,clock:()=>Date=()=>ne
           if(body.customer_account_id&&!customerAccountsEnabled)throw new HttpError('CUSTOMER_ACCOUNTS_DISABLED');
           await validateSettingSuggestion(scope,'booking_defaults',body.settings_version_id,{service:body.service});
           const now=clock();
-          if(body.charges){const result=calculateEntered(body,now,randomUUID());await repository.saveQuote(scope,result);return result;}
+          if(body.charges){const result=await calculateEnteredQuote(scope,body,now,randomUUID());await repository.saveQuote(scope,result);return result;}
           const version=await current(scope,now);
           const result=await calculateAccountQuote(scope,version,body,now,randomUUID(),scope.context.actor.id,scope.context.action==='pricing.override.approve');
           await repository.saveQuote(scope,result);

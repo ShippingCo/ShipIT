@@ -298,14 +298,6 @@ Parameterized cases are preserved in full in JSON. Tests remain unchanged during
 
 | File and test | Disposition | Group |
 | --- | --- | --- |
-| apps/web/src/test/agent-settlement-workspace.test.tsx: keeps source-owned cash, seller liability and fees separate and rejects mismatched source frames or totals | preserve | reports |
-| apps/web/src/test/agent-settlement-workspace.test.tsx: captures first, separately submits exact evidence and recovers a lost submission without a new key | preserve | reports |
-| apps/web/src/test/agent-settlement-workspace.test.tsx: shows immutable sources before different-admin review and records only an explicit decision | preserve | reports |
-| apps/web/src/test/agent-settlement-workspace.test.tsx: preserves departed-agent correction identity and clears private evidence on scope loss | preserve | reports |
-| apps/web/src/test/agent-settlement-workspace.test.tsx: keeps accountant evidence read-only and prevents a submitting administrator from approving their revision | preserve | reports |
-| apps/web/src/test/agent-statements.test.ts: projects paged private headers and rejects impossible cutoffs, duplicate IDs and broken revision links | preserve | reports |
-| apps/web/src/test/agent-statements.test.ts: retains exact immutable intent and key after a lost response and refuses a new derived revision or actor | preserve | reports |
-| apps/web/src/test/agent-statements.test.ts: binds review outcome to the exact selected submission, reviewer, version and saved reason | preserve | reports |
 | apps/web/src/test/app.test.tsx: store seeds itself before first render even with empty localStorage | demo_only | demo |
 | apps/web/src/test/app.test.tsx: heals corrupted persisted state | demo_only | demo |
 | apps/web/src/test/app.test.tsx: renders both entry cards | demo_only | demo |
@@ -844,20 +836,14 @@ Three distinct export regressions cover recovery, ownership/protocol bounds and 
 
 | Test | Disposition | Group |
 | --- | --- | --- |
-| apps/web/src/test/agent-settlement-workspace.test.tsx: captures and downloads a fixed accountant statement export, retaining the exact uncertain request and clearing it on scope loss | preserve | reports |
-| apps/web/src/test/agent-statements.test.ts: recovers captured export with the exact original key and projects only owned immutable metadata | preserve | reports |
-| apps/web/src/test/agent-statements.test.ts: downloads the captured CSV schema and refuses mismatched private scope, columns and byte bounds | preserve | reports |
 
 | apps/web/src/test/agent-money.test.tsx: validates separate COD, direct cash/noncash and advance equations and bounded owned live pages | preserve | payments | Issue #144: exact owned source equations and noncash/direct fee split, minimum allowlists, immutable command recovery and owner-only configuration with read-only accountant sources. Controlled browser transport complements genuine PostgreSQL source/payment tests. |
 | apps/web/src/test/agent-money.test.tsx: retains immutable finance command content and key through uncertainty and rejects stale scope and mismatched operations | preserve | payments | Issue #144: exact owned source equations and noncash/direct fee split, minimum allowlists, immutable command recovery and owner-only configuration with read-only accountant sources. Controlled browser transport complements genuine PostgreSQL source/payment tests. |
-| apps/web/src/test/agent-money.test.tsx: owner workflow recovers the same seller revision while locking navigation and gives accountants source-only access | preserve | payments | Issue #144: exact owned source equations and noncash/direct fee split, minimum allowlists, immutable command recovery and owner-only configuration with read-only accountant sources. Controlled browser transport complements genuine PostgreSQL source/payment tests. |
 
 | apps/web/src/test/agent-money-requests.test.tsx: fee expense keeps full gross recognition, separate noncash direct amount and original advance binding | preserve | payments | Issue #144: full fee entitlement with separate direct and original advance sources; exact COD reservation ownership and payment method; canonical timestamp recovery rejects changed instants and money. Controlled transport complements actual PostgreSQL and browser payment evidence. |
 | apps/web/src/test/agent-money-requests.test.tsx: COD reversal binds the original receipt account/custodian, moves no cash and advance requests keep explicit payees | preserve | payments | Issue #144: full fee entitlement with separate direct and original advance sources; exact COD reservation ownership and payment method; canonical timestamp recovery rejects changed instants and money. Controlled transport complements actual PostgreSQL and browser payment evidence. |
 | apps/web/src/test/agent-money-requests.test.tsx: cashbook recovery accepts canonical timestamp spelling but rejects changed instants and financial fields | preserve | payments | Issue #144: full fee entitlement with separate direct and original advance sources; exact COD reservation ownership and payment method; canonical timestamp recovery rejects changed instants and money. Controlled transport complements actual PostgreSQL and browser payment evidence. |
 
-| apps/web/src/test/agent-cash-handovers.test.tsx: agent opens handover-only controls and recovers the same request while settlement navigation is locked | preserve | payments | Issue #144: handover-only agent entry preserves original uncertain requests and navigation locks; minimum own-custodian sources reject broken paging and handover recovery binds canonical identical instants and exact amounts. Genuine HTTP tests cover current authority and complete source pages. |
-| apps/web/src/test/agent-cash-handovers.test.tsx: own-source adapter minimizes fields, rejects foreign or broken pages and handover recovery requires the identical instant and amount | preserve | payments | Issue #144: handover-only agent entry preserves original uncertain requests and navigation locks; minimum own-custodian sources reject broken paging and handover recovery binds canonical identical instants and exact amounts. Genuine HTTP tests cover current authority and complete source pages. |
 
 ## Issue #145 physical closing regression disposition
 
@@ -1076,12 +1062,7 @@ jsdom history do not substitute for actual-browser or PostgreSQL verification.
 | apps/web/src/test/customer-accounts.test.tsx: reviews exact shipment evidence before approving and refreshes the pending queue | preserve | seam | Issue #141 explicit debtor/contact attestation, exact-intent recovery, current private account scope and authoritative credit/pricing integration; no local financial writes. |
 | apps/web/src/test/customer-accounts.test.tsx: read-only cannot mount account directory reads or configuration | preserve | seam | Issue #141 explicit debtor/contact attestation, exact-intent recovery, current private account scope and authoritative credit/pricing integration; no local financial writes. |
 
-| apps/web/src/test/reconciliation.test.tsx: shows disabled default and preserves the exact uncertain opt-in command across back navigation | preserve | seam | Issue #146 optional manual CSV reconciliation: explicit evidence review, private source projection, current grants and retained uncertain intent; no duplicate financial posting. |
-| apps/web/src/test/reconciliation.test.tsx: requires explicit selection and reason before confirming an exact suggestion | preserve | seam | Issue #146 optional manual CSV reconciliation: explicit evidence review, private source projection, current grants and retained uncertain intent; no duplicate financial posting. |
-| apps/web/src/test/reconciliation.test.tsx: captures controls and drills into verifier/source evidence; external references default out of CSV | preserve | seam | Issue #146 optional manual CSV reconciliation: explicit evidence review, private source projection, current grants and retained uncertain intent; no duplicate financial posting. |
-| apps/web/src/test/reconciliation.test.tsx: read_only cannot mount private reconciliation requests | preserve | seam | Issue #146 optional manual CSV reconciliation: explicit evidence review, private source projection, current grants and retained uncertain intent; no duplicate financial posting. |
 
-| apps/web/src/test/reconciliation.test.tsx: uploads a local CSV, publishes its selected mapping and preserves that version through preview and import | preserve | seam | Issue #146 optional manual CSV reconciliation: explicit evidence review, private source projection, current grants and retained uncertain intent; no duplicate financial posting. |
 
 | apps/web/src/test/account-statements.test.tsx: shows independently checked balances, source debt, private history and exact uncertain issue recovery | preserve | seam | Issue #142: source-reconciled statements, explicit roles and exact retry identity. |
 | apps/web/src/test/account-statements.test.tsx: allows accountant preview with no issuing action and rejects unreconciled DTO totals | preserve | seam | Issue #142: source-reconciled statements, explicit roles and exact retry identity. |
@@ -1244,9 +1225,6 @@ Reviewed the three new setup event registrations: before-unload, navigation clic
 | apps/web/src/test/booking-phone.test.tsx: adds the selected country code exactly once and keeps an empty phone empty | preserve | seam |
 | apps/web/src/test/booking-phone.test.tsx: accepts a full pasted number, preserves unknown international codes and follows external customer changes | preserve | seam |
 | apps/web/src/test/booking-phone.test.tsx: does not discard invalid phone characters and exposes an accessible field error | preserve | seam |
-| apps/web/src/test/booking-policy-setup.test.tsx: converts exact prices and reviewed tax percentages without inventing a rate | preserve | pricing |
-| apps/web/src/test/booking-policy-setup.test.tsx: requires review before publication and retries the same uncertain draft without duplicate intent | preserve | pricing |
-| apps/web/src/test/booking-policy-setup.test.tsx: does not fetch configuration or offer publication to an operator | preserve | pricing |
 | apps/web/src/test/daily-dashboard.test.tsx: keeps date shortcuts local until capture and charts exact large or negative amounts without invented percentages | preserve | reports |
 
 
@@ -1260,8 +1238,6 @@ The domestic courier template requires scope confirmation and selected Standard/
 
 | Regression | Decision | Group |
 | --- | --- | --- |
-| apps/web/src/test/booking-policy-setup.test.tsx: limits the courier template to confirmed selected courier services and never infers a customer jurisdiction | preserve | pricing |
-| apps/web/src/test/booking-policy-setup.test.tsx: records transparent publisher-review and manual-entry provenance without fabricating document references | preserve | pricing |
 | apps/web/src/test/form-inputs.test.tsx: keeps bounded multiline inputs labelled, described and locked during a request | preserve | presentation |
 | apps/web/src/test/form-inputs.test.tsx: adds and removes holiday dates with date inputs without guessing operating days or duplicating dates | preserve | settings |
 | apps/web/src/test/operations.test.tsx: requires complete e-way evidence pairs and never drops partially entered evidence when another section is valid | preserve | eway |
@@ -1309,8 +1285,6 @@ Reviewed the counter composition changes for From, To, Parcel and Billing, and R
 | apps/web/src/test/booking-attachments.test.tsx: refuses empty, oversized and unsupported files before API calls and removes selected files locally | preserve | booking |
 | apps/web/src/test/booking-attachments.test.tsx: never treats rejected files as saved or exposes their bytes | preserve | booking |
 | apps/web/src/test/booking-attachments.test.tsx: uploads a selected batch in sequence so the server pending-upload quota is not exhausted | preserve | booking |
-| apps/web/src/test/booking-service-setup.test.tsx: saves a real named service under StrictMode and retries uncertain creation with the same intent | preserve | booking |
-| apps/web/src/test/booking-service-setup.test.tsx: publishes a reviewed first rate policy then waits for current rates before using the service | preserve | booking |
 
 
 ### Task-first flow simplification
@@ -1427,6 +1401,8 @@ The 2026-11-03 approved screenshot supersedes the separate customer-create and p
 | apps/web/src/test/counter.test.tsx: rejects stale/forged commercial state, keeps edits and requires fresh reviewed evidence and new command identity | preserve | seam |
 | apps/web/src/test/counter.test.tsx: discards late franchise A search at viewport %i through real scope generation | preserve | seam |
 | apps/web/src/test/counter.test.tsx: Cash now records the full payment on save, into the one cash drawer, without asking again | preserve | seam |
+| apps/web/src/test/counter.test.tsx: Cash now records only the cash given when the customer pays short, and leaves the rest due | preserve | seam |
+| apps/web/src/test/counter.test.tsx: records nothing on its own when the customer handed over no cash | preserve | seam |
 | apps/web/src/test/counter.test.tsx: UPI now records the payment into the UPI account | preserve | seam |
 | apps/web/src/test/counter.test.tsx: says why nothing was recorded when no account takes the method, and records nothing | preserve | seam |
 | apps/web/src/test/counter.test.tsx: asks where the money went when two accounts take the method, instead of guessing | preserve | seam |
@@ -1552,7 +1528,7 @@ from the same branch's navigation, dispatch-creation and icon work.
 | apps/web/src/test/counter.test.tsx: does not ask about a saved customer whose name differs only by case or spacing | preserve | booking |
 | apps/web/src/test/counter.test.tsx: explicit save keeps a draft without requiring sender fields | preserve | booking |
 | apps/web/src/test/counter.test.tsx: marks every missing required field red when Save booking is pressed, and never saves a draft for it | preserve | booking |
-| apps/web/src/test/counter.test.tsx: books from the published rate card without a typed freight amount | preserve | booking |
+| apps/web/src/test/counter.test.tsx: never looks up a fixed rate: the price is only the freight typed at the counter | preserve | booking |
 | apps/web/src/test/counter.test.tsx: offers a readable draft number and a way back into the same form | preserve | booking |
 | apps/web/src/test/dispatch-creation.test.tsx: creates an empty lot when saved data is %s | preserve | lots |
 | apps/web/src/test/dispatch-creation.test.tsx: schedules a route without lots when saved data is %s | preserve | lots |
@@ -1671,7 +1647,6 @@ would replace this module without changing the screen.
 | apps/web/src/test/counter.test.tsx: states who pays and when beside the total | preserve | booking |
 | apps/web/src/test/counter.test.tsx: keeps one filled button, Save booking, and offers a draft only as a quiet second action | preserve | booking |
 | apps/web/src/test/counter.test.tsx: puts the destination and the delivery address in one section | preserve | booking |
-| apps/web/src/test/booking-units.test.tsx: accepts only published rate choices, keeping the prices it quotes from and nothing else | replace | presentation |
 | apps/web/src/test/dispatch-creation.test.tsx: starts an empty bag when saved data is %s | replace | presentation |
 | apps/web/src/test/lots-demo.test.tsx: starts a bag from its destination alone, pre-ticks that city and saves the staff note | replace | presentation |
 | apps/web/src/test/lots-demo.test.tsx: leads a bag card with its city and carries only the figures the PRD lists | replace | presentation |

@@ -47,7 +47,9 @@ it('leads a bag card with its city and carries only the figures the PRD lists',a
  await start(true);
  expect(screen.getByText('Mumbai')).toBeVisible();expect(screen.getByText(lot.code)).toBeVisible();
  expect(screen.getByRole('heading',{name:'Open'})).toBeVisible();
- for(const label of ['parcels','kg','open'])expect(screen.getByText(label,{exact:true})).toBeVisible();
+ for(const label of ['parcels','kg'])expect(screen.getByText(label,{exact:true})).toBeVisible();
+ // The open time carries its unit under the figure ("23" / "hours open"), so the figure never wraps.
+ expect(screen.getByText(/^((minutes?|hours?|days?) )?open$/)).toBeVisible();
  expect(screen.getByText('Keep upright')).toBeVisible();
  expect(screen.getByText('1 planned, not booked yet')).toBeVisible();
  // Nothing has been put in this bag, so it says so rather than leaving the line blank.

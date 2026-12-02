@@ -22,9 +22,7 @@ export const consoleAreas: Record<string,{icon:string;label:string}> = {
   'money-receipts':{icon:'payments',label:'Money received'},
   cashbook:{icon:'account_balance_wallet',label:'Cash and expenses'},
   'customer-accounts':{icon:'account_balance',label:'Credit customers'},
-  'agent-settlements':{icon:'currency_rupee',label:'Agent settlements'},
   financials:{icon:'approval',label:'Approvals and refunds'},
-  reconciliation:{icon:'fact_check',label:'Match bank payments'},
   reports:{icon:'query_stats',label:'Reports'},
   automation:{icon:'forum',label:'Messages'},
   support:{icon:'support_agent',label:'Problems'},
@@ -55,7 +53,7 @@ export const consoleGroups:readonly {label:string;areas:readonly string[]}[] = [
   {label:'Counter',areas:['workspace','packages','receipts','customers']},
   {label:'Dispatch',areas:['lots','routes','eway','pickups','deliveries','custody']},
   {label:'Business',areas:['reports','automation','support','settings']},
-  {label:'Money',areas:['money-receipts','cashbook','customer-accounts','agent-settlements','financials','reconciliation']},
+  {label:'Money',areas:['money-receipts','cashbook','customer-accounts','financials']},
 ];
 
 /** Hub screens stay routable but are never listed beside the children they contain. */

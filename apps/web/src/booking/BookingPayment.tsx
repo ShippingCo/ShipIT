@@ -15,12 +15,16 @@ const methodWords={cash:'cash',upi:'UPI'} as const;
  *
  * With `auto`, the counter already said how the customer paid (cash or UPI) before saving, so
  * asking again on this screen was a second entry of the same fact. The payment is recorded
- * straight away for the full amount, into the one receiving account that takes that method,
+ * straight away, into the one receiving account that takes that method, for the full amount —
+ * or, when the operator typed the cash handed over and it fell short, for that cash alone, so
+ * the rest stays due instead of entering the cashbook as money that never reached the drawer;
  * received and held by the person who saved the booking. The form below is only shown when that
  * cannot be decided here: no account takes the method, more than one does, or the save failed.
  */
 export function BookingPayment({controller,booking,onPendingChange,auto,onRecorded}:{controller:ScopeController;booking:BookingConfirmation;onPendingChange:(value:boolean)=>void;
- auto?:{method:'cash'|'upi'};
+ auto?:{method:'cash'|'upi';
+  /** Cash the customer handed over, when the operator typed it. No more than this is recorded. */
+  tenderedPaise?:number};
  /** Paise applied to this booking by a payment recorded here. */
  onRecorded?:(appliedPaise:number)=>void}) {
  const api=useMemo(()=>scopedApi(controller),[controller]),source=useMemo(()=>moneyReceipts(api),[api]),accounts=useMemo(()=>receivingAccounts(api),[api]);
@@ -43,15 +47,17 @@ export function BookingPayment({controller,booking,onPendingChange,auto,onRecord
   if(!auto||attempted.current||!settled||!bill)return;
   attempted.current=true;
   if(bill.outstanding_paise<=0)return;
+  const amount=auto.tenderedPaise===undefined?bill.outstanding_paise:Math.min(auto.tenderedPaise,bill.outstanding_paise);
+  if(amount<=0){setAutoNote('No cash was taken at the counter, so nothing was recorded. Record it below when the customer pays.');return;}
   const word=methodWords[auto.method],takes=accountList.items.filter(a=>a.active&&a.methods.includes(auto.method));
   if(!takes.length){setAutoNote(`No receiving account takes ${word} yet, so this payment was not recorded. An administrator sets one up under Receiving accounts.`);return;}
   if(takes.length>1||accountList.page.has_more){setAutoNote(`More than one account takes ${word}. Choose where this money went.`);return;}
   const account=takes[0]!,self=api.scope.authority!.userId;
-  setAutoSent(bill.outstanding_paise);
+  setAutoSent(amount);
   // A moment in the past: the server refuses a receipt timed after its own clock.
-  void run(source.record({customer_id:customer.id,account_id:account.id,expected_account_version:account.version,method:auto.method,amount_paise:bill.outstanding_paise,currency:'INR',
+  void run(source.record({customer_id:customer.id,account_id:account.id,expected_account_version:account.version,method:auto.method,amount_paise:amount,currency:'INR',
    receiver_id:self,custodian_id:self,occurred_at:new Date(Date.now()-2000).toISOString(),external_reference:null,
-   allocations:[{booking_id:booking.id,amount_paise:bill.outstanding_paise,context:'paid_counter',expected_payment_version:bill.expected_payment_version}]})).catch(()=>{/* the notice below reports it */});
+   allocations:[{booking_id:booking.id,amount_paise:amount,context:'paid_counter',expected_payment_version:bill.expected_payment_version}]})).catch(()=>{/* the notice below reports it */});
  };
  useEffect(()=>{attempt.current();},[auto,settled,bill]);
  const autoBusy=autoSent!==null&&locked;

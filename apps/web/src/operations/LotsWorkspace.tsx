@@ -47,6 +47,15 @@ const cityKey=(s:string)=>s.trim().toUpperCase().replaceAll(' ','_');
 const date=(s:string)=>formatKolkata(s,{day:'numeric',month:'short',hour:'numeric',minute:'2-digit',hour12:true});
 
 /** How long ago, in the words an operator would use rather than a timestamp they must subtract. */
+/** How long a bag has been open, as a short figure and its unit, so the figure never wraps. */
+function openFor(iso:string):{figure:string;unit:string} {
+  const ms=Date.now()-Date.parse(iso);
+  if(!Number.isFinite(ms)||ms<0)return {figure:'—',unit:'open'};
+  const minutes=Math.floor(ms/60000),hours=Math.floor(minutes/60),days=Math.floor(hours/24);
+  if(minutes<60)return {figure:String(minutes),unit:minutes===1?'minute open':'minutes open'};
+  if(hours<24)return {figure:String(hours),unit:hours===1?'hour open':'hours open'};
+  return {figure:String(days),unit:days===1?'day open':'days open'};
+}
 function since(iso:string):string {
   const ms=Date.now()-Date.parse(iso);
   if(!Number.isFinite(ms)||ms<0)return '';
@@ -162,7 +171,7 @@ export default function LotsWorkspace({controller,roles}:{controller:ScopeContro
     const weight=parcelRows.reduce((sum,r)=>sum+(r.weight??0),0);
     const age=Date.now()-Date.parse(lot.created_at);
     const stale=Number.isFinite(age)&&age>STALE_MS;
-    const added=value.lastAdded.get(lot.id);
+    const added=value.lastAdded.get(lot.id),openTime=openFor(lot.created_at);
     return <Card key={lot.id} className="bag-card">
      <div className="bag-head">
       <span className="bag-icon"><Msym name="inventory_2"/></span>
@@ -177,7 +186,7 @@ export default function LotsWorkspace({controller,roles}:{controller:ScopeContro
      <div className="bag-figs">
       <div><span className="bag-fig">{parcelRows.length}</span><span className="bag-fig-l">{parcelRows.length===1?'parcel':'parcels'}</span></div>
       <div><span className="bag-fig">{knownWeight?weight.toFixed(1):'—'}</span><span className="bag-fig-l">kg</span></div>
-      <div><span className="bag-fig">{since(lot.created_at).replace(' ago','')}</span><span className="bag-fig-l">open</span></div>
+      <div><span className="bag-fig">{openTime.figure}</span><span className="bag-fig-l">{openTime.unit}</span></div>
      </div>
      {planned.length>0&&<p className="t-body-sm muted">{planned.length} planned, not booked yet</p>}
      {lot.note&&<p className="t-body-sm muted">{lot.note}</p>}

@@ -36,7 +36,7 @@ beforeEach(()=>{
 afterEach(()=>{vi.unstubAllGlobals();vi.unstubAllEnvs();vi.restoreAllMocks();});
 const fill=(label:string,value:string)=>fireEvent.change(screen.getByLabelText(label,{exact:true}),{target:{value}});
 const summary=()=>within(screen.getByRole('complementary',{name:'Booking summary'}));
-async function start(){render(<App/>);await screen.findByRole('heading',{name:'New booking',level:1});await waitFor(()=>expect(document.querySelector('#booking-cities option')).not.toBeNull());}
+async function start(){render(<App/>);await screen.findByRole('heading',{name:'New booking',level:1});}
 function core(){fill('Customer name',f.customer.name);fill('WhatsApp number',f.customer.phone_display);fill('Delivery address','21 Fictional Street');fill('Destination city','SYN DEST');fill('Docket number','DOCK1234');fill('Weight (kg)','0.999');chooseService();fill('Freight ₹','125.51');fill('Packing ₹','2.49');}
 // Nothing is priced until a service is chosen: see the counter PRD's R-19.
 const chooseService=()=>{const card=screen.queryByRole('radio',{name:/Standard/});if(card)fireEvent.click(card);else fill('Service','standard');};

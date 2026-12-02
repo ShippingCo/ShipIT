@@ -201,8 +201,8 @@
       "apps/web/src/pages/business/ReportsPage.tsx": "34e225fdf550e99c508d548c188dfdfb1412afe5a0492da7bb3cf7272109c0cd",
       "apps/web/src/pages/business/RoutesPage.tsx": "1fd6aa2afd9cd6f34afcc1997f40df8867eabf14fa9579f370d5d17bf948e3c8",
       "apps/web/src/test/app.test.tsx": "d1f6f5b9b639b1e083ea7a95aab71685372449833f9b3227fdb95fc14ac253c2",
-      "apps/web/src/test/counter-draft-reason.test.tsx": "3aa0444c3815a5f5c5759fa6bcc266c108eb3f0304925bf5c410d666c93da7d0",
-      "apps/web/src/test/counter.test.tsx": "4845f22c6d562d34460469fedfe26f2d8d31e547d8aeffe83ef68f98531e07aa",
+      "apps/web/src/test/counter-draft-reason.test.tsx": "e12007e74b6a9f1a806e31306057197e7b6c0087c5fda01ecc01155bbf02a7e5",
+      "apps/web/src/test/counter.test.tsx": "5ceeb7f044af429878c10d5c215031556bdaf1a5fa4bc3ec5dc7c21444c9b2ae",
       "apps/web/src/test/operator.test.tsx": "459887797d6b513949206fb421776c9a34cd06b1db7c43cb7dea704c4f6d9a3b",
       "apps/web/src/test/public-site.test.tsx": "67e884222b4d61bac098fb934059bb72317aabf354b96fec4f2dc71809d4cbf2",
       "apps/web/src/utils/demo-receipt.ts": "fecddfd36b1c0d29bf7cfef06389850fd5c7399aededbcb8adeef3a306dae40e",
@@ -1041,16 +1041,6 @@
         "cases": null
       },
       {
-        "file": "apps/web/src/test/agent-cash-handovers.test.tsx",
-        "name": "agent opens handover-only controls and recovers the same request while settlement navigation is locked",
-        "cases": null
-      },
-      {
-        "file": "apps/web/src/test/agent-cash-handovers.test.tsx",
-        "name": "own-source adapter minimizes fields, rejects foreign or broken pages and handover recovery requires the identical instant and amount",
-        "cases": null
-      },
-      {
         "file": "apps/web/src/test/agent-money-requests.test.tsx",
         "name": "fee expense keeps full gross recognition, separate noncash direct amount and original advance binding",
         "cases": null
@@ -1073,66 +1063,6 @@
       {
         "file": "apps/web/src/test/agent-money.test.tsx",
         "name": "retains immutable finance command content and key through uncertainty and rejects stale scope and mismatched operations",
-        "cases": null
-      },
-      {
-        "file": "apps/web/src/test/agent-money.test.tsx",
-        "name": "owner workflow recovers the same seller revision while locking navigation and gives accountants source-only access",
-        "cases": null
-      },
-      {
-        "file": "apps/web/src/test/agent-settlement-workspace.test.tsx",
-        "name": "keeps source-owned cash, seller liability and fees separate and rejects mismatched source frames or totals",
-        "cases": null
-      },
-      {
-        "file": "apps/web/src/test/agent-settlement-workspace.test.tsx",
-        "name": "captures first, separately submits exact evidence and recovers a lost submission without a new key",
-        "cases": null
-      },
-      {
-        "file": "apps/web/src/test/agent-settlement-workspace.test.tsx",
-        "name": "shows immutable sources before different-admin review and records only an explicit decision",
-        "cases": null
-      },
-      {
-        "file": "apps/web/src/test/agent-settlement-workspace.test.tsx",
-        "name": "preserves departed-agent correction identity and clears private evidence on scope loss",
-        "cases": null
-      },
-      {
-        "file": "apps/web/src/test/agent-settlement-workspace.test.tsx",
-        "name": "keeps accountant evidence read-only and prevents a submitting administrator from approving their revision",
-        "cases": null
-      },
-      {
-        "file": "apps/web/src/test/agent-settlement-workspace.test.tsx",
-        "name": "captures and downloads a fixed accountant statement export, retaining the exact uncertain request and clearing it on scope loss",
-        "cases": null
-      },
-      {
-        "file": "apps/web/src/test/agent-statements.test.ts",
-        "name": "projects paged private headers and rejects impossible cutoffs, duplicate IDs and broken revision links",
-        "cases": null
-      },
-      {
-        "file": "apps/web/src/test/agent-statements.test.ts",
-        "name": "retains exact immutable intent and key after a lost response and refuses a new derived revision or actor",
-        "cases": null
-      },
-      {
-        "file": "apps/web/src/test/agent-statements.test.ts",
-        "name": "binds review outcome to the exact selected submission, reviewer, version and saved reason",
-        "cases": null
-      },
-      {
-        "file": "apps/web/src/test/agent-statements.test.ts",
-        "name": "recovers captured export with the exact original key and projects only owned immutable metadata",
-        "cases": null
-      },
-      {
-        "file": "apps/web/src/test/agent-statements.test.ts",
-        "name": "downloads the captured CSV schema and refuses mismatched private scope, columns and byte bounds",
         "cases": null
       },
       {
@@ -1371,41 +1301,6 @@
         "cases": null
       },
       {
-        "file": "apps/web/src/test/booking-policy-setup.test.tsx",
-        "name": "limits the courier template to confirmed selected courier services and never infers a customer jurisdiction",
-        "cases": null
-      },
-      {
-        "file": "apps/web/src/test/booking-policy-setup.test.tsx",
-        "name": "converts exact prices and reviewed tax percentages without inventing a rate",
-        "cases": null
-      },
-      {
-        "file": "apps/web/src/test/booking-policy-setup.test.tsx",
-        "name": "requires review before publication and retries the same uncertain draft without duplicate intent",
-        "cases": null
-      },
-      {
-        "file": "apps/web/src/test/booking-policy-setup.test.tsx",
-        "name": "does not fetch configuration or offer publication to an operator",
-        "cases": null
-      },
-      {
-        "file": "apps/web/src/test/booking-policy-setup.test.tsx",
-        "name": "records transparent publisher-review and manual-entry provenance without fabricating document references",
-        "cases": null
-      },
-      {
-        "file": "apps/web/src/test/booking-service-setup.test.tsx",
-        "name": "saves a real named service under StrictMode and retries uncertain creation with the same intent",
-        "cases": null
-      },
-      {
-        "file": "apps/web/src/test/booking-service-setup.test.tsx",
-        "name": "publishes a reviewed first rate policy then waits for current rates before using the service",
-        "cases": null
-      },
-      {
         "file": "apps/web/src/test/booking-units.test.tsx",
         "name": "converts kg and rupees exactly at fractional and safe-integer boundaries",
         "cases": null
@@ -1413,11 +1308,6 @@
       {
         "file": "apps/web/src/test/booking-units.test.tsx",
         "name": "retains partial decimal editing and updates after an external draft change",
-        "cases": null
-      },
-      {
-        "file": "apps/web/src/test/booking-units.test.tsx",
-        "name": "accepts only published rate choices, keeping the prices it quotes from and nothing else",
         "cases": null
       },
       {
@@ -1852,6 +1742,16 @@
       },
       {
         "file": "apps/web/src/test/counter.test.tsx",
+        "name": "Cash now records only the cash given when the customer pays short, and leaves the rest due",
+        "cases": null
+      },
+      {
+        "file": "apps/web/src/test/counter.test.tsx",
+        "name": "records nothing on its own when the customer handed over no cash",
+        "cases": null
+      },
+      {
+        "file": "apps/web/src/test/counter.test.tsx",
         "name": "UPI now records the payment into the UPI account",
         "cases": null
       },
@@ -1887,7 +1787,7 @@
       },
       {
         "file": "apps/web/src/test/counter.test.tsx",
-        "name": "books from the published rate card without a typed freight amount",
+        "name": "never looks up a fixed rate: the price is only the freight typed at the counter",
         "cases": null
       },
       {
@@ -3281,31 +3181,6 @@
         "cases": null
       },
       {
-        "file": "apps/web/src/test/reconciliation.test.tsx",
-        "name": "shows disabled default and preserves the exact uncertain opt-in command across back navigation",
-        "cases": null
-      },
-      {
-        "file": "apps/web/src/test/reconciliation.test.tsx",
-        "name": "requires explicit selection and reason before confirming an exact suggestion",
-        "cases": null
-      },
-      {
-        "file": "apps/web/src/test/reconciliation.test.tsx",
-        "name": "captures controls and drills into verifier/source evidence; external references default out of CSV",
-        "cases": null
-      },
-      {
-        "file": "apps/web/src/test/reconciliation.test.tsx",
-        "name": "read_only cannot mount private reconciliation requests",
-        "cases": null
-      },
-      {
-        "file": "apps/web/src/test/reconciliation.test.tsx",
-        "name": "uploads a local CSV, publishes its selected mapping and preserves that version through preview and import",
-        "cases": null
-      },
-      {
         "file": "apps/web/src/test/reports-demo.test.tsx",
         "name": "opens all five demo reports with exact assessed totals, aligned columns, payment colors and recorded delivery facts",
         "cases": null
@@ -3881,10 +3756,6 @@
         "kind": "window.setTimeout"
       },
       {
-        "file": "apps/web/src/booking/BookingServiceSetup.tsx",
-        "kind": "window.setTimeout"
-      },
-      {
         "file": "apps/web/src/booking/NewBooking.tsx",
         "kind": "useSyncExternalStore"
       },
@@ -3899,10 +3770,6 @@
       {
         "file": "apps/web/src/booking/NewBooking.tsx",
         "kind": "window.setTimeout"
-      },
-      {
-        "file": "apps/web/src/booking/RateChoices.tsx",
-        "kind": "useSyncExternalStore"
       },
       {
         "file": "apps/web/src/booking/recovery.ts",
@@ -4029,44 +3896,12 @@
         "kind": "document.addEventListener"
       },
       {
-        "file": "apps/web/src/operations/AgentSettlements.tsx",
-        "kind": "useSyncExternalStore"
-      },
-      {
-        "file": "apps/web/src/operations/AgentSettlements.tsx",
-        "kind": "window.addEventListener"
-      },
-      {
-        "file": "apps/web/src/operations/AgentSettlements.tsx",
-        "kind": "document.addEventListener"
-      },
-      {
-        "file": "apps/web/src/operations/AgentSettlements.tsx",
-        "kind": "document.addEventListener"
-      },
-      {
-        "file": "apps/web/src/operations/AgentSettlements.tsx",
-        "kind": "setTimeout"
-      },
-      {
         "file": "apps/web/src/operations/AsyncState.tsx",
         "kind": "window.setTimeout"
       },
       {
         "file": "apps/web/src/operations/AsyncState.tsx",
         "kind": "window.setInterval"
-      },
-      {
-        "file": "apps/web/src/operations/BookingPolicySetup.tsx",
-        "kind": "window.addEventListener"
-      },
-      {
-        "file": "apps/web/src/operations/BookingPolicySetup.tsx",
-        "kind": "document.addEventListener"
-      },
-      {
-        "file": "apps/web/src/operations/BookingPolicySetup.tsx",
-        "kind": "document.addEventListener"
       },
       {
         "file": "apps/web/src/operations/BusinessGstSettings.tsx",
@@ -4205,18 +4040,6 @@
         "kind": "setTimeout"
       },
       {
-        "file": "apps/web/src/operations/Reconciliation.tsx",
-        "kind": "window.addEventListener"
-      },
-      {
-        "file": "apps/web/src/operations/Reconciliation.tsx",
-        "kind": "document.addEventListener"
-      },
-      {
-        "file": "apps/web/src/operations/Reconciliation.tsx",
-        "kind": "document.addEventListener"
-      },
-      {
         "file": "apps/web/src/operations/ReportWorkspace.tsx",
         "kind": "setTimeout"
       },
@@ -4275,10 +4098,6 @@
       {
         "file": "apps/web/src/operations/hub-places.ts",
         "kind": "window.localStorage.setItem"
-      },
-      {
-        "file": "apps/web/src/operations/reconciliation/Review.tsx",
-        "kind": "setTimeout"
       },
       {
         "file": "apps/web/src/operator/AccessLayout.tsx",
@@ -4587,14 +4406,6 @@
       {
         "file": "apps/web/src/test/public-site.test.tsx",
         "kind": "expect(JSON.stringify(localStorage)).not.toContain"
-      },
-      {
-        "file": "apps/web/src/test/reconciliation.test.tsx",
-        "kind": "expect(localStorage.length).toBe"
-      },
-      {
-        "file": "apps/web/src/test/reconciliation.test.tsx",
-        "kind": "expect(localStorage.length).toBe"
       },
       {
         "file": "apps/web/src/test/setup.ts",
@@ -5271,22 +5082,6 @@
       "reason": "Issue #143: preserve scoped temporary-agent and physical-custody behavior, source/proof identity, minimum private projection and exact uncertain command recovery. Synthetic web transport is distinct from native persistence and real browser qualification."
     },
     {
-      "file": "apps/web/src/test/agent-cash-handovers.test.tsx",
-      "name": "agent opens handover-only controls and recovers the same request while settlement navigation is locked",
-      "cases": null,
-      "group": "payments",
-      "disposition": "preserve",
-      "reason": "Issue #144: handover-only agent entry preserves original uncertain requests and navigation locks; minimum own-custodian sources reject broken paging and handover recovery binds canonical identical instants and exact amounts. Genuine HTTP tests cover current authority and complete source pages."
-    },
-    {
-      "file": "apps/web/src/test/agent-cash-handovers.test.tsx",
-      "name": "own-source adapter minimizes fields, rejects foreign or broken pages and handover recovery requires the identical instant and amount",
-      "cases": null,
-      "group": "payments",
-      "disposition": "preserve",
-      "reason": "Issue #144: handover-only agent entry preserves original uncertain requests and navigation locks; minimum own-custodian sources reject broken paging and handover recovery binds canonical identical instants and exact amounts. Genuine HTTP tests cover current authority and complete source pages."
-    },
-    {
       "file": "apps/web/src/test/agent-money-requests.test.tsx",
       "name": "fee expense keeps full gross recognition, separate noncash direct amount and original advance binding",
       "cases": null,
@@ -5325,102 +5120,6 @@
       "group": "payments",
       "disposition": "preserve",
       "reason": "Issue #144: exact owned source equations and noncash/direct fee split, minimum allowlists, immutable command recovery and owner-only configuration with read-only accountant sources. Controlled browser transport complements genuine PostgreSQL source/payment tests."
-    },
-    {
-      "file": "apps/web/src/test/agent-money.test.tsx",
-      "name": "owner workflow recovers the same seller revision while locking navigation and gives accountants source-only access",
-      "cases": null,
-      "group": "payments",
-      "disposition": "preserve",
-      "reason": "Issue #144: exact owned source equations and noncash/direct fee split, minimum allowlists, immutable command recovery and owner-only configuration with read-only accountant sources. Controlled browser transport complements genuine PostgreSQL source/payment tests."
-    },
-    {
-      "file": "apps/web/src/test/agent-settlement-workspace.test.tsx",
-      "name": "keeps source-owned cash, seller liability and fees separate and rejects mismatched source frames or totals",
-      "cases": null,
-      "group": "reports",
-      "disposition": "preserve",
-      "reason": "Preserve source-owned statement arithmetic, separate submission/review, exact uncertain recovery, departed-agent correction identity, scope clearing and read-only/self-approval controls. Controlled UI fixtures complement genuine database qualification."
-    },
-    {
-      "file": "apps/web/src/test/agent-settlement-workspace.test.tsx",
-      "name": "captures first, separately submits exact evidence and recovers a lost submission without a new key",
-      "cases": null,
-      "group": "reports",
-      "disposition": "preserve",
-      "reason": "Preserve source-owned statement arithmetic, separate submission/review, exact uncertain recovery, departed-agent correction identity, scope clearing and read-only/self-approval controls. Controlled UI fixtures complement genuine database qualification."
-    },
-    {
-      "file": "apps/web/src/test/agent-settlement-workspace.test.tsx",
-      "name": "shows immutable sources before different-admin review and records only an explicit decision",
-      "cases": null,
-      "group": "reports",
-      "disposition": "preserve",
-      "reason": "Preserve source-owned statement arithmetic, separate submission/review, exact uncertain recovery, departed-agent correction identity, scope clearing and read-only/self-approval controls. Controlled UI fixtures complement genuine database qualification."
-    },
-    {
-      "file": "apps/web/src/test/agent-settlement-workspace.test.tsx",
-      "name": "preserves departed-agent correction identity and clears private evidence on scope loss",
-      "cases": null,
-      "group": "reports",
-      "disposition": "preserve",
-      "reason": "Preserve source-owned statement arithmetic, separate submission/review, exact uncertain recovery, departed-agent correction identity, scope clearing and read-only/self-approval controls. Controlled UI fixtures complement genuine database qualification."
-    },
-    {
-      "file": "apps/web/src/test/agent-settlement-workspace.test.tsx",
-      "name": "keeps accountant evidence read-only and prevents a submitting administrator from approving their revision",
-      "cases": null,
-      "group": "reports",
-      "disposition": "preserve",
-      "reason": "Preserve source-owned statement arithmetic, separate submission/review, exact uncertain recovery, departed-agent correction identity, scope clearing and read-only/self-approval controls. Controlled UI fixtures complement genuine database qualification."
-    },
-    {
-      "file": "apps/web/src/test/agent-settlement-workspace.test.tsx",
-      "name": "captures and downloads a fixed accountant statement export, retaining the exact uncertain request and clearing it on scope loss",
-      "cases": null,
-      "group": "reports",
-      "disposition": "preserve",
-      "reason": "Captured statement export: exact uncertain key recovery, owned immutable metadata, strict bounded public CSV schema, accountant capture/download and scope clearing. Controlled transport complements genuine PostgreSQL evidence."
-    },
-    {
-      "file": "apps/web/src/test/agent-statements.test.ts",
-      "name": "projects paged private headers and rejects impossible cutoffs, duplicate IDs and broken revision links",
-      "cases": null,
-      "group": "reports",
-      "disposition": "preserve",
-      "reason": "Preserve private server statement metadata projection, exact immutable intent recovery and derived revision/reviewer validation. Controlled browser transport complements native independent-approval evidence."
-    },
-    {
-      "file": "apps/web/src/test/agent-statements.test.ts",
-      "name": "retains exact immutable intent and key after a lost response and refuses a new derived revision or actor",
-      "cases": null,
-      "group": "reports",
-      "disposition": "preserve",
-      "reason": "Preserve private server statement metadata projection, exact immutable intent recovery and derived revision/reviewer validation. Controlled browser transport complements native independent-approval evidence."
-    },
-    {
-      "file": "apps/web/src/test/agent-statements.test.ts",
-      "name": "binds review outcome to the exact selected submission, reviewer, version and saved reason",
-      "cases": null,
-      "group": "reports",
-      "disposition": "preserve",
-      "reason": "Preserve private server statement metadata projection, exact immutable intent recovery and derived revision/reviewer validation. Controlled browser transport complements native independent-approval evidence."
-    },
-    {
-      "file": "apps/web/src/test/agent-statements.test.ts",
-      "name": "recovers captured export with the exact original key and projects only owned immutable metadata",
-      "cases": null,
-      "group": "reports",
-      "disposition": "preserve",
-      "reason": "Captured statement export: exact uncertain key recovery, owned immutable metadata, strict bounded public CSV schema, accountant capture/download and scope clearing. Controlled transport complements genuine PostgreSQL evidence."
-    },
-    {
-      "file": "apps/web/src/test/agent-statements.test.ts",
-      "name": "downloads the captured CSV schema and refuses mismatched private scope, columns and byte bounds",
-      "cases": null,
-      "group": "reports",
-      "disposition": "preserve",
-      "reason": "Captured statement export: exact uncertain key recovery, owned immutable metadata, strict bounded public CSV schema, accountant capture/download and scope clearing. Controlled transport complements genuine PostgreSQL evidence."
     },
     {
       "file": "apps/web/src/test/app.test.tsx",
@@ -5799,62 +5498,6 @@
       "reason": "Preserve international-number validation, explicit invalid characters and accessible disabled/error controls."
     },
     {
-      "file": "apps/web/src/test/booking-policy-setup.test.tsx",
-      "name": "limits the courier template to confirmed selected courier services and never infers a customer jurisdiction",
-      "cases": null,
-      "group": "pricing",
-      "disposition": "preserve",
-      "reason": "Preserve explicit domestic-courier scope confirmation, selected supported services and separate registration/jurisdiction rules without deciding booking place of supply."
-    },
-    {
-      "file": "apps/web/src/test/booking-policy-setup.test.tsx",
-      "name": "converts exact prices and reviewed tax percentages without inventing a rate",
-      "cases": null,
-      "group": "pricing",
-      "disposition": "preserve",
-      "reason": "Preserve exact rupee/percentage conversion and explicit approved rate and tax input without fabricated values."
-    },
-    {
-      "file": "apps/web/src/test/booking-policy-setup.test.tsx",
-      "name": "requires review before publication and retries the same uncertain draft without duplicate intent",
-      "cases": null,
-      "group": "pricing",
-      "disposition": "preserve",
-      "reason": "Preserve saved draft review and same-intent recovery before explicit scoped pricing publication."
-    },
-    {
-      "file": "apps/web/src/test/booking-policy-setup.test.tsx",
-      "name": "does not fetch configuration or offer publication to an operator",
-      "cases": null,
-      "group": "pricing",
-      "disposition": "preserve",
-      "reason": "Preserve administrator-only policy setup affordances with server authorization remaining authoritative."
-    },
-    {
-      "file": "apps/web/src/test/booking-policy-setup.test.tsx",
-      "name": "records transparent publisher-review and manual-entry provenance without fabricating document references",
-      "cases": null,
-      "group": "pricing",
-      "disposition": "preserve",
-      "reason": "Preserve explicit semantic provenance markers, unset freight, convenience defaults and a separate actual publication-review step; external document mode retains actual supplied references."
-    },
-    {
-      "file": "apps/web/src/test/booking-service-setup.test.tsx",
-      "name": "saves a real named service under StrictMode and retries uncertain creation with the same intent",
-      "cases": null,
-      "group": "booking",
-      "disposition": "preserve",
-      "reason": "Production booking uses actual scoped customer, pricing, service, attachment and receipt contracts; preserve uncertainty, scope cleanup and keyboard navigation."
-    },
-    {
-      "file": "apps/web/src/test/booking-service-setup.test.tsx",
-      "name": "publishes a reviewed first rate policy then waits for current rates before using the service",
-      "cases": null,
-      "group": "booking",
-      "disposition": "preserve",
-      "reason": "Production booking uses actual scoped customer, pricing, service, attachment and receipt contracts; preserve uncertainty, scope cleanup and keyboard navigation."
-    },
-    {
       "file": "apps/web/src/test/booking-units.test.tsx",
       "name": "converts kg and rupees exactly at fractional and safe-integer boundaries",
       "cases": null,
@@ -5869,14 +5512,6 @@
       "group": "seam",
       "disposition": "preserve",
       "reason": "Preserve unfinished display input and synchronization with external authoritative draft changes."
-    },
-    {
-      "file": "apps/web/src/test/booking-units.test.tsx",
-      "name": "accepts only published rate choices, keeping the prices it quotes from and nothing else",
-      "cases": null,
-      "group": "presentation",
-      "disposition": "replace",
-      "reason": "Wave 2 of \"D:\\\\ShipIT Design and PRDs\" built against its PRDs: the booking counter gained a weight unit, an optional parcel size that decides the chargeable weight, and price option cards with nothing pre-selected; Receipts became one document rendered once for screen and paper, with rated tax rows and a duplicate mark; Customers became one search field and a profile. Reads are unchanged in scope and permission, no write path or idempotency key moved, and every earlier guarantee is re-asserted against the rebuilt screens."
     },
     {
       "file": "apps/web/src/test/business-dates.test.tsx",
@@ -6568,6 +6203,22 @@
     },
     {
       "file": "apps/web/src/test/counter.test.tsx",
+      "name": "Cash now records only the cash given when the customer pays short, and leaves the rest due",
+      "cases": null,
+      "group": "seam",
+      "disposition": "preserve",
+      "reason": "Counter part payment: when the operator types cash given and it falls short, the save records only that cash (none when nothing was handed over) so the cashbook matches the drawer and the remaining due stays on the booking."
+    },
+    {
+      "file": "apps/web/src/test/counter.test.tsx",
+      "name": "records nothing on its own when the customer handed over no cash",
+      "cases": null,
+      "group": "seam",
+      "disposition": "preserve",
+      "reason": "Counter part payment: when the operator types cash given and it falls short, the save records only that cash (none when nothing was handed over) so the cashbook matches the drawer and the remaining due stays on the booking."
+    },
+    {
+      "file": "apps/web/src/test/counter.test.tsx",
       "name": "UPI now records the payment into the UPI account",
       "cases": null,
       "group": "seam",
@@ -6624,11 +6275,11 @@
     },
     {
       "file": "apps/web/src/test/counter.test.tsx",
-      "name": "books from the published rate card without a typed freight amount",
+      "name": "never looks up a fixed rate: the price is only the freight typed at the counter",
       "cases": null,
       "group": "booking",
       "disposition": "preserve",
-      "reason": "Reviewed counter repair: the button names which save it will perform before it is pressed, a reused phone is asked about instead of diverting to a draft, a saved draft carries a readable number back into the same form, and a published rate card prices a booking with no typed freight amount."
+      "reason": "No fixed rates: the counter prices every booking, monthly accounts included, from the freight typed by the operator; no rate card, per-kg service or account rate is looked up."
     },
     {
       "file": "apps/web/src/test/counter.test.tsx",
@@ -8853,46 +8504,6 @@
       "group": "receipts",
       "disposition": "preserve",
       "reason": "Reviewed optional confirmed booking and demo presentation parity; server scope, immutable retries and financial truth remain authoritative."
-    },
-    {
-      "file": "apps/web/src/test/reconciliation.test.tsx",
-      "name": "shows disabled default and preserves the exact uncertain opt-in command across back navigation",
-      "cases": null,
-      "group": "seam",
-      "disposition": "preserve",
-      "reason": "Issue #146 optional manual CSV reconciliation: explicit evidence review, private source projection, current grants and retained uncertain intent; no duplicate financial posting."
-    },
-    {
-      "file": "apps/web/src/test/reconciliation.test.tsx",
-      "name": "requires explicit selection and reason before confirming an exact suggestion",
-      "cases": null,
-      "group": "seam",
-      "disposition": "preserve",
-      "reason": "Issue #146 optional manual CSV reconciliation: explicit evidence review, private source projection, current grants and retained uncertain intent; no duplicate financial posting."
-    },
-    {
-      "file": "apps/web/src/test/reconciliation.test.tsx",
-      "name": "captures controls and drills into verifier/source evidence; external references default out of CSV",
-      "cases": null,
-      "group": "seam",
-      "disposition": "preserve",
-      "reason": "Issue #146 optional manual CSV reconciliation: explicit evidence review, private source projection, current grants and retained uncertain intent; no duplicate financial posting."
-    },
-    {
-      "file": "apps/web/src/test/reconciliation.test.tsx",
-      "name": "read_only cannot mount private reconciliation requests",
-      "cases": null,
-      "group": "seam",
-      "disposition": "preserve",
-      "reason": "Issue #146 optional manual CSV reconciliation: explicit evidence review, private source projection, current grants and retained uncertain intent; no duplicate financial posting."
-    },
-    {
-      "file": "apps/web/src/test/reconciliation.test.tsx",
-      "name": "uploads a local CSV, publishes its selected mapping and preserves that version through preview and import",
-      "cases": null,
-      "group": "seam",
-      "disposition": "preserve",
-      "reason": "Issue #146 optional manual CSV reconciliation: explicit evidence review, private source projection, current grants and retained uncertain intent; no duplicate financial posting."
     },
     {
       "file": "apps/web/src/test/reports-demo.test.tsx",

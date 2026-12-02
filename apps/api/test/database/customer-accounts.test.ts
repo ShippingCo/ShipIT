@@ -197,3 +197,29 @@ await test('identical company names remain private across franchises and organiz
  assert.equal((await service.read(s.admin.token,sibling.id,siblingQuery,randomUUID())).id,sibling.id);
  await assert.rejects(service.publishRate(s.admin.token,first.id,q,randomUUID(),headers,rate,randomUUID()),{code:'VERSION_CONFLICT'});
 });
+
+await test('account bookings price from typed counter charges without any account rate card and still refuse held accounts',{timeout:30000},async t=>{
+ const s=await bookingSetup(t);await s.db.prepareCustomerAccounts();s.pricing=createPricingService(s.pool,s.clock,true);
+ const service=createCustomerAccountService(s.pool,true,s.clock),bookings=createBookingService(s.pool,s.keys.browser,s.clock,true);
+ const a=await service.configure(s.local.token,null,q,randomUUID(),headers,profile(s.source.id),randomUUID());
+ const pricing={...priceInput,customer_account_id:a.id,charges:{freight_paise:42000,packing_paise:1500}};
+ const quote=await s.pricing.quote(s.operator.token,org,A,randomUUID(),pricing,randomUUID());
+ assert.equal(quote.freight_paise,42000);assert.equal(quote.packing_paise,1500);assert.equal(quote.subtotal_paise,43500);
+ assert.equal(quote.rate_version_id,null);assert.equal(quote.card_id,null);assert.equal(quote.rule_id,null);assert.equal(quote.policy.source_ref,'COUNTER_ENTERED');
+ assert.deepEqual(quote.account,{id:a.id,revision_id:quote.account?.revision_id,version:1,rate_source:'normal',rate_revision_id:null,rule_index:null});
+ assert.deepEqual(await s.pricing.validate(s.operator.token,org,A,quote.id,pricing,randomUUID()),quote);
+ await assert.rejects(s.pricing.validate(s.operator.token,org,A,quote.id,{...pricing,charges:{...pricing.charges,freight_paise:1}},randomUUID()),{code:'QUOTE_STALE'});
+ await assert.rejects(createPricingService(s.pool,s.clock).quote(s.operator.token,org,A,randomUUID(),pricing,randomUUID()),{code:'CUSTOMER_ACCOUNTS_DISABLED'});
+ await assert.rejects(s.pricing.quote(s.operator.token,org,A,randomUUID(),{...pricing,customer_account_id:randomUUID()},randomUUID()),{code:'RESOURCE_NOT_FOUND'});
+ const tax_intent={quote_id:quote.id,pricing_input:pricing,facts:taxFacts},intent=await s.tax.prepare(s.operator.token,org,A,randomUUID(),tax_intent,randomUUID());
+ const tax=await s.tax.calculate(s.operator.token,org,A,randomUUID(),{intent_id:intent.id},randomUUID()),key=randomUUID(),body={...s.body,tax_intent,tax_calculation_id:tax.id};
+ const booked=await bookings.create(s.operator.token,org,A,key,body,randomUUID());
+ assert.equal(booked.charges.pricing.freight_paise,42000);assert.equal(booked.charges.pricing.packing_paise,1500);assert.equal(booked.charges.pricing.rate_version_id,null);
+ assert.equal(booked.charges.pricing.account?.rate_source,'normal');assert.equal(booked.account?.account_id,a.id);assert.equal(booked.account?.rate_revision_id,null);
+ assert.deepEqual(await bookings.create(s.operator.token,org,A,key,body,randomUUID()),booked);
+ assert.equal((await service.credit(s.local.token,a.id,q,randomUUID())).outstanding_paise,String(tax.final_payable_paise));
+ assert.equal((await s.db.adminQuery('SELECT count(*)::int n FROM shipit.customer_account_bookings WHERE booking_id=$1 AND rate_revision_id IS NULL',[booked.id])).rows[0]!.n,1);
+ await service.configure(s.local.token,a.id,q,randomUUID(),headers,{...profile(s.source.id),expected_version:1,state:'held'},randomUUID());
+ await assert.rejects(s.pricing.quote(s.operator.token,org,A,randomUUID(),{...pricing,charges:{freight_paise:30000,packing_paise:0}},randomUUID()),{code:'ACCOUNT_HELD'});
+ await assert.rejects(bookings.create(s.operator.token,org,A,randomUUID(),body,randomUUID()),{code:'ACCOUNT_HELD'});
+});

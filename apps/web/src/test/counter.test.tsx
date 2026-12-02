@@ -40,7 +40,7 @@ beforeEach(()=>{
 });
 afterEach(()=>{vi.unstubAllGlobals();vi.unstubAllEnvs();vi.restoreAllMocks();});
 const fill=(label:string,value:string)=>fireEvent.change(screen.getByLabelText(label,{exact:true}),{target:{value}});
-async function start(){render(<App/>);await screen.findByRole('heading',{name:'New booking',level:1});await waitFor(()=>expect(document.querySelector('#booking-cities option')).not.toBeNull());}
+async function start(){render(<App/>);await screen.findByRole('heading',{name:'New booking',level:1});}
 function core(paid=false){fill('Customer name',f.customer.name);fill('WhatsApp number',f.customer.phone_display);fill('Delivery address','21 Fictional Street');fill('Destination city','SYN DEST');fill('Docket number','00123-A');fill('Weight (kg)','0.999');chooseService();fill('Freight ₹','125.51');fill('Packing ₹','2.49');if(!paid)fireEvent.click(screen.getByRole('button',{name:'To Pay'}));}
 // Nothing is priced until a service is chosen (R-19): a pre-selected tier is a tier sold by
 // accident, so the counter now makes the operator say which one — and so must the test.
@@ -232,6 +232,26 @@ describe('production counter API composition',{timeout:20000},()=>{
   expect(screen.queryByRole('form',{name:'Record money received'})).toBeNull();
   expect(posts(`/api/v1/bookings/${f.bookingId}/payments`)).toHaveLength(0);expect(posts('/api/v1/bookings?')).toHaveLength(1);
  });
+ // "Short by ₹X. Saving is still allowed" is only honest if the save then records what was
+ // handed over. Recording the whole bill put money in the cashbook that never reached the
+ // drawer, and the customer's remaining due disappeared.
+ it('Cash now records only the cash given when the customer pays short, and leaves the rest due',async()=>{
+  await entered(true);override=moneyServer([drawer(1,['cash'])]);
+  fireEvent.change(screen.getByLabelText('Cash given ₹',{exact:true}),{target:{value:'100'}});
+  expect(screen.getByRole('button',{name:'Save booking and collect ₹100.00'})).toBeVisible();
+  save();await screen.findByText('₹100.00 received by cash has been recorded.');
+  const sent=posts('/api/v1/money-receipts');expect(sent).toHaveLength(1);
+  expect(body(sent[0]!)).toMatchObject({method:'cash',amount_paise:10000,allocations:[{booking_id:f.bookingId,amount_paise:10000,context:'paid_counter',expected_payment_version:0}]});
+  expect(screen.getByText('To collect now')).toBeVisible();
+ });
+ it('records nothing on its own when the customer handed over no cash',async()=>{
+  await entered(true);override=moneyServer([drawer(1,['cash'])]);
+  fireEvent.change(screen.getByLabelText('Cash given ₹',{exact:true}),{target:{value:'0'}});
+  expect(screen.getByRole('button',{name:'Save booking'})).toBeVisible();
+  save();await screen.findByRole('heading',{name:'Booking saved'});
+  await screen.findByText(/No cash was taken at the counter, so nothing was recorded/);
+  expect(posts('/api/v1/money-receipts')).toHaveLength(0);expect(screen.getByText('To collect now')).toBeVisible();
+ });
  it('UPI now records the payment into the UPI account',async()=>{
   await entered(true);fireEvent.click(screen.getByRole('button',{name:'UPI now'}));await calculate();override=moneyServer([drawer(1,['cash']),drawer(2,['upi'])]);save();
   await screen.findByText('₹134.00 received by UPI has been recorded.');
@@ -282,21 +302,22 @@ describe('production counter API composition',{timeout:20000},()=>{
   expect(screen.queryByRole('button',{name:'Save as draft'})).toBeNull();
   save();await screen.findByRole('heading',{name:'Booking saved'});
  });
- it('books from the published rate card without a typed freight amount',async()=>{
-  // A shop that has published its prices must be able to complete a booking from them.
-  // Requiring a hand-typed freight every time made the rate card unusable.
+ it('never looks up a fixed rate: the price is only the freight typed at the counter',async()=>{
+  // The shop has no rate card. A booking is priced from what the operator types and nothing
+  // else — no city, weight, size or service ever fills in or changes the freight.
   await start();
   fill('Customer name',f.customer.name);fill('WhatsApp number',f.customer.phone_display);
   fill('Delivery address','21 Fictional Street');fill('Destination city','SYN DEST');
   fill('Docket number','00124-B');fill('Weight (kg)','0.999');chooseService();
+  expect(screen.queryByRole('radio',{name:/Standard/})).toBeNull();
+  expect(screen.getByLabelText('Freight ₹',{exact:true})).toHaveValue('');
+  expect(posts('/api/v1/pricing/quote')).toHaveLength(0);
+  expect(calls.some(c=>c.path.includes('/pricing/versions')||c.path.includes('/pricing/services'))).toBe(false);
+  fill('Freight ₹','125.51');fill('Packing ₹','25.53');
   await waitFor(()=>expect(posts('/api/v1/pricing/quote').length).toBeGreaterThan(0));
-  expect(body(posts('/api/v1/pricing/quote').at(-1)!)).not.toHaveProperty('charges');
-  await waitFor(()=>expect(screen.queryByText(/This cannot be booked yet/)).toBeNull());
-  // R-27: the button states the action and the amount it will take.
-  expect(screen.getByRole('button',{name:'Save booking and collect ₹151.04'})).toBeVisible();
-  save();await screen.findByRole('heading',{name:'Booking saved'});
-  expect(posts('/api/v1/bookings?')).toHaveLength(1);
-  expect(posts('/api/v1/bookings/entries?')).toHaveLength(0);
+  expect(body(posts('/api/v1/pricing/quote').at(-1)!)).toMatchObject({charges:{freight_paise:12551,packing_paise:2553}});
+  expect(body(posts('/api/v1/pricing/quote').at(-1)!)).not.toHaveProperty('override');
+  expect(body(posts('/api/v1/pricing/quote').at(-1)!)).not.toHaveProperty('service_option_id');
  });
  it('offers a readable draft number and a way back into the same form',async()=>{
   await start();fill('Customer name','Unfinished sender');fill('Delivery address','9 Fictional Road');saveDraft();
@@ -357,7 +378,7 @@ describe('monthly account booking',{timeout:20000},()=>{
   if(c.path.startsWith('/api/v1/customer-account-choices'))return f.json({items:[{id:account,name:'Synthetic Monthly',version:1,state:'active'}],next_cursor:null});
   if(c.path.includes('/credit-sources'))return f.json({items:[{booking_id:f.id(84),due_date:'2099-01-01',gross_paise:'60000',reduction_paise:'0',collected_paise:'0',refund_paise:'0',outstanding_paise:'60000'}],next_cursor:null});
   if(c.path.includes('/credit'))return f.json({outstanding_paise:'60000',available_paise:'40000',overdue_paise:'0',credit_limit_paise:100000,state:'active',as_of:f.now});
-  if(c.path.startsWith('/api/v1/pricing/quote'))return f.json({...f.quote,account:{id:account,revision_id:f.id(85),version:1,rate_source:'account',rate_revision_id:f.id(86),rule_index:0},rule_id:null});
+  if(c.path.startsWith('/api/v1/pricing/quote'))return f.json({...f.quote,account:{id:account,revision_id:f.id(85),version:1,rate_source:'normal',rate_revision_id:null,rule_index:null},rule_id:null});
   if(c.path.startsWith('/api/v1/customer-credit-requests'))return f.json(c.options.method==='POST'?{id:request}:{id:request,approval_id:approval,expires_at:f.expiry,reason:'Owner reviewed this shipment'});
   if(c.path.startsWith('/api/v1/bookings?'))return f.json({...f.booking,account:{account_id:account,debtor:{source_customer_id:debtor,name:'Separate Debtor'},due_date:'2099-02-10',rate_source:'account',approval_id:approval}},201);
  }
@@ -365,7 +386,8 @@ describe('monthly account booking',{timeout:20000},()=>{
   override=c=>{const value=accountResponses(c);return value?Promise.resolve(value):undefined;};
   const controller=createScopeController();await controller.load();const flow=createBookingWorkflow(controller);flow.activate();flow.select(f.customer);
   for(const [field,value] of Object.entries({recipientAddress:'21 Fictional Street',destination:'SYN_DEST',service:'standard',docket:'00123-A',weight:'999',handoverState:'27'}))flow.change(field as Parameters<typeof flow.change>[0],value);
-  flow.selectAccount(account);flow.recordTaxEntry();await flow.preview();return flow;
+  // Monthly accounts are priced like everyone else: from the freight typed at the counter.
+  flow.selectAccount(account);flow.change('override','12551');flow.change('packing','2553');flow.recordTaxEntry();await flow.preview();return flow;
  }
  it('retains an uncertain credit request identity and saves the exact approved debtor',async()=>{
   const flow=await selected();

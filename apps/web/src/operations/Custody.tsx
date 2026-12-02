@@ -334,7 +334,6 @@ function Workspace({controller,roles}:{controller:ScopeController;roles:readonly
       <div><span className="custody-fig">—</span><span className="custody-fig-l">cash to hand in</span></div>
      </div>
      {gap>0&&<p role="alert" className="custody-gap">{gap} {gap===1?'parcel is':'parcels are'} not accounted for. Each one has to be either still with {agentHandle(id)} or back at the shop.</p>}
-     <p className="ops-note">Cash is counted in <Link to="/business/agent-settlements">Agent settlements</Link>, against the receipts that were issued.</p>
      {held.length>0&&<ul className="custody-unaccounted">{held.map(p=><li key={p.parcel_id}>
       <span className="mono u-grow">{p.docket}</span>
       {/* R-17: two inline decisions, and no third one. R-18: there is no "write it off". */}

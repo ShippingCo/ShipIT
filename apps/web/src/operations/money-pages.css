@@ -1,8 +1,8 @@
 /* Money pages
    ---------------------------------------------------------------------------
-   Money received, Cash and expenses, Customer accounts, Agent settlements and Approvals
+   Money received, Cash and expenses, Customer accounts and Approvals
    and refunds share the Customers language: a raised header card with a tinted icon mark,
-   then one raised card per task. Reconciliation keeps its own layout for now.
+   then one raised card per task.
 
    Scoped to main.money-workspace (set by BusinessShell for those five areas), so the
    shared finance classes keep their look everywhere else. One spacing rhythm: the card's

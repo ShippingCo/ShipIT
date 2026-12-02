@@ -3,7 +3,7 @@ import {Link,useNavigate,useSearchParams} from 'react-router-dom';
 import {canAdminister} from '@shippingco/shared';
 import {CancelBooking} from '../operations/CancelBooking';
 import {Dialog} from '../components/m3/Dialog';
-import {TextField} from '../components/m3/Input';
+import {SelectField,TextField} from '../components/m3/Input';
 import {createApiClient} from '../data-access/api-client';
 import {ApiFailure} from '../data-access/errors';
 import {createAttachmentClient} from '../data-access/attachments';
@@ -11,14 +11,13 @@ import {retainAccountNavigation} from '../data-access/account-navigation';
 import {receipts} from '../data-access/receipts';
 import type {ScopeController} from '../operator/scope';
 import {createBookingWorkflow,TAX_SETUP_REASON} from './workflow';
-import {totalWeight,emptyDraft,validate,draftCode,type Field} from './form';
+import {emptyDraft,validate,draftCode,type Field} from './form';
 import {BookingPayment} from './BookingPayment';
 import {BookingSaved} from './BookingSaved';
 import {ReceiptPanel} from './ReceiptPanel';
 import {receiptMoney,printReceiptFor} from '../utils/receipt';
 import {useResource} from '../operations/hooks';
 import {UnitField,displayUnits} from './UnitField';
-import {RateChoices} from './RateChoices';
 import {PhoneField} from './PhoneField';
 import {Msym} from '../components/m3/Icon';
 import {Card} from '../components/m3/Surface';
@@ -36,6 +35,8 @@ export default function NewBooking({controller}:{controller:ScopeController}) {
   const [serial,setSerial]=useState(0);
   return <BookingForm key={serial} controller={controller} startAnother={()=>setSerial(value=>value+1)}/>;
 }
+
+const services=[{value:'standard',label:'Standard'},{value:'express',label:'Express'},{value:'same_city',label:'Same-city'}];
 
 function BookingForm({controller,startAnother}:{controller:ScopeController;startAnother:()=>void}) {
   const [workflow]=useState(()=>{const w=createBookingWorkflow(controller);w.change('weight','1000');w.change('paymentMode','paid_counter');w.change('method','cash');return w;});
@@ -62,7 +63,6 @@ function BookingForm({controller,startAnother}:{controller:ScopeController;start
   const [exitPrompt,setExitPrompt]=useState(false);
   const exitDestination=useRef('/business/bookings');
   const [closeBlocked,setCloseBlocked]=useState(false);
-  const [selectedServiceLabel,setSelectedServiceLabel]=useState('');
   const [cancelling,setCancelling]=useState(false);
   const [cancelled,setCancelled]=useState(false);
   const context=controller.snapshot().context;
@@ -245,8 +245,10 @@ function BookingForm({controller,startAnother}:{controller:ScopeController;start
   }
   async function saveDraft(){if(!busy)await workflow.saveEntry();}
   const parcelCount=1+state.additionalParcels.length;
-  const packedWeight=displayUnits(totalWeight(d,state.additionalParcels),3);
-  const serviceName=state.quote?.service_option?.name??selectedServiceLabel;
+  // What the scale read for every package together. Size never changes the price here, so the
+  // summary shows the weight the operator actually typed.
+  const packedWeight=(()=>{const all=[d,...state.additionalParcels];return all.every(parcel=>/^[1-9][0-9]*$/.test(parcel.weight))?displayUnits(String(all.reduce((sum,parcel)=>sum+BigInt(parcel.weight),0n)),3):'';})();
+  const serviceName=services.find(service=>service.value===d.service)?.label??'';
   const previewRate=gst.value?.mode==='none'?0:gst.value?.mode==='gta5'?5:gst.value?.mode?18:null;
   const previewTax=state.quote&&previewRate!==null?Math.round(state.quote.subtotal_paise*previewRate/100):null;
   const previewInter=!!gst.value?.supplier_state&&(d.registration==='registered'?d.recipientState:d.handoverState)!==gst.value.supplier_state;
@@ -260,6 +262,11 @@ function BookingForm({controller,startAnother}:{controller:ScopeController;start
     const given=Number(d.cashGiven);
     return given>=due?{paise:given-due,short:false}:{paise:due-given,short:true};
   })();
+  // What saving records as received. A shortfall is allowed, so the save must then record the
+  // cash actually handed over, not the bill: the drawer and the customer's remaining due both
+  // depend on it.
+  const tenderedPaise=changeLine?.short?Number(d.cashGiven):undefined;
+  const collectPaise=due===null?null:tenderedPaise??due;
   const live=validate(d,'booking');
   const shown=(field:Field)=>state.errors[field]??(touched.has(field)&&d[field]!==''?live[field]:undefined);
   const sizeErrors={lengthCm:shown('lengthCm'),widthCm:shown('widthCm'),heightCm:shown('heightCm')};
@@ -333,7 +340,7 @@ function BookingForm({controller,startAnother}:{controller:ScopeController;start
       <BookingAttachments queue={attachments}/>
       {paymentOpen&&!cancelled&&<BookingPayment controller={controller} booking={state.booking} onPendingChange={setPaymentPending}
         onRecorded={applied=>setPaidPaise(value=>value+applied)}
-        {...(d.paymentMode==='paid_counter'&&!state.booking.account&&(d.method==='cash'||d.method==='upi')?{auto:{method:d.method}}:{})}/>}
+        {...(d.paymentMode==='paid_counter'&&!state.booking.account&&(d.method==='cash'||d.method==='upi')?{auto:{method:d.method,...(d.method==='cash'&&tenderedPaise!==undefined?{tenderedPaise}:{})}}:{})}/>}
       <ReceiptPanel controller={controller} api={workflow.api} bookingId={state.booking.id}/>
     </div>:<div className="page"><form aria-label="New booking" aria-describedby="booking-optional-fields" noValidate onSubmit={event=>event.preventDefault()}
       onKeyDown={event=>{if((event.ctrlKey||event.metaKey)&&event.key==='Enter'){event.preventDefault();void save();}}}>
@@ -349,11 +356,10 @@ function BookingForm({controller,startAnother}:{controller:ScopeController;start
             {lookupError&&<p role="alert" className="bk-note is-error">{lookupError} <button type="button" className="btn btn-text" disabled={disabled} onClick={()=>void lookupCustomer()}>Retry customer lookup</button></p>}
             {requestedCustomer&&linkedCustomer.phase==='error'&&<p role="alert" className="bk-note is-error">The selected customer could not be loaded. <button type="button" className="btn btn-text" onClick={linkedCustomer.reload}>Retry selected customer</button></p>}
           </Card>
-          <RateChoices compact workflow={workflow} onServiceLabel={setSelectedServiceLabel} disabled={disabled} destinationError={shown('destination')} serviceError={state.errors.service} onChange={workflow.change} onDestinationBlur={()=>touch('destination')} render={rate=><>
           <Card pad className="bk-section" role="group" aria-labelledby="bk-delivery">
             <h2 className="form-sec-title" id="bk-delivery"><Msym name="pin_drop"/>Delivery</h2>
             <div className="form-grid bk-grid-delivery">
-              {rate.destination}
+              <TextField id="counter-destination" label="Destination city" value={d.destination.replaceAll('_',' ')} disabled={disabled} error={shown('destination')} autoComplete="off" onBlur={()=>touch('destination')} onChange={value=>workflow.change('destination',value.toUpperCase().replaceAll(' ','_'))}/>
               <TextField id="counter-recipientAddress" label="Delivery address" className="is-optional" value={d.recipientAddress} disabled={disabled} error={shown('recipientAddress')} autoComplete="off" placeholder="Building, street and area" onBlur={()=>touch('recipientAddress')} onChange={value=>workflow.change('recipientAddress',value)}/>
             </div>
           </Card>
@@ -374,15 +380,14 @@ function BookingForm({controller,startAnother}:{controller:ScopeController;start
           </Card>
           <Card pad className="bk-section" role="group" aria-labelledby="bk-charges">
             <h2 className="form-sec-title" id="bk-charges"><Msym name="currency_rupee"/>Charges</h2>
-            <div className="form-grid bk-service">{rate.service}</div>
-            {rate.prices}
-            {rate.notices}
+            {/* No rate card: the service is only what is being sold, and Freight below is the price. */}
+            <div className="form-grid bk-service"><SelectField id="counter-service" label="Service" value={d.service} disabled={disabled} error={state.errors.service}
+              helper={state.additionalParcels.length?'Applies to every parcel in this booking.':undefined}
+              options={[{value:'',label:'Choose service'},...services]} onChange={value=>workflow.change('service',value)}/></div>
             <div className="form-grid">
-              <UnitField id="counter-override" label="Freight ₹" places={2} value={d.override||(state.quote?String(state.quote.freight_paise):'')} disabled={disabled} error={shown('override')} onBlur={()=>touch('override')} onChange={value=>workflow.change('override',value)}/>
-              <UnitField id="counter-packing" label="Packing ₹" className="is-optional" places={2} value={d.packing||(state.quote?String(state.quote.packing_paise):'')} disabled={disabled} error={shown('packing')} onBlur={()=>touch('packing')} onChange={value=>{const freight=d.override||(state.quote?String(state.quote.freight_paise):'');workflow.change('override',freight);workflow.change('packing',value);}}/>
+              <UnitField id="counter-override" label="Freight ₹" places={2} value={d.override} disabled={disabled} error={shown('override')} onBlur={()=>touch('override')} onChange={value=>workflow.change('override',value)}/>
+              <UnitField id="counter-packing" label="Packing ₹" className="is-optional" places={2} value={d.packing} disabled={disabled} error={shown('packing')} onBlur={()=>touch('packing')} onChange={value=>workflow.change('packing',value)}/>
             </div>
-            {state.quote?.rate_version_id&&d.override===''&&<p className="bk-note"><Msym name="sell"/>From your rate card. Type over either amount to change it for this booking.</p>}
-            {state.quote?.rate_version_id&&d.override!==''&&Math.abs(Number(d.override)-state.quote.freight_suggestion_paise)>=1000&&<button type="button" className="recall" disabled={disabled} onClick={()=>{workflow.change('override','');workflow.change('packing','');}}><Msym name="auto_fix_high"/><span className="u-grow">Usual rate for {d.destination.replaceAll('_',' ')} at {packedWeight} kg is <b>{receiptMoney(state.quote.freight_suggestion_paise)}</b> — use it</span><Msym name="arrow_forward"/></button>}
             {/* How the money arrived, not merely whether it did. The counter used to record
                 every paid booking as cash, because the method was fixed at load and never
                 asked for — so a UPI payment entered the cashbook as notes in the drawer and
@@ -413,7 +418,6 @@ function BookingForm({controller,startAnother}:{controller:ScopeController;start
               </p>}
             </div>}
           </Card>
-          </>}/>
         </div>
         <aside className="booking-side" aria-label="Booking summary"><Card pad className="bk-summary">
           <h2 className="sum-head">Booking summary</h2>
@@ -422,7 +426,7 @@ function BookingForm({controller,startAnother}:{controller:ScopeController;start
             <div><dt>To</dt><dd>{d.destination.replaceAll('_',' ')||'—'}</dd></div>
             <div><dt>Service</dt><dd>{serviceName||'—'}</dd></div>
             {parcelCount>1&&<div><dt>Packages</dt><dd>{parcelCount}</dd></div>}
-            {packedWeight&&<div><dt>Billed weight</dt><dd>{packedWeight} kg</dd></div>}
+            {packedWeight&&<div><dt>Weight</dt><dd>{packedWeight} kg</dd></div>}
           </dl>
           <dl className="sum-list bk-money" aria-busy={pricing||undefined}>
             <div><dt>Freight</dt><dd>{state.quote?receiptMoney(state.quote.freight_paise):'—'}</dd></div>
@@ -434,7 +438,7 @@ function BookingForm({controller,startAnother}:{controller:ScopeController;start
           <p className={'bk-payline'+(d.paymentMode==='to_pay'?' is-later':'')}><Msym name={d.paymentMode==='to_pay'?'local_shipping':'payments'}/><span>{d.paymentMode==='to_pay'?'Receiver pays on delivery':d.method==='upi'?'Customer pays now by UPI':'Customer pays now in cash'}</span></p>
           <div className="bk-action" data-total={displayTax?receiptMoney(displayTax.final_payable_paise):undefined}>
             <Button type="button" icon={taxSetupMissing&&!retrying?'draft':'check'} size="lg" block loading={busy} disabled={busy} className="sum-cta" aria-keyshortcuts="Control+Enter Meta+Enter" onClick={()=>void save()}>{state.bookingPhase==='uncertain'?'Retry same booking':uncertain?'Retry booking request':taxSetupMissing?'Save as draft'
-              :d.paymentMode==='paid_counter'&&due!==null?'Save booking and collect '+receiptMoney(due):'Save booking'}</Button>
+              :d.paymentMode==='paid_counter'&&collectPaise?'Save booking and collect '+receiptMoney(collectPaise):'Save booking'}</Button>
           </div>
           {state.message&&<p role={statusError?'alert':'status'} className="booking-status">{state.message}</p>}
           {taxSetupMissing&&!retrying&&<p className="booking-needs" id="booking-needs">

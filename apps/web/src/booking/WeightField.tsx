@@ -64,10 +64,13 @@ export function ParcelSize({parcel,idFor,labelFor,disabled,errors,onChange,onBlu
           disabled={disabled} error={errors[field]} onBlur={onBlur} onChange={text=>onChange(field,text.replace(/[^0-9]/g,''))}/>
       </div>)}
     </div>
+    {/* A hint, never a price. The shop has no fixed rates: the customer pays the freight typed
+        under Charges. Size only tells the operator that a light box is bulky, in the words they
+        would use across the counter. */}
     {billed&&billed.volumetric!==null&&<p className={'parcel-billed'+(billed.basis==='size'?' is-size':'')} role="status">
       {billed.basis==='size'
-        ?<><strong>{shown(billed.grams)} billed (by size)</strong> — this parcel takes up the room of {shown(billed.volumetric)}, though the scale reads {shown(billed.actual)}.</>
-        :<><strong>{shown(billed.grams)} billed (by weight)</strong> — the scale reads more than the parcel takes up ({shown(billed.volumetric)}), so the size does not change the price.</>}
+        ?<><strong>Bulky for its weight</strong> — it takes up as much room as a {shown(billed.volumetric)} parcel, though it weighs {shown(billed.actual)}. Charge more in Freight if your courier counts size.</>
+        :<><strong>Not bulky</strong> — the size makes no difference here.</>}
     </p>}
   </div>;
 }
