@@ -33,14 +33,6 @@
 .finance-evidence-facts dt { color: var(--md-on-surface-variant); }
 .finance-evidence-facts dd { min-width: 0; margin: 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 .finance-matching-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 20px; align-items: start; margin-block: 20px; }
-.finance-match-side { min-width: 0; display: grid; gap: 16px; }
-.finance-match-side > fieldset { display: grid; gap: 12px; min-width: 0; margin: 0; padding: 16px; border: 1px solid var(--md-outline-variant); border-radius: 10px; background: var(--md-surface, #fff); }
-.finance-match-side legend { padding-inline: 6px; font-weight: 650; }
-.finance-match-side .reconciliation-pick { min-width: 0; padding-block-end: 12px; border-bottom: 1px solid var(--md-outline-variant); }
-.finance-match-side .reconciliation-pick:last-of-type { border-bottom: 0; }
-.finance-match-side .reconciliation-pick label { display: flex; align-items: start; gap: 10px; overflow-wrap: anywhere; }
-.finance-match-side .reconciliation-pick input[type=checkbox] { flex: 0 0 auto; margin-block-start: 4px; }
-.finance-match-side .reconciliation-pick .tf { margin-block-start: 12px; inline-size: 100%; }
 .finance-refund-events > li { padding: 16px; border: 1px solid var(--md-outline-variant); border-radius: 10px; }
 .finance-refund-events > li > ul { margin-block: 12px; padding-inline-start: 20px; color: var(--md-on-surface-variant); }
 .finance-refund-events > li > ul > li { margin-block: 8px; }
@@ -77,7 +69,6 @@
 .finance-summary > div { padding: 20px; }
 .finance-summary > div:first-child { padding-inline-start: 0; }
 .finance-summary > div:last-child { padding-inline-end: 0; }
-.finance-match-side > fieldset { border: 0; border-top: 1px solid var(--workspace-border); border-radius: 0; padding: 18px 0; }
 .finance-refund-events > li { padding: 18px 0; border: 0; border-bottom: 1px solid var(--workspace-border); border-radius: 0; }
 .finance-receipt-form { display: block; }
 .operator-workspace .finance-receipt-form { display: block; }
@@ -144,8 +135,6 @@
 .finance-balance-strip dt { font-size: .8125rem; color: var(--workspace-muted); }
 .finance-balance-strip dd { margin: 4px 0 0; font-size: 1.125rem; font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .finance-workflow-page > [hidden], .customer-accounts-workspace [hidden] { display: none !important; }
-.reconciliation-workspace .finance-workspace-intro > .tf { max-inline-size: 36rem; }
-.reconciliation-workspace .finance-workspace-intro > .finance-secondary-action { max-inline-size: 44rem; }
 
 /* Read the transaction total first, then the amounts that explain it. */
 .finance-position {

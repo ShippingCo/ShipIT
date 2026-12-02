@@ -8,7 +8,7 @@ import {SelectField,TextField} from '../components/m3/Input';
 import {usePagedResource} from './hooks';
 import {Empty,Failure,Loading} from './AsyncState';
 import {formatKolkata,instantToKolkataInput,kolkataInputToInstant,rupeesToPaise} from './format';
-import {statementRupees} from './AgentStatementEvidence';
+function statementRupees(value:string){const n=BigInt(value),abs=n<0n?-n:n;return (n<0n?'-':'')+'₹'+(abs/100n).toLocaleString('en-IN')+'.'+String(abs%100n).padStart(2,'0');}
 type Kind='agent_advance'|'fee_expense'|'agent_fee_payment'|'cod_remittance'|'cod_reservation_reversal';
 function useCatalog<K extends AgentMoneyCatalog>(source:ReturnType<typeof agentMoney>,kind:K,revision:number){return usePagedResource(kind+'-'+revision,async(cursor,signal)=>{const r=await source.list(kind,cursor??undefined,signal);return {items:r.items.map(item=>({...item,page_as_of:r.as_of})),page:{has_more:r.next_cursor!==null,next_cursor:r.next_cursor}};});}
 export default function AgentMoneyRequests({api,locations,employees,generation,locked,revision,submit}:{api:ScopedApi;locations:CashLocationDto[];employees:{id:string;label:string}[];generation:number;locked:boolean;revision:number;submit:(input:CashbookRequestInput)=>void}){

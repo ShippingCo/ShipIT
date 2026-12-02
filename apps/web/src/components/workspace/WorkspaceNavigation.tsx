@@ -5,7 +5,7 @@ export interface WorkspaceNavigationLink {area:string;to:string;icon:string;labe
 export const workspaceSections=[
  {id:'bookings',label:'Bookings',icon:'inventory_2',primary:'packages',areas:['packages','booking','receipts']},
  {id:'delivery',label:'Delivery',icon:'local_shipping',primary:'delivery',areas:['delivery','pickups','lots','routes','custody','deliveries','eway']},
- {id:'money',label:'Money',icon:'account_balance_wallet',primary:'money',areas:['money','money-receipts','cashbook','customer-accounts','agent-settlements','financials','reconciliation']},
+ {id:'money',label:'Money',icon:'account_balance_wallet',primary:'money',areas:['money','money-receipts','cashbook','customer-accounts','financials']},
  {id:'customers',label:'Customers',icon:'group',primary:'customers',areas:['customers']},
  {id:'settings',label:'Settings & help',icon:'settings',primary:'settings',areas:['settings','automation','support']},
 ];

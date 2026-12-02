@@ -1,7 +1,6 @@
 import {useEffect,useState} from 'react';
 
 const destinations = [
-  {id:'booking-policy-setup',label:'Booking setup'},
   {id:'settings-preferences-title',label:'Business preferences'},
   {id:'settings-history-title',label:'Settings change history'},
 ];

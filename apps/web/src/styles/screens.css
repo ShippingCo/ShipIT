@@ -99,8 +99,6 @@
 /* Match bank payments: its intro no longer ends in a rule with nothing under it, and its blocks share
    one right edge. */
 :is(#root, [role="dialog"]) .finance-workspace-intro { border-bottom: 0; }
-:is(#root, [role="dialog"]) .reconciliation-workspace .finance-workspace-intro > * { max-width: none; }
-:is(#root, [role="dialog"]) .reconciliation-workspace .finance-workspace-intro > .tf { max-width: 360px; }
 
 /* ---- Money hub ----------------------------------------------------------------------------- */
 /* Each group: heading, its links 12px under it, the next group 32px on. Three stacked spacings left

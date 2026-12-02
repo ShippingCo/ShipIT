@@ -1,7 +1,7 @@
 import type {PricingQuoteDto,PricingQuoteInput,PricingVersionDto} from '@shippingco/shared';
 import {HttpError} from '../../plugins/errors.ts';
 import {scopedQuery,type TenantAccess} from '../security/scope.ts';
-import {calculate} from '../pricing/calculation.ts';
+import {calculate,calculateEntered} from '../pricing/calculation.ts';
 import {digest} from '../pricing/idempotency.ts';
 import {instant} from '../pricing/types.ts';
 import {account} from './repository.ts';
@@ -24,6 +24,18 @@ export async function calculateAccountQuote(scope:TenantAccess,version:PricingVe
  const result=calculate(selected,input,now,id,actor,privileged);
  if(match){result.rule_id=null;result.expires_at=instant(new Date(Math.min(Date.parse(result.expires_at),rate!.effective_to.getTime())));}
  result.account={id:a.account_id,revision_id:a.id,version:a.version,rate_source:match?'account':'normal',rate_revision_id:match?rate!.id:null,rule_index:match?match.index:null};
+ const {fingerprint:_,...evidence}=result;void _;
+ return {...evidence,fingerprint:digest(evidence)};
+}
+/** Counter-typed charges for any booking; a monthly account still needs an existing, active account but no rate card.
+ * Recomputed identically by the quote route and every snapshot validation (tax and booking transactions). */
+export async function calculateEnteredQuote(scope:TenantAccess,input:PricingQuoteInput,now:Date,id:string):Promise<PricingQuoteDto> {
+ const result=calculateEntered(input,now,id);
+ if(!input.customer_account_id)return result;
+ const a=await account(scope,input.customer_account_id,true);
+ if(a.state!=='active')throw new HttpError('ACCOUNT_HELD');
+ // No rate card is consulted, so the account carries the ordinary ('normal') source with no negotiated revision.
+ result.account={id:a.account_id,revision_id:a.id,version:a.version,rate_source:'normal',rate_revision_id:null,rule_index:null};
  const {fingerprint:_,...evidence}=result;void _;
  return {...evidence,fingerprint:digest(evidence)};
 }

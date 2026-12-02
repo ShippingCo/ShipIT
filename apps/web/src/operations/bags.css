@@ -35,7 +35,9 @@
    it is doing, what is in it, what you can do — so a row of them reads across. The
    card pads itself: <Card> has no padding of its own, and without it every line sat
    against the border. */
-.bags .grid3 { align-items: stretch; gap: 16px; }
+/* Two classes, so it outranks the shared `.live-lots .grid3 { align-items:start }` that loads
+   later: every card in a row is as tall as the tallest, and its actions line up at the foot. */
+.live-lots.bags .grid3 { align-items: stretch; gap: 16px; }
 .bag-card { display: flex; flex-direction: column; gap: 14px; padding: 18px 20px 16px; min-width: 0; }
 .bag-card > * { min-width: 0; }
 .bag-head { display: flex; align-items: center; gap: 12px; }

@@ -60,7 +60,8 @@ export function quote(value:unknown):PricingQuoteInput {
   const b=object(value,['destination_key','service','weight_grams','override','settings_version_id','customer_account_id','service_option_id','charges']);
   let charges:PricingQuoteInput['charges'];
   if(b.charges!==undefined){
-    if(b.override!==undefined||b.customer_account_id!==undefined||b.service_option_id!==undefined)fail('$','INVALID_FORMAT');
+    // Typed counter prices may be billed to a monthly account; they still exclude rate-card overrides and catalog options.
+    if(b.override!==undefined||b.service_option_id!==undefined)fail('$','INVALID_FORMAT');
     const c=object(b.charges,['freight_paise','packing_paise']);
     charges={freight_paise:integer(c.freight_paise,'freight_paise'),packing_paise:integer(c.packing_paise,'packing_paise')};
     if(BigInt(charges.freight_paise)+BigInt(charges.packing_paise)>BigInt(Number.MAX_SAFE_INTEGER))fail('freight_paise','OUT_OF_RANGE');

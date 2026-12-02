@@ -6,7 +6,7 @@ import {retainAccountNavigation} from '../data-access/account-navigation';
 import {AccountCreditEvidence} from './AccountCreditEvidence';
 import {useEffect,useMemo,useRef,useState} from 'react';
 import './customer-report-flows.css';
-import type {CustomerAccountDto,CustomerAccountInput,OperatorRole,PricingRuleInput} from '@shippingco/shared';
+import type {CustomerAccountDto,CustomerAccountInput,OperatorRole} from '@shippingco/shared';
 import type {ScopeController} from '../operator/scope';
 import {scopedApi} from '../data-access/scoped-api';
 import {customerAccounts} from '../data-access/customer-accounts';
@@ -14,7 +14,7 @@ import {customers} from '../data-access/customers';
 import {useCommand,usePagedResource,useResource} from './hooks';
 import {DataRefresh,Loading,Failure,Empty,CommandNotice} from './AsyncState';
 import {TextField,SelectField} from '../components/m3/Input';
-import {formatMoney,formatKolkata,rupeesToPaise,kolkataInputToInstant} from './format';
+import {formatMoney,formatKolkata,rupeesToPaise} from './format';
 import {failureMessage} from '../booking/failures';
 import {PhoneField} from '../booking/PhoneField';
 type Source=ReturnType<typeof customerAccounts>;
@@ -102,14 +102,14 @@ function AccountWorkspace({controller,roles}:{controller:ScopeController;roles:r
  {selected&&!editing&&<><button type="button" className="btn btn-text" disabled={locked} onClick={()=>{const id=selected.id;setSelected(null);requestAnimationFrame(()=>document.getElementById('customer-account-row-'+id)?.focus());}}>Back to accounts</button>
  <WorkflowTabs label="Account tasks" value={accountView} onChange={setAccountView} items={[
   {value:'overview',label:'Account details',disabled:locked},{value:'statements',label:'Monthly statements',disabled:locked},
-  ...(admin?[{value:'terms',label:'Terms and rates',disabled:locked}]:[])
+  ...(admin?[{value:'terms',label:'Terms',disabled:locked}]:[])
  ]}/></>}
  </section>
  {blocked&&locked&&<p role="alert">Resolve the retained command before leaving or changing accounts.</p>}
  {editing&&admin?<AccountEditor key={selected?.revision_id??'new'} busyChanged={setLocked} controller={controller} source={source} selected={selected} saved={saved} cancel={()=>{setEditing(false);setSelected(null);list.reload();}}/>:selected&&<>
   <div hidden={accountView!=='overview'}><AccountDetails key={selected.revision_id+revision} source={source} account={selected}/></div>
   <div hidden={accountView!=='statements'}><AccountStatements key={selected.id} api={api} controller={controller} account={selected} admin={admin} canExport={admin||roles.includes('accountant')} busyChanged={setLocked}/></div>
-  {admin&&<section hidden={accountView!=='terms'} className="card ops-card"><button className="btn btn-outlined" disabled={locked} onClick={()=>setEditing(true)}>Revise terms, links or hold</button><RateEditor key={selected.id} source={source} account={selected} parentLocked={locked} busyChanged={setLocked} refreshed={()=>setRevision(n=>n+1)}/></section>}
+  {admin&&<section hidden={accountView!=='terms'} className="card ops-card"><button className="btn btn-outlined" disabled={locked} onClick={()=>setEditing(true)}>Revise terms, links or hold</button></section>}
  </>}
  {admin&&!editing&&!selected&&<CreditApprovals source={source} parentLocked={locked} busyChanged={setLocked}/>}
  </div>;
@@ -167,7 +167,6 @@ function AccountEditor({controller,source,selected,saved,cancel,busyChanged}:{bu
 function AccountDetails({source,account}:{source:Source;account:CustomerAccountDto}) {
  const credit=useResource(account.id,s=>source.credit(account.id,s));
  const history=usePagedResource(account.revision_id,(cursor,s)=>source.history(account.id,cursor??undefined,s).then(paged));
- const rates=usePagedResource(account.revision_id,(cursor,s)=>source.rates(account.id,cursor??undefined,s).then(paged));
  return <section className="card ops-card"><h2 className="t-title-lg">Billing overview</h2>
   {credit.phase==='loading'?<Loading/>:credit.phase==='error'?<Failure retry={credit.reload}/>:credit.value&&<FinancePosition label="Customer credit position" primary={{label:'Outstanding',value:formatMoney(credit.value.outstanding_paise)}} items={[
    {label:'Available credit',value:formatMoney(credit.value.available_paise)},
@@ -184,29 +183,7 @@ function AccountDetails({source,account}:{source:Source;account:CustomerAccountD
    ]}/>}
    {history.page.has_more&&<button className="btn btn-text" onClick={history.loadMore}>More revisions</button>}
   </details>}
-  <h3 className="t-title-md">Negotiated rate history</h3>{rates.phase==='error'?<Failure retry={rates.reload}/>:!rates.items.length?<p>No negotiated rates. Normal franchise pricing applies.</p>:rates.items.map(r=><div key={r.id}><p>Version {r.version} · {formatKolkata(r.effective_from)} to {formatKolkata(r.effective_to)} · {r.approval_ref}</p><ul>{r.rules.map((rule,i)=><li key={i}>{rule.destination_key} · {rule.service} · {rule.min_weight_grams}–{rule.max_weight_grams??'unlimited'} g · Freight {formatMoney(rule.freight_paise)} · Packing {formatMoney(rule.packing_paise)}</li>)}</ul></div>)}{rates.page.has_more&&<button className="btn btn-text" onClick={rates.loadMore}>More rate history</button>}
  </section>;
-}
-function RateEditor({source,account,parentLocked,busyChanged,refreshed}:{source:Source;account:CustomerAccountDto;parentLocked:boolean;busyChanged:(value:boolean)=>void;refreshed:()=>void}) {
- const history=usePagedResource(account.id,(cursor,s)=>source.rates(account.id,cursor??undefined,s).then(paged));
- const [from,setFrom]=useState(''),[to,setTo]=useState(''),[reference,setReference]=useState(''),[message,setMessage]=useState('');
- const blank=()=>({destination:'',service:'standard' as PricingRuleInput['service'],min:'1',max:'',freight:'',packing:'0'}),[rules,setRules]=useState([blank()]);
- const command=useCommand(source.executeRate),ownLocked=command.phase==='pending'||command.canRetry,locked=parentLocked||ownLocked;
- useEffect(()=>{busyChanged(ownLocked);return()=>busyChanged(false);},[ownLocked,busyChanged]);
- async function submit(){
-  const start=kolkataInputToInstant(from),end=kolkataInputToInstant(to);if(!start||!end||start>=end){setMessage('Supply a future effective interval in Asia/Kolkata.');return;}
-  const parsed=rules.map(r=>({destination_key:r.destination,service:r.service,min_weight_grams:Number(r.min),max_weight_grams:r.max?Number(r.max):null,freight_paise:rupeesToPaise(r.freight),packing_paise:rupeesToPaise(r.packing)}));
-  if(parsed.some(r=>r.freight_paise===null||r.packing_paise===null)){setMessage('Enter money with at most two decimal places.');return;}
-  try{await command.run(source.rate(account.id,{expected_version:Math.max(0,...history.items.map(r=>r.version)),effective_from:start,effective_to:end,approval_ref:reference,rules:parsed as PricingRuleInput[]}));history.reload();refreshed();setMessage('Negotiated rate version saved. Existing bookings retain their original price.');}catch(e){setMessage(failureMessage(e));}
- }
- return <form className="ops-form finance-grouped-form" onSubmit={e=>{e.preventDefault();void submit();}}><h3 className="t-title-md">Publish negotiated rate version</h3><p>Each version replaces the previous schedule from its effective time. If no rule matches, normal franchise pricing applies.</p>
-  {history.phase==='error'&&<><p role="alert">Rate history unavailable.</p><button type="button" className="btn btn-text" onClick={history.reload}>Retry rate history</button></>}{command.phase==='error'&&<button type="button" className="btn btn-text" onClick={()=>{command.reset();history.reload();refreshed();setMessage('Review current history and the retained rate draft before publishing again.');}}>Reload after rejected rate command</button>}
-  {history.page.has_more&&<button type="button" className="btn btn-text" onClick={history.loadMore}>Load remaining rate versions before publishing</button>}
-  <fieldset disabled={locked||history.phase==='loading'||history.phase==='error'||history.page.has_more}><div className="ops-grid"><TextField label="Effective from (Asia/Kolkata)" type="datetime-local" value={from} onChange={setFrom} required/><TextField label="Effective until (Asia/Kolkata)" type="datetime-local" value={to} onChange={setTo} required/><TextField label="Rate approval reference" value={reference} onChange={setReference} required/></div>
-   {rules.map((r,i)=><fieldset key={i}><legend>Rate rule {i+1}</legend><div className="ops-grid">{(['destination','min','max','freight','packing'] as const).map((key)=><TextField key={key} label={{destination:'Destination key',min:'Minimum grams (inclusive)',max:'Maximum grams (exclusive, blank unlimited)',freight:'Freight (₹)',packing:'Packing (₹)'}[key]} value={r[key]} inputMode={key==='min'||key==='max'?'numeric':key==='freight'||key==='packing'?'decimal':'text'} spellCheck={key==='destination'?false:undefined} onChange={v=>setRules(rows=>rows.map((row,j)=>j===i?{...row,[key]:v}:row))}/>)}<SelectField label="Service" value={r.service} onChange={v=>setRules(rows=>rows.map((row,j)=>j===i?{...row,service:v as PricingRuleInput['service']}:row))} options={[{value:'standard',label:'Standard'},{value:'express',label:'Express'},{value:'same_city',label:'Same city'}]}/></div><button type="button" disabled={rules.length===1} onClick={()=>setRules(rows=>rows.filter((_,j)=>i!==j))}>Remove rule</button></fieldset>)}
-   <button type="button" className="btn btn-text" disabled={rules.length>=100} onClick={()=>setRules(rows=>[...rows,blank()])}>Add rate rule</button><button className="btn btn-filled">Publish rate version</button>
-  </fieldset><p role="status">{message}</p><CommandNotice phase={command.phase} code={command.error?.code} retry={command.canRetry?()=>{void command.retry().then(()=>{history.reload();refreshed();}).catch(()=>{});}:undefined}/>
- </form>;
 }
 function CreditApprovals({source,parentLocked,busyChanged}:{source:Source;parentLocked:boolean;busyChanged:(value:boolean)=>void}) {
  const pending=usePagedResource('credit-requests',(cursor,s)=>source.pending(cursor??undefined,s).then(paged));
