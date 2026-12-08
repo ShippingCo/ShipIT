@@ -643,9 +643,6 @@ a temporary download Blob URL; it schedules no financial or messaging effect.
 
 | Test | Disposition | Group |
 | --- | --- | --- |
-| apps/web/src/test/reports.test.tsx: keyboard form creates a snapshot and reloads its server totals with empty export | preserve | reports |
-| apps/web/src/test/reports.test.tsx: reload keeps snapshot identity, denies export without grant and shows safe expiry errors | preserve | reports |
-| apps/web/src/test/reports.test.tsx: an uncertain capture retries the same immutable request after editing the draft | preserve | reports |
 
 ## Issue #62 reviewed additions
 
@@ -654,11 +651,7 @@ export bytes, performs no network or storage write, and cannot change money.
 
 | Test | Decision | Group |
 | --- | --- | --- |
-| apps/web/src/test/sales.test.tsx: creates through the labelled keyboard form, reloads saved filters, shows zero sales and requests the saved CSV | preserve | reports |
-| apps/web/src/test/sales.test.tsx: retries the exact uncertain intent and denies exports for a read-only report grant | preserve | reports |
 
-| apps/web/src/test/ageing.test.tsx: uses explicit age and status filters, restores saved evidence and exports the saved ID | preserve | reports |
-| apps/web/src/test/ageing.test.tsx: keeps uncertain intent after edits and recovers expired reads without granting export | preserve | reports |
 
 ## Issue #64 reviewed delivery-performance additions
 
@@ -667,8 +660,6 @@ only releases temporary export bytes and creates no operational side effects.
 
 | Test | Disposition | Group |
 | --- | --- | --- |
-| apps/web/src/test/performance.test.tsx: keyboard submit saves identity, reloads, displays empty denominator and exports matching selection | preserve | reports |
-| apps/web/src/test/performance.test.tsx: reload errors expose retry, denied export remains disabled and uncertain capture reuses exact intent | preserve | reports |
 
 ## Issue #65 reviewed messaging/assistant additions
 
@@ -1019,7 +1010,6 @@ browser or database verification.
 | apps/web/src/test/settings.test.tsx: operator display preference is separate from legal/franchise identity and operator role cannot write | preserve | seam |
 | apps/web/src/test/settings.test.tsx: booking suggestion requires acceptance, preserves provenance in quote and tax requests, and manual service clears it | preserve | seam |
 | apps/web/src/test/settings.test.tsx: does not substitute revoked configured report selection and requires explicit new-capture acceptance | preserve | seam |
-| apps/web/src/test/settings.test.tsx: Sales and contribution capture accepted scope source only until manual changes, and saved report selection disables suggestion | preserve | seam |
 | apps/web/src/test/settings.test.tsx: uses current authorized native receiving account choices and freezes the selected exact revision | preserve | seam |
 | apps/web/src/test/settings.test.tsx: report options use authorized paginated API rather than all operator-context franchises | preserve | seam |
 | apps/web/src/test/settings.test.tsx: delivery-agent-only cannot resolve settings or protected financial references | preserve | seam |
@@ -1068,9 +1058,7 @@ jsdom history do not substitute for actual-browser or PostgreSQL verification.
 | apps/web/src/test/account-statements.test.tsx: allows accountant preview with no issuing action and rejects unreconciled DTO totals | preserve | seam | Issue #142: source-reconciled statements, explicit roles and exact retry identity. |
 | apps/web/src/test/advance-refunds.test.tsx: requires independent review and actual evidence, retaining an uncertain return exactly; finance readers cannot write | preserve | seam | Issue #142 approved scope: unused-advance return evidence, exact retry identity and finance role controls. No consumers, effects or fingerprints change. |
 
-| apps/web/src/test/ageing.test.tsx: shows separate advances even without matching debt and sends an explicit overdue filter | preserve | reports |
 
-| apps/web/src/test/sales.test.tsx: decodes refund corrections and opens a monthly statement with its frozen balance | preserve | reports | Issue #62: browser transport decodes refund corrections and reconciled monthly statement revisions without inventing another transfer or sale. |
 
 ## Issue #148 reviewed inventory change
 
@@ -1209,6 +1197,7 @@ Reviewed the additional settings-disclosure regression: unavailable saved settin
 | Regression | Decision | Group |
 | --- | --- | --- |
 | apps/web/src/test/settings.test.tsx: keeps unavailable warnings and active draft validation visible when settings categories are collapsed | preserve | settings |
+| apps/web/src/test/settings.test.tsx: contribution capture accepts the configured scope source only until manual changes, and saved report selection disables suggestion | preserve | seam |
 
 
 Reviewed the final operator-test readiness helper: one `waitFor` now atomically checks the visible workspace heading, selected franchise UUID and selected franchise display name. This accounts for legitimate navigation reauthorization following onboarding; it retains every scope assertion and the existing default timeout. Only the reviewed operator-test fingerprint changes; all 366 declarations and their dispositions remain unchanged.
@@ -1314,6 +1303,9 @@ Reviewed two additional task-focus/Cancel regressions. No declarations or reques
 | --- | --- | --- |
 | apps/web/src/test/customer-accounts.test.tsx: keeps account setup focused and restores the directory and approval queue on cancel | preserve | seam |
 | apps/web/src/test/shipment-cost.test.tsx: focuses cost entry and restores the report without writing when cancelled | preserve | reports |
+| apps/web/src/test/shipment-cost.test.tsx: opens straight to the profit for the period chosen on the Reports page, working it out once | preserve | reports |
+| apps/web/src/test/shipment-cost.test.tsx: says a profit is only an upper bound while a parcel is missing a cost, and offers to add it | preserve | reports |
+| apps/web/src/test/shipment-cost.test.tsx: fills in the bill number as the reference and a plain note when a new cost leaves them blank | preserve | reports |
 
 ### Shared console repair (#193)
 
@@ -1487,6 +1479,11 @@ Lots parity preserves the operational command view while using the demo card and
 | apps/web/src/test/reports-demo.test.tsx: exports only the filtered view after authorization and does not export all rows when filters match nothing | preserve | reports |
 | apps/web/src/test/reports-demo.test.tsx: keeps exact paise, Kolkata fiscal boundaries and CSV formula escaping | preserve | reports |
 | apps/web/src/test/reports-demo.test.tsx: rejects a report response for another requested period | preserve | reports |
+| apps/web/src/test/reports-demo.test.tsx: groups every report on one page and opens a moved report in the same frame without the period chips | preserve | reports |
+| apps/web/src/test/reports-demo.test.tsx: shows only the reports a role may open and draws no empty group | preserve | reports |
+| apps/web/src/test/reports-demo.test.tsx: lists what each customer owes under Outstanding, matching the bookings it adds up | preserve | reports |
+| apps/web/src/test/reports-demo.test.tsx: sends old saved-report links to the report that now holds them, and old advanced links to the grid | preserve | reports |
+| apps/web/src/test/reports-demo.test.tsx: says so when the saved report scope cannot be read, rather than silently capturing without it | preserve | reports |
 
 | apps/web/src/test/automation-demo.test.tsx: matches demo sections and category counts while preserving real delivery states and redacting bodies and OTP values | preserve | messaging |
 | apps/web/src/test/automation-demo.test.tsx: loads older messages without resetting the category and labels counts as loaded-page totals | preserve | messaging |
@@ -1705,3 +1702,20 @@ Browser effects added or moved:
 The existing operator and sign-in declarations keep their names and guarantees; their bodies now
 drive the new flow (the shop step, review, payment and the confirmation before the dashboard) and
 start sign-in tests at `/sign-in`, since `/` is the website for a visitor.
+
+### One-screen cost entry
+
+The Add a cost form is now one screen: amount, what it is for, which bookings, and an optional
+note. Bookings are found by customer name or docket number, or a whole lot is added at once,
+through the new scoped `GET /api/v1/shipment-costs/finder` (same roles, scope and read audit as
+the cost selectors). Bill details are optional; a cost without a bill gets its own no-bill number,
+so the server's duplicate-bill check is unchanged. Server validation and allocation rules are unchanged.
+
+Retired: `apps/web/src/test/shipment-cost.test.tsx: keeps a shipment cost draft while moving between details and booking allocation` — there are no steps to move between any more. The
+draft is now one form, and the tests below cover what replaced the second step.
+
+| Regression | Decision | Group |
+| --- | --- | --- |
+| apps/web/src/test/shipment-cost.test.tsx: adds every booking in a lot with one tap and splits the cost evenly to the paisa | preserve | reports |
+| apps/web/src/test/shipment-cost.test.tsx: finds bookings by customer name or docket number | preserve | reports |
+| apps/web/src/test/shipment-cost.test.tsx: saves a cost without a bill, with a fresh bill number, a readable title and the note | preserve | reports |

@@ -1011,21 +1011,6 @@
         "cases": null
       },
       {
-        "file": "apps/web/src/test/ageing.test.tsx",
-        "name": "shows separate advances even without matching debt and sends an explicit overdue filter",
-        "cases": null
-      },
-      {
-        "file": "apps/web/src/test/ageing.test.tsx",
-        "name": "uses explicit age and status filters, restores saved evidence and exports the saved ID",
-        "cases": null
-      },
-      {
-        "file": "apps/web/src/test/ageing.test.tsx",
-        "name": "keeps uncertain intent after edits and recovers expired reads without granting export",
-        "cases": null
-      },
-      {
         "file": "apps/web/src/test/agent-access.test.tsx",
         "name": "creates only this franchise agent grant, exposes one-time code in memory and revokes exact current membership version",
         "cases": null
@@ -3051,16 +3036,6 @@
         "cases": null
       },
       {
-        "file": "apps/web/src/test/performance.test.tsx",
-        "name": "keyboard submit saves identity, reloads, displays empty denominator and exports matching selection",
-        "cases": null
-      },
-      {
-        "file": "apps/web/src/test/performance.test.tsx",
-        "name": "reload errors expose retry, denied export remains disabled and uncertain capture reuses exact intent",
-        "cases": null
-      },
-      {
         "file": "apps/web/src/test/pickups.test.tsx",
         "name": "loads private details only after selection; keyboard-accessible dialog restores focus",
         "cases": null
@@ -3201,18 +3176,28 @@
         "cases": null
       },
       {
-        "file": "apps/web/src/test/reports.test.tsx",
-        "name": "keyboard form creates a snapshot and reloads its server totals with empty export",
+        "file": "apps/web/src/test/reports-demo.test.tsx",
+        "name": "groups every report on one page and opens a moved report in the same frame without the period chips",
         "cases": null
       },
       {
-        "file": "apps/web/src/test/reports.test.tsx",
-        "name": "reload keeps snapshot identity, denies export without grant and shows safe expiry errors",
+        "file": "apps/web/src/test/reports-demo.test.tsx",
+        "name": "shows only the reports a role may open and draws no empty group",
         "cases": null
       },
       {
-        "file": "apps/web/src/test/reports.test.tsx",
-        "name": "an uncertain capture retries the same immutable request after editing the draft",
+        "file": "apps/web/src/test/reports-demo.test.tsx",
+        "name": "lists what each customer owes under Outstanding, matching the bookings it adds up",
+        "cases": null
+      },
+      {
+        "file": "apps/web/src/test/reports-demo.test.tsx",
+        "name": "sends old saved-report links to the report that now holds them, and old advanced links to the grid",
+        "cases": null
+      },
+      {
+        "file": "apps/web/src/test/reports-demo.test.tsx",
+        "name": "says so when the saved report scope cannot be read, rather than silently capturing without it",
         "cases": null
       },
       {
@@ -3233,21 +3218,6 @@
       {
         "file": "apps/web/src/test/routes-demo.test.tsx",
         "name": "uses physical journey evidence rather than an earlier planning delay for the current status",
-        "cases": null
-      },
-      {
-        "file": "apps/web/src/test/sales.test.tsx",
-        "name": "decodes refund corrections and opens a monthly statement with its frozen balance",
-        "cases": null
-      },
-      {
-        "file": "apps/web/src/test/sales.test.tsx",
-        "name": "creates through the labelled keyboard form, reloads saved filters, shows zero sales and requests the saved CSV",
-        "cases": null
-      },
-      {
-        "file": "apps/web/src/test/sales.test.tsx",
-        "name": "retries the exact uncertain intent and denies exports for a read-only report grant",
         "cases": null
       },
       {
@@ -3407,7 +3377,7 @@
       },
       {
         "file": "apps/web/src/test/settings.test.tsx",
-        "name": "Sales and contribution capture accepted scope source only until manual changes, and saved report selection disables suggestion",
+        "name": "contribution capture accepts the configured scope source only until manual changes, and saved report selection disables suggestion",
         "cases": null
       },
       {
@@ -3562,12 +3532,37 @@
       },
       {
         "file": "apps/web/src/test/shipment-cost.test.tsx",
-        "name": "keeps a shipment cost draft while moving between details and booking allocation",
+        "name": "adds every booking in a lot with one tap and splits the cost evenly to the paisa",
+        "cases": null
+      },
+      {
+        "file": "apps/web/src/test/shipment-cost.test.tsx",
+        "name": "finds bookings by customer name or docket number",
+        "cases": null
+      },
+      {
+        "file": "apps/web/src/test/shipment-cost.test.tsx",
+        "name": "saves a cost without a bill, with a fresh bill number, a readable title and the note",
         "cases": null
       },
       {
         "file": "apps/web/src/test/shipment-cost.test.tsx",
         "name": "focuses cost entry and restores the report without writing when cancelled",
+        "cases": null
+      },
+      {
+        "file": "apps/web/src/test/shipment-cost.test.tsx",
+        "name": "opens straight to the profit for the period chosen on the Reports page, working it out once",
+        "cases": null
+      },
+      {
+        "file": "apps/web/src/test/shipment-cost.test.tsx",
+        "name": "says a profit is only an upper bound while a parcel is missing a cost, and offers to add it",
+        "cases": null
+      },
+      {
+        "file": "apps/web/src/test/shipment-cost.test.tsx",
+        "name": "fills in the bill number as the reference and a plain note when a new cost leaves them blank",
         "cases": null
       },
       {
@@ -3880,10 +3875,6 @@
         "kind": "setTimeout"
       },
       {
-        "file": "apps/web/src/operations/Ageing.tsx",
-        "kind": "setTimeout"
-      },
-      {
         "file": "apps/web/src/operations/AgentAccess.tsx",
         "kind": "window.addEventListener"
       },
@@ -3950,6 +3941,10 @@
       {
         "file": "apps/web/src/operations/CashbookSources.tsx",
         "kind": "setTimeout"
+      },
+      {
+        "file": "apps/web/src/operations/Contribution.tsx",
+        "kind": "window.setTimeout"
       },
       {
         "file": "apps/web/src/operations/Contribution.tsx",
@@ -4036,19 +4031,7 @@
         "kind": "useSyncExternalStore"
       },
       {
-        "file": "apps/web/src/operations/Performance.tsx",
-        "kind": "setTimeout"
-      },
-      {
         "file": "apps/web/src/operations/ReportWorkspace.tsx",
-        "kind": "setTimeout"
-      },
-      {
-        "file": "apps/web/src/operations/Reports.tsx",
-        "kind": "setTimeout"
-      },
-      {
-        "file": "apps/web/src/operations/Sales.tsx",
         "kind": "setTimeout"
       },
       {
@@ -4062,6 +4045,10 @@
       {
         "file": "apps/web/src/operations/SettingsPreferences.tsx",
         "kind": "useSyncExternalStore"
+      },
+      {
+        "file": "apps/web/src/operations/ShipmentCostEditor.tsx",
+        "kind": "setTimeout"
       },
       {
         "file": "apps/web/src/operations/ShipmentCosts.tsx",
@@ -5032,30 +5019,6 @@
       "group": "seam",
       "disposition": "preserve",
       "reason": "Issue #142 approved unused-advance return scope: independent review, actual evidence, private finance roles and exact uncertain intent; no prototype writes."
-    },
-    {
-      "file": "apps/web/src/test/ageing.test.tsx",
-      "name": "shows separate advances even without matching debt and sends an explicit overdue filter",
-      "cases": null,
-      "group": "reports",
-      "disposition": "preserve",
-      "reason": "Issue #63: authorized saved ageing, explicit unknown dates, matching CSV and exact uncertain retry."
-    },
-    {
-      "file": "apps/web/src/test/ageing.test.tsx",
-      "name": "uses explicit age and status filters, restores saved evidence and exports the saved ID",
-      "cases": null,
-      "group": "reports",
-      "disposition": "preserve",
-      "reason": "Issue #63: authorized saved ageing, explicit unknown dates, matching CSV and exact uncertain retry."
-    },
-    {
-      "file": "apps/web/src/test/ageing.test.tsx",
-      "name": "keeps uncertain intent after edits and recovers expired reads without granting export",
-      "cases": null,
-      "group": "reports",
-      "disposition": "preserve",
-      "reason": "Issue #63: authorized saved ageing, explicit unknown dates, matching CSV and exact uncertain retry."
     },
     {
       "file": "apps/web/src/test/agent-access.test.tsx",
@@ -8298,22 +8261,6 @@
       "reason": "Issue #25 production bulk selection, retry, scope and safe DTO contract; complete screen integration remains #34."
     },
     {
-      "file": "apps/web/src/test/performance.test.tsx",
-      "name": "keyboard submit saves identity, reloads, displays empty denominator and exports matching selection",
-      "cases": null,
-      "group": "reports",
-      "disposition": "preserve",
-      "reason": "Issue #64: saved operational cohort, accessible keyboard/reload states, exact uncertain retry and matching scoped export; no browser delivery or financial authority."
-    },
-    {
-      "file": "apps/web/src/test/performance.test.tsx",
-      "name": "reload errors expose retry, denied export remains disabled and uncertain capture reuses exact intent",
-      "cases": null,
-      "group": "reports",
-      "disposition": "preserve",
-      "reason": "Issue #64: saved operational cohort, accessible keyboard/reload states, exact uncertain retry and matching scoped export; no browser delivery or financial authority."
-    },
-    {
       "file": "apps/web/src/test/pickups.test.tsx",
       "name": "loads private details only after selection; keyboard-accessible dialog restores focus",
       "cases": null,
@@ -8538,28 +8485,44 @@
       "reason": "Preserve assessed-only reports, exact financial reconciliation, scoped exports, date boundaries and saved-report navigation."
     },
     {
-      "file": "apps/web/src/test/reports.test.tsx",
-      "name": "keyboard form creates a snapshot and reloads its server totals with empty export",
+      "file": "apps/web/src/test/reports-demo.test.tsx",
+      "name": "groups every report on one page and opens a moved report in the same frame without the period chips",
       "cases": null,
       "group": "reports",
       "disposition": "preserve",
-      "reason": "Issue #61: real snapshot boundary, exact retry identity and scoped export UI; no browser financial authority."
+      "reason": "Preserve one Reports page: every report a role may open, grouped, with moved reports in the same frame, old saved-report links still landing on their report, and outstanding balances by customer."
     },
     {
-      "file": "apps/web/src/test/reports.test.tsx",
-      "name": "reload keeps snapshot identity, denies export without grant and shows safe expiry errors",
+      "file": "apps/web/src/test/reports-demo.test.tsx",
+      "name": "shows only the reports a role may open and draws no empty group",
       "cases": null,
       "group": "reports",
       "disposition": "preserve",
-      "reason": "Issue #61: real snapshot boundary, exact retry identity and scoped export UI; no browser financial authority."
+      "reason": "Preserve one Reports page: every report a role may open, grouped, with moved reports in the same frame, old saved-report links still landing on their report, and outstanding balances by customer."
     },
     {
-      "file": "apps/web/src/test/reports.test.tsx",
-      "name": "an uncertain capture retries the same immutable request after editing the draft",
+      "file": "apps/web/src/test/reports-demo.test.tsx",
+      "name": "lists what each customer owes under Outstanding, matching the bookings it adds up",
       "cases": null,
       "group": "reports",
       "disposition": "preserve",
-      "reason": "Issue #61: real snapshot boundary, exact retry identity and scoped export UI; no browser financial authority."
+      "reason": "Preserve one Reports page: every report a role may open, grouped, with moved reports in the same frame, old saved-report links still landing on their report, and outstanding balances by customer."
+    },
+    {
+      "file": "apps/web/src/test/reports-demo.test.tsx",
+      "name": "sends old saved-report links to the report that now holds them, and old advanced links to the grid",
+      "cases": null,
+      "group": "reports",
+      "disposition": "preserve",
+      "reason": "Preserve one Reports page: every report a role may open, grouped, with moved reports in the same frame, old saved-report links still landing on their report, and outstanding balances by customer."
+    },
+    {
+      "file": "apps/web/src/test/reports-demo.test.tsx",
+      "name": "says so when the saved report scope cannot be read, rather than silently capturing without it",
+      "cases": null,
+      "group": "reports",
+      "disposition": "preserve",
+      "reason": "Preserve one Reports page: every report a role may open, grouped, with moved reports in the same frame, old saved-report links still landing on their report, and outstanding balances by customer."
     },
     {
       "file": "apps/web/src/test/routes-demo.test.tsx",
@@ -8592,30 +8555,6 @@
       "group": "routes",
       "disposition": "preserve",
       "reason": "Preserve demo route layout, scoped planning progress and exact retries while retaining physical dispatch checks."
-    },
-    {
-      "file": "apps/web/src/test/sales.test.tsx",
-      "name": "decodes refund corrections and opens a monthly statement with its frozen balance",
-      "cases": null,
-      "group": "reports",
-      "disposition": "preserve",
-      "reason": "Issue #62: browser transport decodes refund corrections and reconciled monthly statement revisions without inventing another transfer or sale."
-    },
-    {
-      "file": "apps/web/src/test/sales.test.tsx",
-      "name": "creates through the labelled keyboard form, reloads saved filters, shows zero sales and requests the saved CSV",
-      "cases": null,
-      "group": "reports",
-      "disposition": "preserve",
-      "reason": "Issue #62: saved sales evidence, keyboard access, exact uncertain retry and export permission; no browser ledger."
-    },
-    {
-      "file": "apps/web/src/test/sales.test.tsx",
-      "name": "retries the exact uncertain intent and denies exports for a read-only report grant",
-      "cases": null,
-      "group": "reports",
-      "disposition": "preserve",
-      "reason": "Issue #62: saved sales evidence, keyboard access, exact uncertain retry and export permission; no browser ledger."
     },
     {
       "file": "apps/web/src/test/saved-bookings-demo.test.tsx",
@@ -8867,7 +8806,7 @@
     },
     {
       "file": "apps/web/src/test/settings.test.tsx",
-      "name": "Sales and contribution capture accepted scope source only until manual changes, and saved report selection disables suggestion",
+      "name": "contribution capture accepts the configured scope source only until manual changes, and saved report selection disables suggestion",
       "cases": null,
       "group": "seam",
       "disposition": "preserve",
@@ -9115,11 +9054,27 @@
     },
     {
       "file": "apps/web/src/test/shipment-cost.test.tsx",
-      "name": "keeps a shipment cost draft while moving between details and booking allocation",
+      "name": "adds every booking in a lot with one tap and splits the cost evenly to the paisa",
       "cases": null,
       "group": "reports",
       "disposition": "preserve",
-      "reason": "Preserve entered source amounts and allocation context while moving backward and forward between cost steps."
+      "reason": "Preserve one-tap lot entry: every booking in a lot is added and the amount is split so the shares add up to the exact paise."
+    },
+    {
+      "file": "apps/web/src/test/shipment-cost.test.tsx",
+      "name": "finds bookings by customer name or docket number",
+      "cases": null,
+      "group": "reports",
+      "disposition": "preserve",
+      "reason": "Preserve finding bookings for a cost by customer name or docket number through the scoped cost finder."
+    },
+    {
+      "file": "apps/web/src/test/shipment-cost.test.tsx",
+      "name": "saves a cost without a bill, with a fresh bill number, a readable title and the note",
+      "cases": null,
+      "group": "reports",
+      "disposition": "preserve",
+      "reason": "Preserve a cost with no bill: a fresh no-bill number keeps duplicate-bill protection, the title names the customer and the user note becomes the reason."
     },
     {
       "file": "apps/web/src/test/shipment-cost.test.tsx",
@@ -9128,6 +9083,30 @@
       "group": "reports",
       "disposition": "preserve",
       "reason": "Preserve cost-entry focus and restore report context on Cancel without sending a cost write."
+    },
+    {
+      "file": "apps/web/src/test/shipment-cost.test.tsx",
+      "name": "opens straight to the profit for the period chosen on the Reports page, working it out once",
+      "cases": null,
+      "group": "reports",
+      "disposition": "preserve",
+      "reason": "Preserve the simple Parcel costs and profit screen: the answer first, honest when costs are missing, and a two-step cost entry with filled-in defaults."
+    },
+    {
+      "file": "apps/web/src/test/shipment-cost.test.tsx",
+      "name": "says a profit is only an upper bound while a parcel is missing a cost, and offers to add it",
+      "cases": null,
+      "group": "reports",
+      "disposition": "preserve",
+      "reason": "Preserve the simple Parcel costs and profit screen: the answer first, honest when costs are missing, and a two-step cost entry with filled-in defaults."
+    },
+    {
+      "file": "apps/web/src/test/shipment-cost.test.tsx",
+      "name": "fills in the bill number as the reference and a plain note when a new cost leaves them blank",
+      "cases": null,
+      "group": "reports",
+      "disposition": "preserve",
+      "reason": "Preserve the simple Parcel costs and profit screen: the answer first, honest when costs are missing, and a two-step cost entry with filled-in defaults."
     },
     {
       "file": "apps/web/src/test/sign-in-fields.test.tsx",

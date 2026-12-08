@@ -1,0 +1,348 @@
+/* Parcel costs and profit. One look for every card on this screen: white, 16px corners, a soft
+   indigo shadow, the same as the report tiles. 21st.dev references are named in the .tsx files. */
+.cost-report { display: grid; gap: 16px; }
+.cost-report [hidden] { display: none !important; }
+.cost-note { margin: 0; font-size: 13px; line-height: 19px; color: var(--grey-600); }
+.cost-error, .cost-notice { display: flex; align-items: center; gap: 8px; margin: 0; padding: 10px 14px; border-radius: 12px; font-size: 14px; }
+.cost-error { background: var(--red-100); color: var(--red-900); }
+.cost-notice { background: var(--blue-50); color: var(--blue-800); }
+.cost-error .msym, .cost-notice .msym { font-size: 20px; }
+
+/* Pills */
+.cost-pill { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; line-height: 18px; white-space: nowrap; background: var(--grey-100); color: var(--grey-700); }
+.cost-pill .msym { font-size: 15px; }
+.cost-pill.good { background: var(--green-100); color: var(--green-900); }
+.cost-pill.warn { background: var(--amber-100); color: var(--amber-900); }
+.cost-pill.bad { background: var(--red-100); color: var(--red-900); }
+
+/* Tabs bar: Profit | Costs, with Add a cost on the right. */
+.cost-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.cost-tabs, .profit-tabs { display: inline-flex; gap: 4px; padding: 4px; border-radius: 12px; background: var(--grey-100); border: 1px solid var(--grey-200); }
+.cost-tabs button, .profit-tabs button { display: inline-flex; align-items: center; gap: 6px; border: 0; background: transparent; font: inherit; font-size: 14px; font-weight: 600; color: var(--grey-600); padding: 8px 16px; border-radius: 9px; cursor: pointer; transition: background 150ms ease, color 150ms ease, box-shadow 150ms ease; }
+.cost-tabs button .msym { font-size: 19px; }
+.cost-tabs button:hover, .profit-tabs button:hover { color: var(--grey-900); }
+.cost-tabs button.on, .profit-tabs button.on { background: #fff; color: var(--blue-800); box-shadow: 0 1px 2px rgba(9, 9, 11, 0.08), 0 4px 12px -6px rgba(79, 70, 229, 0.35); }
+.cost-tab-n { min-width: 20px; padding: 0 6px; border-radius: 999px; background: var(--blue-100); color: var(--blue-800); font-size: 12px; line-height: 20px; text-align: center; }
+.profit-tabs { flex-wrap: wrap; }
+.profit-tabs button { padding: 6px 12px; font-size: 13px; }
+.cost-add .msym, .profit-run .msym, .profit-download .msym { font-size: 19px; }
+
+/* Period chips */
+.profit-report { display: grid; gap: 16px; }
+.profit-controls fieldset { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.profit-periods { display: flex; flex-wrap: wrap; gap: 8px; }
+.profit-period { display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: 999px; border: 1px solid var(--grey-300); background: #fff; font: inherit; font-size: 14px; font-weight: 600; color: var(--grey-700); cursor: pointer; transition: border-color 150ms ease, background 150ms ease, color 150ms ease; }
+.profit-period .msym { font-size: 18px; }
+.profit-period:hover { border-color: var(--blue-300); color: var(--blue-800); }
+.profit-period.on { background: var(--accent); border-color: var(--accent); color: #fff; box-shadow: 0 6px 16px -8px rgba(79, 70, 229, 0.7); }
+.profit-period:disabled { opacity: 0.55; cursor: default; }
+.profit-run { margin-left: auto; }
+.profit-dates { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; width: 100%; }
+.profit-dates .tf { width: 180px; }
+.profit-more { width: 100%; }
+.profit-more > summary, .profit-about > summary, .cost-more > summary, .cost-bulk > summary { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; list-style: none; font-size: 13px; font-weight: 600; color: var(--grey-600); padding: 4px 0; }
+.profit-more > summary::-webkit-details-marker, .profit-about > summary::-webkit-details-marker, .cost-more > summary::-webkit-details-marker, .cost-bulk > summary::-webkit-details-marker { display: none; }
+.profit-more > summary::after, .profit-about > summary::after, .cost-more > summary::after, .cost-bulk > summary::after { content: "expand_more"; font-family: "ShippingCo Symbols"; font-feature-settings: "liga"; font-weight: normal; line-height: 1; font-size: 18px; transition: transform 150ms ease; }
+.profit-more[open] > summary::after, .profit-about[open] > summary::after, .cost-more[open] > summary::after, .cost-bulk[open] > summary::after { transform: rotate(180deg); }
+.profit-more > summary .msym, .profit-about > summary .msym, .cost-bulk > summary .msym { font-size: 18px; }
+.profit-more-body { display: grid; gap: 14px; margin-top: 10px; padding: 16px; border-radius: 14px; background: var(--grey-50); border: 1px solid var(--grey-200); }
+.profit-branches { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 0; padding: 0; border: 0; }
+.profit-branches legend { width: 100%; margin-bottom: 6px; font-size: 13px; font-weight: 600; color: var(--grey-700); }
+.profit-cutoffs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+
+/* The hero: the answer, big. */
+.profit-hero, .profit-card {
+  position: relative; border-radius: 16px; border: 1px solid var(--grey-200); background: #fff;
+  box-shadow: 0 1px 2px rgba(9, 9, 11, 0.05), 0 8px 24px -16px rgba(79, 70, 229, 0.18);
+}
+.profit-hero { overflow: hidden; padding: 24px; display: grid; gap: 14px; background: radial-gradient(600px 220px at 0% 0%, rgba(99, 102, 241, 0.12), transparent 70%), linear-gradient(180deg, #fff 0%, var(--grey-50) 100%); }
+.profit-hero.is-loss { background: radial-gradient(600px 220px at 0% 0%, rgba(220, 38, 38, 0.10), transparent 70%), linear-gradient(180deg, #fff 0%, var(--grey-50) 100%); }
+.profit-hero-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.profit-eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: var(--grey-600); }
+.profit-eyebrow .msym { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 10px; background: var(--blue-100); color: var(--blue-800); font-size: 19px; }
+.is-loss .profit-eyebrow .msym { background: var(--red-100); color: var(--red-900); }
+.profit-figure { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 14px; margin: 0; font-size: clamp(34px, 5vw, 52px); line-height: 1.05; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: var(--grey-900); }
+.is-loss .profit-figure { color: var(--red-600); }
+.profit-margin { font-size: 14px; font-weight: 600; letter-spacing: 0; color: var(--green-600); background: var(--green-100); padding: 3px 10px; border-radius: 999px; }
+.is-loss .profit-margin { color: var(--red-900); background: var(--red-100); }
+.profit-sub { margin: -4px 0 0; font-size: 14px; color: var(--grey-600); max-width: 70ch; }
+.profit-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 4px 0 0; }
+.profit-stats > div { padding: 14px 16px; border-radius: 12px; background: #fff; border: 1px solid var(--grey-200); min-width: 0; }
+.profit-stats dt { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--grey-500); }
+.profit-stats dd { margin: 4px 0 0; font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--grey-900); }
+.profit-stats small { display: block; margin-top: 2px; font-size: 12px; color: var(--grey-600); }
+.profit-stats.compact dd { font-size: 18px; }
+.loss { color: var(--red-600) !important; }
+
+.profit-coverage { display: grid; gap: 8px; }
+.profit-coverage-bar { display: flex; gap: 3px; height: 10px; border-radius: 999px; overflow: hidden; background: var(--grey-100); }
+.profit-coverage-bar span { flex-basis: 0; min-width: 6px; border-radius: 999px; transform-origin: left; animation: cost-grow 700ms cubic-bezier(0.2, 0.7, 0.3, 1) both; }
+.profit-coverage-bar .actual, .profit-coverage li.actual i { background: var(--green-600); }
+.profit-coverage-bar .estimated, .profit-coverage li.estimated i { background: var(--amber-500); }
+.profit-coverage-bar .missing, .profit-coverage li.missing i { background: var(--red-600); }
+.profit-coverage ul { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0; padding: 0; list-style: none; font-size: 13px; color: var(--grey-600); }
+.profit-coverage li { display: inline-flex; align-items: center; gap: 6px; }
+.profit-coverage li i { width: 8px; height: 8px; border-radius: 50%; }
+.profit-coverage strong { color: var(--grey-900); }
+.profit-nudge { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 12px 14px; border-radius: 12px; background: var(--amber-100); color: var(--amber-900); font-size: 14px; font-weight: 500; }
+.profit-nudge > .msym { font-size: 22px; }
+.profit-nudge > span:not(.msym) { flex: 1; min-width: 180px; }
+
+.profit-hero.is-empty, .cost-empty { display: flex; align-items: center; gap: 16px; }
+.profit-hero.is-empty strong, .cost-empty strong { font-size: 18px; color: var(--grey-900); }
+.profit-hero.is-empty p, .cost-empty p { margin: 4px 0 0; color: var(--grey-600); font-size: 14px; }
+.cost-empty .btn { margin-top: 12px; }
+.profit-hero-icon { display: grid; place-items: center; flex: none; width: 52px; height: 52px; border-radius: 16px; background: var(--blue-100); color: var(--blue-800); }
+.profit-hero-icon .msym { font-size: 28px; }
+.profit-skeleton { display: block; height: 44px; width: 60%; border-radius: 10px; background: linear-gradient(90deg, var(--grey-100), var(--grey-200), var(--grey-100)); background-size: 200% 100%; animation: cost-shimmer 1.2s linear infinite; }
+.profit-skeleton.short { height: 16px; width: 35%; }
+
+/* Cards under the hero */
+.profit-card { padding: 20px; display: grid; gap: 14px; }
+.profit-card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.profit-card-head h3 { margin: 0; font-size: 17px; font-weight: 700; color: var(--grey-900); }
+.profit-card-head h3:focus { outline: none; }
+
+/* Ranked bars (21st.dev Rank Bars) */
+.rank-bars { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.rank-bars li { display: grid; grid-template-columns: minmax(0, 220px) minmax(0, 1fr) minmax(0, 150px); align-items: center; gap: 16px; padding: 8px 10px; border-radius: 10px; }
+.rank-bars li:hover { background: var(--grey-50); }
+.rank-name { display: grid; min-width: 0; }
+.rank-name strong { font-size: 14px; font-weight: 600; color: var(--grey-800); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rank-name span { font-size: 12px; color: var(--grey-500); }
+.rank-track { height: 14px; border-radius: 0 6px 6px 0; background: var(--grey-100); overflow: hidden; }
+.rank-track span { display: block; height: 100%; border-radius: 0 6px 6px 0; background: var(--blue-300); transform-origin: left; animation: cost-grow 700ms cubic-bezier(0.2, 0.7, 0.3, 1) both; animation-delay: calc(var(--i, 0) * 40ms); }
+.rank-bars li.lead .rank-track span { background: linear-gradient(90deg, var(--blue-500), var(--accent)); }
+.rank-bars li.lead .rank-name strong { font-weight: 700; color: var(--grey-900); }
+.rank-value { text-align: right; font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--grey-900); }
+.rank-value.loss { color: var(--red-600); }
+.rank-value small { display: block; font-size: 11px; font-weight: 600; color: var(--red-600); }
+
+/* Parcels */
+.parcel-list, .cost-cards, .parcel-costs, .cost-preview-rows, .cost-timeline, .cost-batch { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.parcel-item, .cost-card { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto auto; align-items: center; gap: 14px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--grey-200); background: #fff; transition: border-color 150ms ease, box-shadow 150ms ease; }
+.parcel-item:hover, .cost-card:hover, .cost-card.on { border-color: var(--blue-200); box-shadow: 0 6px 18px -12px rgba(79, 70, 229, 0.45); }
+.parcel-icon { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 11px; }
+.parcel-item.actual .parcel-icon { background: var(--green-100); color: var(--green-600); }
+.parcel-item.estimated .parcel-icon { background: var(--amber-100); color: var(--amber-600); }
+.parcel-item.incomplete .parcel-icon { background: var(--red-100); color: var(--red-600); }
+.parcel-main, .cost-card-main { display: grid; min-width: 0; }
+.parcel-main strong, .cost-card-main strong { font-size: 14px; color: var(--grey-900); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.parcel-main span, .cost-card-main span { font-size: 12px; color: var(--grey-600); }
+.parcel-money { display: grid; text-align: right; font-variant-numeric: tabular-nums; }
+.parcel-money span { font-size: 12px; color: var(--grey-500); }
+.parcel-money strong { font-size: 15px; color: var(--grey-900); }
+.profit-more-rows { justify-self: start; }
+.parcel-item.open { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12); }
+.parcel-detail-slot .parcel-detail { margin: 0 0 6px 24px; background: var(--grey-25); box-shadow: none; }
+@media (max-width: 640px) { .parcel-detail-slot .parcel-detail { margin-left: 0; } }
+
+.parcel-costs li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 12px; background: var(--grey-50); }
+.parcel-costs li > div { display: grid; gap: 2px; min-width: 0; }
+.parcel-costs li > div > strong { font-size: 14px; color: var(--grey-900); }
+.parcel-costs li > div > span { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; font-size: 13px; color: var(--grey-600); }
+.parcel-costs .btn { min-height: 28px; padding: 0 8px; }
+
+.cost-card-icon { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 11px; background: var(--blue-100); color: var(--blue-800); }
+.cost-card-icon .msym { font-size: 20px; }
+.cost-card { grid-template-columns: auto minmax(0, 1fr) auto auto; }
+.cost-card-amount { display: flex; align-items: center; flex-wrap: wrap; justify-content: flex-end; gap: 6px; font-variant-numeric: tabular-nums; }
+.cost-card-amount strong { font-size: 15px; color: var(--grey-900); }
+
+/* Check before saving, history and bulk */
+.cost-check-card { border-color: var(--blue-200); }
+.cost-preview-rows li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; padding: 12px; border-radius: 12px; background: var(--grey-50); }
+.cost-preview-rows li.bad { background: var(--red-100); }
+.cost-preview-rows li > div { display: grid; gap: 2px; font-size: 13px; color: var(--grey-600); }
+.cost-preview-rows li strong { font-size: 14px; color: var(--grey-900); }
+.cost-row-error { color: var(--red-900); font-weight: 600; }
+.cost-history-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.cost-timeline li { position: relative; display: grid; grid-template-columns: 14px minmax(0, 1fr); gap: 12px; }
+.cost-timeline > li:not(:last-child)::before { content: ""; position: absolute; left: 6px; top: 16px; bottom: -10px; width: 2px; background: var(--grey-200); }
+.cost-timeline-dot { width: 14px; height: 14px; margin-top: 3px; border-radius: 50%; background: #fff; border: 3px solid var(--accent); }
+.cost-timeline li > div { display: grid; gap: 2px; font-size: 13px; color: var(--grey-600); }
+.cost-timeline li > div > strong { font-size: 14px; color: var(--grey-900); }
+.cost-timeline ul { margin: 4px 0 0; padding-left: 18px; }
+.cost-bulk { padding: 16px 20px; }
+.cost-bulk > summary { font-size: 14px; color: var(--grey-800); }
+.cost-bulk-body { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin-top: 14px; }
+.cost-bulk-col { display: grid; align-content: start; gap: 10px; padding: 16px; border-radius: 12px; background: var(--grey-50); border: 1px solid var(--grey-200); }
+.cost-bulk-col h4 { margin: 0; font-size: 15px; color: var(--grey-900); }
+.cost-bulk-col > .btn { justify-self: start; }
+.cost-file { position: relative; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 18px; border-radius: 12px; border: 1.5px dashed var(--blue-300); background: #fff; color: var(--blue-800); font-weight: 600; font-size: 14px; cursor: pointer; }
+.cost-file:hover { background: var(--blue-50); }
+.cost-file input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.cost-batch li { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border-radius: 10px; background: #fff; font-size: 13px; }
+.profit-about { padding: 4px 2px; font-size: 13px; color: var(--grey-600); }
+.profit-about p { margin: 8px 0 0; overflow-wrap: anywhere; }
+.profit-about code { display: block; margin-top: 6px; padding: 8px; border-radius: 8px; background: var(--grey-100); white-space: normal; overflow-wrap: anywhere; }
+.profit-about.inner { padding: 0; }
+
+/* Add a cost (21st.dev Icon Card Radio Group) */
+.cost-editor { max-width: 860px; padding: 24px; border-radius: 16px; border: 1px solid var(--grey-200); background: #fff; box-shadow: 0 1px 2px rgba(9, 9, 11, 0.05), 0 18px 40px -24px rgba(79, 70, 229, 0.35); }
+.cost-editor-badge .msym { font-size: 24px; }
+.cost-editor-head { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
+.cost-editor-head h2 { margin: 0; font-size: 20px; color: var(--grey-900); }
+.cost-editor-head p { margin: 2px 0 0; font-size: 14px; color: var(--grey-600); }
+.cost-editor-badge { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; background: var(--accent); color: #fff; box-shadow: 0 8px 18px -10px rgba(79, 70, 229, 0.9); }
+.cost-editor-head h2:focus { outline: none; }
+.cost-editor.quick { max-width: 880px; }
+.cost-quick { display: grid; gap: 22px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.cost-section { display: grid; gap: 10px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.cost-section > legend, .cost-note-field > label { padding: 0; margin-bottom: 10px; font-weight: 700; color: var(--grey-900); }
+.cost-section-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.cost-section-head h3 { margin: 0; color: var(--grey-900); }
+
+/* Amount: one big number, like the 21st.dev Money Input, with quick-add chips. */
+.cost-amount-card { display: grid; gap: 12px; padding: 20px; border-radius: 18px; border: 1px solid var(--blue-100); background: radial-gradient(120% 160% at 0% 0%, var(--blue-50) 0%, #fff 62%); }
+.cost-amount-label { font-weight: 700; color: var(--grey-700); }
+.cost-amount-box { display: flex; align-items: center; gap: 6px; padding: 4px 18px; border-radius: 16px; border: 1.5px solid var(--grey-200); background: #fff; transition: border-color 150ms ease, box-shadow 150ms ease; }
+.cost-amount-box:focus-within { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.14); }
+.cost-amount-box > span { font-size: 30px; font-weight: 600; color: var(--grey-400); }
+.cost-amount-box input { flex: 1; width: 0; min-width: 0; padding: 6px 0; border: 0; outline: none; background: transparent; font-size: 40px; font-weight: 800; letter-spacing: -0.02em; color: var(--grey-900); font-variant-numeric: tabular-nums; }
+.cost-amount-box input::placeholder { color: var(--grey-300); }
+.cost-quick-add { display: flex; flex-wrap: wrap; gap: 8px; }
+.cost-editor .cost-quick-add button { padding: 6px 14px; border-radius: 999px; border: 1px solid var(--grey-200); background: #fff; font-size: 13px; font-weight: 700; color: var(--grey-700); cursor: pointer; transition: all 150ms ease; }
+.cost-editor .cost-quick-add button:hover { border-color: var(--accent); background: var(--blue-50); color: var(--accent); }
+
+/* Long names and docket numbers shorten with an ellipsis instead of widening the form on a phone. */
+.cost-quick, .cost-amount-card, .cost-section, .cost-results, .cost-picked, .cost-picked-list, .cost-lots { grid-template-columns: minmax(0, 1fr); }
+.cost-lot-main strong, .cost-lot-main small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cost-picked-head > strong { font-size: 15px; }
+
+/* The box around these inputs shows the focus ring, so the input itself does not draw a second one. */
+.cost-editor :is(.cost-amount-box, .cost-search, .cost-share-box) input:focus-visible, .cost-editor .cost-note-field textarea:focus-visible { outline: none; }
+
+/* Pills for "what is it for" and "where is it from". The radio stays in a span, visually hidden. */
+.cost-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+.cost-pill-choice { position: relative; display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px 9px 12px; border-radius: 999px; border: 1.5px solid var(--grey-200); background: #fff; font-weight: 600; color: var(--grey-700); cursor: pointer; transition: border-color 150ms ease, background 150ms ease, box-shadow 150ms ease; }
+.cost-pill-choice .msym { font-size: 19px; color: var(--grey-500); }
+.cost-pill-choice:hover { border-color: var(--blue-300); }
+.cost-pill-choice .cost-choice-radio { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
+.cost-pill-choice:has(input:checked) { border-color: var(--accent); background: var(--accent); color: #fff; box-shadow: 0 10px 20px -14px rgba(79, 70, 229, 0.95); }
+.cost-pill-choice:has(input:checked) .msym { color: #fff; }
+.cost-pill-choice:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.cost-section:disabled .cost-pill-choice { cursor: default; opacity: 0.55; }
+.cost-section:disabled .cost-pill-choice:has(input:checked) { opacity: 1; }
+
+/* Segmented switches. */
+.cost-seg { display: inline-flex; gap: 4px; padding: 4px; border-radius: 12px; background: var(--grey-100); }
+.cost-editor .cost-seg button { display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border: 0; border-radius: 9px; background: transparent; font-size: 14px; font-weight: 600; color: var(--grey-600); cursor: pointer; }
+.cost-editor .cost-seg button .msym { font-size: 18px; }
+.cost-editor .cost-seg button[aria-pressed=true] { background: #fff; color: var(--grey-900); box-shadow: 0 1px 3px rgba(9, 9, 11, 0.14); }
+.cost-editor .cost-seg.small button { padding: 5px 10px; font-size: 13px; }
+
+/* Booking search and results, after the 21st.dev Stacked Chips Combobox. */
+.cost-search { display: flex; align-items: center; gap: 10px; height: 50px; padding: 0 14px; border-radius: 14px; border: 1.5px solid var(--grey-200); background: #fff; transition: border-color 150ms ease, box-shadow 150ms ease; }
+.cost-search:focus-within { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.14); }
+.cost-search .msym { font-size: 22px; color: var(--grey-500); }
+.cost-search input { flex: 1; min-width: 0; border: 0; outline: none; background: transparent; font-size: 16px; color: var(--grey-900); }
+.cost-results-label { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--grey-500); }
+.cost-results { display: grid; gap: 2px; max-height: 300px; margin: 0; padding: 4px; overflow-y: auto; list-style: none; border-radius: 14px; border: 1px solid var(--grey-200); background: #fff; }
+.cost-result { display: flex; align-items: center; gap: 12px; padding: 9px 12px; border-radius: 10px; cursor: pointer; transition: background 120ms ease; }
+.cost-result:hover { background: var(--grey-50); }
+.cost-result.on { background: var(--blue-50); }
+.cost-result > .msym { font-size: 22px; color: var(--accent); }
+.cost-result-box { display: flex; }
+.cost-result-box input { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
+.cost-avatar { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, var(--blue-100), var(--blue-200)); font-size: 13px; font-weight: 800; color: var(--blue-800); }
+.cost-result-main, .cost-picked-main { flex: 1; display: grid; min-width: 0; }
+.cost-result-main strong, .cost-picked-main strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--grey-900); }
+.cost-result-main small, .cost-picked-main small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; color: var(--grey-600); }
+.cost-muted { margin: 0; color: var(--grey-500); }
+.cost-empty-line { margin: 0; padding: 14px; border-radius: 12px; border: 1px dashed var(--grey-300); text-align: center; color: var(--grey-600); }
+
+/* Lots: one card style for the whole grid. */
+.cost-lots { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
+.cost-editor .cost-lot { display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: 14px; border: 1.5px solid var(--grey-200); background: #fff; text-align: left; color: inherit; cursor: pointer; transition: border-color 150ms ease, box-shadow 150ms ease, transform 150ms ease; }
+.cost-editor .cost-lot:hover:not(:disabled) { border-color: var(--accent); box-shadow: 0 12px 24px -18px rgba(79, 70, 229, 0.9); transform: translateY(-1px); }
+.cost-editor .cost-lot:disabled { opacity: 0.55; cursor: default; }
+.cost-lot-icon { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--amber-100); color: var(--amber-900); }
+.cost-lot-main { flex: 1; display: grid; min-width: 0; }
+.cost-lot-main strong { color: var(--grey-900); }
+.cost-lot-main small { font-size: 12px; color: var(--grey-600); }
+.cost-lot-add { flex: none; padding: 4px 10px; border-radius: 999px; background: var(--blue-50); font-size: 12px; font-weight: 800; color: var(--accent); }
+.cost-lot-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.cost-editor .cost-lot-chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; border: 1px dashed var(--amber-500); background: var(--amber-100); font-size: 13px; font-weight: 700; color: var(--amber-900); cursor: pointer; }
+
+/* Picked bookings tray with the split. */
+.cost-picked { display: grid; gap: 10px; padding: 14px; border-radius: 16px; border: 1px solid var(--grey-200); background: var(--grey-50); }
+.cost-picked-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.cost-picked-head > strong { margin-right: auto; color: var(--grey-900); }
+.cost-picked-list { display: grid; margin: 0; padding: 0; list-style: none; overflow: hidden; border-radius: 12px; border: 1px solid var(--grey-200); background: #fff; }
+.cost-picked-list li { display: flex; align-items: center; gap: 12px; padding: 10px 12px; }
+.cost-picked-list li + li { border-top: 1px solid var(--grey-100); }
+.cost-parcel { max-width: 170px; height: 36px; padding: 0 10px; border-radius: 9px; border: 1px solid var(--grey-200); background: #fff; color: var(--grey-800); }
+.cost-share { flex: none; min-width: 84px; text-align: right; font-weight: 800; color: var(--grey-900); font-variant-numeric: tabular-nums; }
+.cost-share-box { flex: none; display: inline-flex; align-items: center; gap: 4px; width: 124px; height: 36px; padding: 0 10px; border-radius: 9px; border: 1.5px solid var(--grey-200); background: #fff; color: var(--grey-500); }
+.cost-share-box:focus-within { border-color: var(--accent); }
+.cost-share-box input { width: 100%; min-width: 0; border: 0; outline: none; background: transparent; text-align: right; font-size: 15px; font-weight: 800; color: var(--grey-900); }
+.cost-editor .cost-remove { flex: none; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 8px; background: transparent; color: var(--grey-500); cursor: pointer; }
+.cost-editor .cost-remove:hover { background: var(--red-100); color: var(--red-600); }
+.cost-split-note { display: flex; align-items: center; gap: 6px; margin: 0; font-weight: 600; }
+.cost-split-note.good { color: var(--green-900); }
+.cost-split-note.warn { color: var(--amber-900); }
+.cost-split-note .msym { font-size: 18px; }
+
+/* Note, after the 21st.dev Support Ticket Form. */
+.cost-note-field { position: relative; gap: 0; }
+.cost-note-field textarea { box-sizing: border-box; width: 100%; min-height: 92px; padding: 12px 14px 28px; resize: vertical; border-radius: 14px; border: 1.5px solid var(--grey-200); background: #fff; font: inherit; font-size: 15px; color: var(--grey-900); transition: border-color 150ms ease, box-shadow 150ms ease; }
+.cost-note-field textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.14); }
+.cost-counter { position: absolute; right: 14px; bottom: 10px; font-size: 12px; color: var(--grey-400); font-variant-numeric: tabular-nums; }
+
+/* Optional details. */
+.cost-more > summary small { margin-left: 6px; padding: 2px 8px; border-radius: 999px; background: var(--grey-100); font-size: 12px; font-weight: 600; color: var(--grey-600); }
+.cost-more[open] { display: grid; gap: 16px; padding: 16px; border-radius: 16px; background: var(--grey-50); }
+.cost-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; align-items: start; }
+.cost-fields > .cost-check, .cost-fields > .cost-hint { grid-column: 1 / -1; }
+.cost-check { display: inline-flex; align-items: center; gap: 10px; color: var(--grey-700); cursor: pointer; }
+.cost-check input { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
+.cost-hint { display: flex; gap: 8px; margin: 0; padding: 10px 12px; border-radius: 10px; background: #fff; color: var(--grey-600); }
+.cost-hint .msym { font-size: 18px; color: var(--accent); }
+
+/* Footer: the running total and the buttons stay in reach. */
+.cost-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--grey-200); }
+.cost-actions-gap { flex: 1; }
+.cost-actions .btn-filled .msym { font-size: 19px; }
+.cost-footer { position: sticky; bottom: 0; z-index: 2; margin: 22px -24px -24px; padding: 14px 24px; border-radius: 0 0 16px 16px; background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(8px); }
+.cost-total { display: grid; line-height: 1.2; }
+.cost-total span { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--grey-500); }
+.cost-total strong { font-size: 22px; font-weight: 800; color: var(--grey-900); }
+.cost-total small { font-size: 12px; color: var(--grey-600); }
+.cost-editor .cost-error { margin-top: 16px; }
+
+@keyframes cost-grow { from { transform: scaleX(0); } }
+@keyframes cost-shimmer { to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { .rank-track span, .profit-coverage-bar span, .profit-skeleton { animation: none; } }
+
+@media (max-width: 900px) {
+  .rank-bars li { grid-template-columns: minmax(0, 1fr) auto; }
+  .rank-track { grid-column: 1 / -1; grid-row: 2; }
+}
+@media (max-width: 640px) {
+  .profit-hero, .profit-card, .cost-editor { padding: 16px; }
+  .profit-stats { grid-template-columns: 1fr 1fr; }
+  .profit-stats > div:last-child { grid-column: 1 / -1; }
+  .profit-run { margin-left: 0; width: 100%; justify-content: center; }
+  .profit-cutoffs, .cost-fields, .cost-bulk-body { grid-template-columns: 1fr; }
+  .parcel-item { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .parcel-item { row-gap: 6px; }
+  .parcel-item > .cost-pill { grid-column: 2; justify-self: start; grid-row: 2; }
+  .parcel-item > .btn { grid-column: 3; grid-row: 2; justify-self: end; min-height: 28px; }
+  .cost-card { grid-template-columns: auto minmax(0, 1fr); }
+  .cost-card-amount { grid-column: 2; justify-content: flex-start; }
+  .cost-card > .btn { grid-column: 1 / -1; justify-self: end; }
+  .cost-amount-box input { font-size: 32px; }
+  .cost-picked-list li { flex-wrap: wrap; }
+  .cost-picked-main { flex-basis: calc(100% - 100px); }
+  .cost-parcel { flex: 1; max-width: none; }
+  .cost-footer { margin: 18px -16px -16px; padding: 12px 16px; }
+  .cost-footer { row-gap: 8px; }
+  .cost-footer .cost-total { flex: 1 1 auto; }
+  .cost-footer .cost-actions-gap { display: none; }
+  .cost-footer .btn-filled { order: 2; }
+  .cost-footer .btn-text, .cost-footer .btn-outlined { order: 3; flex: 1 1 calc(50% - 5px); white-space: nowrap; }
+  .cost-tabs { width: 100%; }
+  .cost-tabs button { flex: 1; justify-content: center; }
+  .cost-add { width: 100%; justify-content: center; }
+}

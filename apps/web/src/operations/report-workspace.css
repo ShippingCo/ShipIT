@@ -17,3 +17,8 @@
 .report-advanced a {min-height:44px;display:inline-flex;align-items:center;}
 @media(max-width:720px){.live-reports .repgrid{grid-template-columns:repeat(2,minmax(0,1fr));}.live-reports .rep-head .btn{margin-left:auto;}.live-reports .report-bars li{grid-template-columns:minmax(70px,105px) minmax(0,1fr) auto;gap:8px;}.report-daily{gap:6px;}.report-daily .cols-lbl{writing-mode:vertical-rl;bottom:-35px;font-size: var(--text-xs);}.report-daily{margin-bottom:24px;}}
 @media(max-width:440px){.live-reports .repgrid{grid-template-columns:1fr;}.live-reports .repcard{min-height:0;}.report-period .chips-row{flex-wrap:wrap;}.live-reports .report-bars .rows-val{font-size: var(--text-xs);}}
+
+/* One page, three groups, one card grid (report-tile.css). */
+.live-reports .report-group + .report-group { margin-top: 36px; }
+.live-reports .report-group-title { margin: 0 0 14px; font-size: 18px; line-height: 24px; font-weight: 600; color: var(--text); }
+.live-reports.report-tool .rep-head { margin-bottom: 20px; }

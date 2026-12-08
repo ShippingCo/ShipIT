@@ -104,7 +104,13 @@ it('moves only the chart when the range changes, and leaves the figures on today
  // R-15 and R-17: the newest value is labelled on the chart face and the same numbers exist
  // as a table, so the picture is never the only copy of the data.
  expect(document.querySelector('.bar.is-now .bar-value')).toHaveTextContent('3');
- expect(screen.getByRole('table',{name:'Parcels booked each day'})).toBeInTheDocument();
+ const table=screen.getByRole('table',{name:'Parcels booked each day'});
+ expect(table).toBeInTheDocument();
+ // A table grows to fit its rows whatever height it is given, so a month of rows hidden
+ // on the table itself still pushed the page past the end of the layout. The hiding
+ // belongs on a block wrapper, which does respect its 1px box.
+ expect(table).not.toHaveClass('workspace-visually-hidden');
+ expect(table.parentElement).toHaveClass('workspace-visually-hidden');
 });
 
 it('says a figure is missing rather than zero, keeps the tile inert, and retries only what failed',async()=>{
@@ -183,6 +189,8 @@ it('uses the existing correction-aware accounting snapshot and retries an uncert
  expect(JSON.parse(String(posts[0]!.body))).toEqual(report.snapshot.filter);
  // R-4: a total an owner cannot act on is a total with no age beside it.
  expect(within(tile()).getByText(/none over a month old/)).toBeVisible();
+ // The money tile opens Outstanding on the one Reports page, not a retired saved-report view.
+ expect(tile().closest('a')??tile().querySelector('a')).toHaveAttribute('href','/business/reports/due');
 });
 
 it('discards a payment capture completed after the franchise scope changes',async()=>{

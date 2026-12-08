@@ -1,4 +1,4 @@
-import {contributionColumns,reportLimits,shipmentCostCategories,type ShipmentCostInput,type ShipmentCostEvidence,type ShipmentCostRevision,type ShipmentCostPreview,type ContributionRow,type ContributionTotals,type ContributionSnapshot,type ContributionPage,type ContributionFilter} from '@shippingco/shared';
+import {contributionColumns,reportLimits,shipmentCostCategories,type ShipmentCostInput,type ShipmentCostEvidence,type ShipmentCostRevision,type ShipmentCostPreview,type ContributionRow,type ContributionTotals,type ContributionSnapshot,type ContributionPage,type ContributionFilter,type ShipmentCostFinder} from '@shippingco/shared';
 import {array,choice,instant,integer,nullable,optional,object,protocol,text,uuid,type Decoder} from './dto';
 import type {ScopedApi} from './scoped-api';
 import type {CommandIntent} from './command-intent';
@@ -18,6 +18,8 @@ const detailParse=object({id:uuid,category,version:integer(1),revisions:array(co
 export const costDetail:Decoder<ReturnType<typeof detailParse>>=value=>{const r=detailParse(value);if(!r.revisions.length||new Set(r.revisions.map(v=>v.version)).size!==r.revisions.length||r.revisions.some(v=>v.source_id!==r.id||v.category!==r.category||v.version>r.version)||!r.revisions.some(v=>v.version===r.version))protocol();return r;};
 const list=object({items:array(costRevision,100),next_cursor:nullable(text)});
 const selectors=object({bookings:array(object({id:uuid,confirmed_at:micro,service:nullable(text),destination:nullable(text),parcels:array(uuid,5000)}),100),expenses:array(object({id:uuid,root_id:uuid,category:text,amount_paise:positive,occurred_at:micro,agent_basis:nullable(text)}),100),rates:array(object({id:uuid,approval_id:uuid,courier_id:uuid,effective_from:micro,effective_to:micro}),100),next_cursor:nullable(text)});
+const finderParse=object({bookings:array(object({id:uuid,confirmed_at:micro,customer:nullable(text),service:nullable(text),destination:nullable(text),parcels:array(object({id:uuid,docket:text}),50),lot:nullable(object({id:uuid,code:text,name:text}))}),100),lots:array(object({id:uuid,code:text,name:text,bookings:integer()}),12)});
+export const costFinder:Decoder<ShipmentCostFinder>=value=>{const r=finderParse(value);if(new Set(r.bookings.map(b=>b.id)).size!==r.bookings.length||new Set(r.lots.map(l=>l.id)).size!==r.lots.length)protocol();return r;};
 const previewParse=object({id:uuid,schema_version:choice(1),rows:array((value:unknown)=>{const r=object({row:integer(1),input,amount_paise:positive,evidence:evidenceParse,error:nullable(text)})(value);return {...r,evidence:r.error===null?costEvidence(r.evidence):r.evidence};},100),valid:choice(true,false)});
 export const costPreview:Decoder<ShipmentCostPreview>=value=>{const p=previewParse(value);if(!p.rows.length||new Set(p.rows.map(r=>r.row)).size!==p.rows.length||p.valid!==p.rows.every(r=>r.error===null))protocol();return p;};
 const apply=object({preview_id:uuid,items:array(costRevision,100)});
@@ -42,6 +44,7 @@ export function shipmentCosts(api:ScopedApi){
   list:(cursor?:string,signal?:AbortSignal)=>api.read(api.path(base)+(cursor?'&'+new URLSearchParams({cursor}):''),value=>{const r=list(value);if(new Set(r.items.map(i=>i.source_id)).size!==r.items.length)protocol();return r;},signal),
   detail:(id:string,signal?:AbortSignal)=>api.read(api.path(base+'/'+uuid(id)),v=>{const r=costDetail(v);return r.id===id?r:protocol();},signal),
   selectors:(cursor?:string,signal?:AbortSignal)=>api.read(api.path(base+'/selectors')+(cursor?'&'+new URLSearchParams({cursor}):''),selectors,signal),
+  find:(q:string|null,lot:string|null,signal?:AbortSignal)=>{const p=new URLSearchParams();if(q)p.set('q',q);if(lot)p.set('lot_id',uuid(lot));return api.read(api.path(base+'/finder')+(p.size?'&'+p.toString().replaceAll('+','%20'):''),costFinder,signal);},
   record:(body:ShipmentCostInput)=>api.intent('shipment-cost.record',api.path(body.source_id?base+'/'+uuid(body.source_id)+'/revisions':base),body,'POST',body.source_id?body.expected_version:undefined),
   preview:(body:{rows:ShipmentCostInput[]}|{format:'shipit_cost_csv_v1';content_base64:string})=>api.intent('shipment-cost.preview',api.path(base+'/imports/preview'),body),
   apply:(id:string)=>api.intent('shipment-cost.apply',api.path(base+'/imports/'+uuid(id)+'/apply'),{}),

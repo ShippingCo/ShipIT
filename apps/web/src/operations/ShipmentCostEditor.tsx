@@ -1,41 +1,175 @@
-import React,{useEffect,useRef,useState} from 'react';
-import {shipmentCostCategories,type ShipmentCostInput,type ShipmentCostRevision,type ShipmentCostSelectors,type ShipmentCostCategory,type ShipmentCostState} from '@shippingco/shared';
+import React,{useEffect,useId,useRef,useState} from 'react';
+import type {ShipmentCostInput,ShipmentCostRevision,ShipmentCostSelectors,ShipmentCostCategory,ShipmentCostFinder} from '@shippingco/shared';
 import {TextField,SelectField} from '../components/m3/Input';
+import {Msym} from '../components/m3/Icon';
 import {formatMoney,formatKolkata,rupeesToPaise,kolkataInputToInstant} from './format';
+import './cost-report.css';
+
+/* "Add a cost" on one screen: how much, what for, which bookings, and an optional note.
+   Bookings are found by customer name or docket number, or a whole lot is added in one tap,
+   and the amount is split evenly unless the user sets each share. Bill details are optional:
+   a cost without a bill gets its own "no bill" number so the server's duplicate check still works.
+   Structure from 21st.dev "Money Input" (https://21st.dev/@kuratlielia/components/money-input),
+   "Stacked Chips Combobox" (https://21st.dev/@coss.com/components/p-combobox-20) and
+   "Support Ticket Form" (https://21st.dev/@cnippet-dev/components/v-textarea-10), redrawn in the app's own CSS. */
+export const costCategories:{value:ShipmentCostCategory;label:string;icon:string;hint:string}[]=[
+ {value:'courier',label:'Courier',icon:'local_shipping',hint:'What the courier charged you'},
+ {value:'packing',label:'Packing',icon:'inventory_2',hint:'Boxes, tape and bubble wrap'},
+ {value:'agent',label:'Delivery agent',icon:'person',hint:'Pickup or delivery fee'},
+ {value:'payment',label:'Payment fee',icon:'payments',hint:'UPI, card or cash-on-delivery charge'},
+];
+export const categoryLabel=(c:string)=>costCategories.find(x=>x.value===c)?.label??c;
+export const categoryIcon=(c:string)=>costCategories.find(x=>x.value===c)?.icon??'receipt_long';
+export type CostFinder=(q:string|null,lot:string|null,signal:AbortSignal)=>Promise<ShipmentCostFinder>;
+const sources=[
+ {value:'manual',label:'A bill or receipt',icon:'receipt_long'},
+ {value:'applied_expense',label:'An expense I already recorded',icon:'history'},
+ {value:'carrier_rate',label:'My courier rate card',icon:'receipt'},
+ {value:'declaration',label:'No charge for this',icon:'block'},
+];
+type Found=ShipmentCostFinder['bookings'][number];
+type Pick={id:string;title:string;detail:string;parcels:{id:string;docket:string}[];parcel:string;share:string};
 const rupees=(s:string)=>`${BigInt(s)/100n}.${String(BigInt(s)%100n).padStart(2,'0')}`;
-export function ShipmentCostEditor({selectors,original,locked,save,queue,cancel}:{selectors:ShipmentCostSelectors;original:ShipmentCostRevision|null;locked:boolean;save:(input:ShipmentCostInput,native:boolean)=>void;queue:(input:ShipmentCostInput)=>void;cancel:()=>void}){
- const [kind,setKind]=useState<string>(original?.evidence.kind??'manual'),[category,setCategory]=useState<ShipmentCostCategory>(original?.category??'courier'),[state,setState]=useState<ShipmentCostState>(original?.state??'actual'),[amount,setAmount]=useState(original?rupees(original.amount_paise):''),[at,setAt]=useState(''),[retain,setRetain]=useState(!!original),[reason,setReason]=useState(''),[reference,setReference]=useState(original?.reference??''),[supplier,setSupplier]=useState(original?.evidence.supplier??''),[document,setDocument]=useState(original?.evidence.document??''),[line,setLine]=useState(original?.evidence.line??''),[expense,setExpense]=useState(original?.evidence.expense_head_id??''),[rate,setRate]=useState(original?.evidence.rate_import_id??''),[rateBooking,setRateBooking]=useState(original?.evidence.rate_booking_id??''),[error,setError]=useState('');
- const [step,setStep]=useState(0),stepHeading=useRef<HTMLHeadingElement>(null);
- useEffect(()=>{stepHeading.current?.focus();},[step]);
- const [allocations,setAllocations]=useState(original?.allocations.map(a=>({booking:a.booking_id,parcel:a.parcel_id??'',amount:rupees(String(a.amount_paise))}))??[{booking:'',parcel:'',amount:''}]);
- const applied=selectors.expenses.find(e=>e.id===expense),isRate=kind==='carrier_rate',isExpense=kind==='applied_expense',isNA=kind==='declaration',zeroApplied=isExpense&&applied?.amount_paise==='0',total=isNA?0:isExpense&&applied?Number(applied.amount_paise):rupeesToPaise(amount),allocated=allocations.reduce((n,a)=>n+BigInt(rupeesToPaise(a.amount)??0),0n);
- const retained=(original?.allocations??[]).map(a=>a.booking_id).filter((id,n,ids)=>ids.indexOf(id)===n&&!selectors.bookings.some(b=>b.id===id));
- const bookingOptions=[{value:'',label:'Choose a confirmed booking'},...retained.map(id=>({value:id,label:'Existing allocation booking '+id})),...selectors.bookings.map(b=>({value:b.id,label:`${b.service??'Unknown service'} · ${b.destination??'Unknown destination'} · ${b.id}`}))];
- const sourceValues=()=>{
-  const effective=isExpense?applied?.occurred_at:retain&&original?original.effective_at:kolkataInputToInstant(at),value=isRate?0:total;
-  if(!effective||value===null||value===undefined||!Number.isSafeInteger(value)||reason.trim().length<3||reason.trim().length>256||!reference.trim()||reference.trim().length>128||isExpense&&!applied||isRate&&(!rate||!rateBooking)||kind==='manual'&&(!supplier.trim()||!document.trim()||!line.trim()))throw new Error('Complete the source, actual effective time, evidence reference and reason. Manual invoices need supplier, document and line identity.');
-  return {effective,value};
- };
+const short=(id:string)=>'#'+id.slice(-6);
+const initials=(name:string)=>name.split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]!.toUpperCase()).join('')||'#';
+const quickAdd=[50,100,500];
+/** Now, as a Kolkata datetime-local value, so "Date paid" starts filled in. */
+function nowInput(){const p=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()),g=(t:string)=>p.find(x=>x.type===t)?.value??'00';return `${g('year')}-${g('month')}-${g('day')}T${g('hour')}:${g('minute')}`;}
+/** A bill number for a cost with no bill, unique enough that two such costs never look like the same bill line. */
+const noBillNumber=()=>'NB-'+Array.from(crypto.getRandomValues(new Uint8Array(4)),b=>b.toString(16).padStart(2,'0')).join('').toUpperCase();
+/** Splits paise across n bookings so the shares add up exactly; the first ones take the odd paise. */
+export function evenSplit(total:number,n:number){const base=Math.floor(total/n),odd=total-base*n;return Array.from({length:n},(_,i)=>base+(i<odd?1:0));}
+function pickFrom(b:Found):Pick{
+ const dockets=b.parcels.map(p=>p.docket),shown=dockets.slice(0,2).join(', ')+(dockets.length>2?` +${dockets.length-2}`:'');
+ return {id:b.id,title:b.customer??'Booking '+short(b.id),detail:[shown,formatKolkata(b.confirmed_at,{day:'numeric',month:'short'}),b.lot?.name].filter(Boolean).join(' · '),parcels:b.parcels,parcel:'',share:''};
+}
+
+export function ShipmentCostEditor({selectors,find,original,locked,save,queue,cancel}:{selectors:ShipmentCostSelectors;find:CostFinder;original:ShipmentCostRevision|null;locked:boolean;save:(input:ShipmentCostInput,native:boolean)=>void;queue:(input:ShipmentCostInput)=>void;cancel:()=>void}){
+ const ids=useId(),amountId=ids+'amount',noteId=ids+'note',pickTitle=ids+'pick';
+ const [kind,setKind]=useState<string>(original?.evidence.kind??'manual'),[category,setCategory]=useState<ShipmentCostCategory>(original?.category??'courier'),[estimate,setEstimate]=useState(original?.state==='estimated'),[amount,setAmount]=useState(original?rupees(original.amount_paise):''),[at,setAt]=useState(original?'':nowInput()),[retain,setRetain]=useState(!!original),[note,setNote]=useState(''),[reference,setReference]=useState(original?.reference??''),[supplier,setSupplier]=useState(original?.evidence.supplier??''),[document,setDocument]=useState(original?.evidence.document??''),[line,setLine]=useState(original?.evidence.line??''),[expense,setExpense]=useState(original?.evidence.expense_head_id??''),[rate,setRate]=useState(original?.evidence.rate_import_id??''),[error,setError]=useState(''),[noBill]=useState(noBillNumber);
+ const [picks,setPicks]=useState<Pick[]>(()=>(original?.allocations??[]).map(a=>{const known=selectors.bookings.find(b=>b.id===a.booking_id),parcels=(known?.parcels??(a.parcel_id?[a.parcel_id]:[])).map((id,i)=>({id,docket:`Parcel ${i+1}`}));return {id:a.booking_id,title:known?`${known.service??'Parcel'} to ${known.destination??'unknown place'}`:'Booking '+short(a.booking_id),detail:known?formatKolkata(known.confirmed_at,{day:'numeric',month:'short'})+' · '+short(a.booking_id):'Already on this cost',parcels,parcel:a.parcel_id??'',share:rupees(String(a.amount_paise))};}));
+ const [split,setSplit]=useState<'even'|'custom'>(original?'custom':'even'),[mode,setMode]=useState<'search'|'lots'>('search'),[query,setQuery]=useState(''),[attempt,setAttempt]=useState(0);
+ const [results,setResults]=useState<{phase:'loading'|'ready'|'error';term:string;data:ShipmentCostFinder|null}>({phase:'loading',term:'',data:null}),[lots,setLots]=useState<ShipmentCostFinder['lots']|null>(null),[lotBusy,setLotBusy]=useState('');
+ const amountRef=useRef<HTMLInputElement>(null),headingRef=useRef<HTMLHeadingElement>(null),alive=useRef(new AbortController());
+ useEffect(()=>{(amountRef.current??headingRef.current)?.focus();const life=new AbortController();alive.current=life;return ()=>life.abort();},[]);
+ useEffect(()=>{const controller=new AbortController(),term=query.trim();setResults(r=>({...r,phase:'loading'}));
+  const timer=setTimeout(()=>{find(term||null,null,controller.signal).then(data=>{if(controller.signal.aborted)return;setResults({phase:'ready',term,data});if(!term)setLots(data.lots);},()=>{if(!controller.signal.aborted)setResults(r=>({...r,phase:'error'}));});},term?250:0);
+  return ()=>{clearTimeout(timer);controller.abort();};},[query,find,attempt]);
+
+ const applied=selectors.expenses.find(e=>e.id===expense),isManual=kind==='manual',isRate=kind==='carrier_rate',isExpense=kind==='applied_expense',isNA=kind==='declaration',zeroApplied=isExpense&&applied?.amount_paise==='0';
+ const total=isNA?0:isExpense?(applied?Number(applied.amount_paise):null):isRate?null:rupeesToPaise(amount),n=picks.length,shares=total!==null&&total!==undefined&&n?evenSplit(total,n):[];
+ const allocated=picks.reduce((sum,p)=>sum+BigInt(rupeesToPaise(p.share)??0),0n),left=total!==null&&total!==undefined?BigInt(total)-allocated:0n;
+ const needsNote=!!original||isNA,cat=categoryLabel(isRate?'courier':category),billNumber=document.trim(),paidTo=supplier.trim();
+ const autoReason=isRate?'Courier estimate from the rate card':isExpense?`${cat} cost from a recorded expense`:billNumber?`${cat} bill ${billNumber} from ${paidTo||'an unnamed shop'}`:`${cat} cost added without a bill`;
+ const autoReference=isManual&&billNumber?billNumber:isExpense?'Recorded '+cat.toLowerCase()+' expense':isRate?'Rate card estimate':isNA?'No charge':n?`${cat} for ${picks[0]!.title}${n>1?` and ${n-1} more`:''}`:`${cat} cost`;
+ const picked=(id:string)=>picks.some(p=>p.id===id);
+ const toggle=(b:Found)=>setPicks(list=>list.some(p=>p.id===b.id)?list.filter(p=>p.id!==b.id):isRate?[pickFrom(b)]:list.length>=100?list:[...list,pickFrom(b)]);
+ const addLot=async(lot:ShipmentCostFinder['lots'][number])=>{setLotBusy(lot.id);setError('');try{const data=await find(null,lot.id,alive.current.signal);if(alive.current.signal.aborted)return;setPicks(list=>{const have=new Set(list.map(p=>p.id)),add=data.bookings.filter(b=>!have.has(b.id)).map(pickFrom);return isRate?(add[0]?[add[0]]:list):[...list,...add].slice(0,100);});setMode('search');}catch{if(!alive.current.signal.aborted)setError('That lot did not open. Try again.');}finally{if(!alive.current.signal.aborted)setLotBusy('');}};
+ const setPick=(i:number,patch:Partial<Pick>)=>setPicks(list=>list.map((p,k)=>k===i?{...p,...patch}:p));
+ const chooseSplit=(next:'even'|'custom')=>{if(next==='custom')setPicks(list=>list.map((p,i)=>({...p,share:p.share||(shares[i]!==undefined?rupees(String(shares[i])):'')})));setSplit(next);};
+ const chooseKind=(next:string)=>{setKind(next);setError('');if(next==='carrier_rate')setPicks(list=>list.slice(0,1));};
+ const bump=(rupee:number)=>setAmount(a=>rupees(String((rupeesToPaise(a)??0)+rupee*100)));
+
  const build=():ShipmentCostInput=>{
-  const {effective,value}=sourceValues();
-  const rows=isRate?[{booking_id:rateBooking,parcel_id:null,amount_paise:0}]:allocations.map(a=>{const n=isNA?0:rupeesToPaise(a.amount);if(!a.booking||n===null||!isNA&&(zeroApplied?n!==0:n<=0))throw new Error('Each allocation needs a booking and positive amount, or an explicit zero for a corrected zero expense or not-applicable evidence.');return {booking_id:a.booking,parcel_id:a.parcel||null,amount_paise:n};});
-  if(!rows.length||rows.length>100||new Set(rows.map(a=>a.booking_id+':'+a.parcel_id)).size!==rows.length||rows.reduce((n,a)=>n+BigInt(a.amount_paise),0n)>BigInt(value))throw new Error('Use distinct booking/parcel allocations whose total does not exceed this source.');
-  if(!isNA&&!isRate&&!zeroApplied&&value<=0)throw new Error('A recorded cost must be positive. Choose not applicable for a reasoned no-charge declaration.');
-  return {source_id:original?.source_id??null,expected_version:original?.version??0,category:isRate?'courier':category,state:isRate?'estimated':isExpense?'actual':isNA?'not_applicable':state,amount_paise:value,effective_at:effective,reason:reason.trim(),reference:reference.trim(),supplier:kind==='manual'?supplier.trim():null,document:kind==='manual'?document.trim():null,line:kind==='manual'?line.trim():null,expense_id:isExpense?expense:null,rate_import_id:isRate?rate:null,rate_booking_id:isRate?rateBooking:null,allocations:rows};
+  const effective=isExpense?applied?.occurred_at:retain&&original?original.effective_at:kolkataInputToInstant(at);
+  if(isExpense&&!applied)throw new Error('Choose the expense this cost comes from.');
+  if(isRate&&!rate)throw new Error('Choose the rate card.');
+  if(isManual&&(total===null||total===undefined))throw new Error('Enter the amount you paid.');
+  if(!n)throw new Error('Pick at least one booking.');
+  if(isRate&&n!==1)throw new Error('Pick one booking to estimate.');
+  if(!effective)throw new Error('Enter the date you paid.');
+  const reason=(note.trim()||(needsNote?'':autoReason)).slice(0,256);
+  if(reason.length<3)throw new Error(isNA?'Say in a few words why there is no charge.':'Say in a few words what changed.');
+  const value=isRate?0:total;
+  if(value===null||value===undefined||!Number.isSafeInteger(value))throw new Error('Check the amount.');
+  if(!isNA&&!isRate&&!zeroApplied&&value<=0)throw new Error('A cost must be more than zero. Choose “No charge for this” under More details instead.');
+  const rows=isRate?[{booking_id:picks[0]!.id,parcel_id:null,amount_paise:0}]:picks.map((p,i)=>{
+   const share=isNA||zeroApplied&&split==='even'?0:split==='even'?shares[i]!:rupeesToPaise(p.share);
+   if(share===null||share===undefined||!isNA&&(zeroApplied?share!==0:share<=0))throw new Error(zeroApplied?'This expense was corrected to zero, so enter 0 as each share.':split==='even'?'The amount is too small to split across these bookings.':'Give each booking a share above zero.');
+   return {booking_id:p.id,parcel_id:p.parcel||null,amount_paise:share};});
+  if(rows.length>100||new Set(rows.map(a=>a.booking_id+':'+a.parcel_id)).size!==rows.length)throw new Error('Each booking or parcel can appear only once.');
+  if(rows.reduce((sum,a)=>sum+BigInt(a.amount_paise),0n)>BigInt(value))throw new Error('The shares add up to more than the cost. Lower a share.');
+  return {source_id:original?.source_id??null,expected_version:original?.version??0,category:isRate?'courier':category,state:isRate?'estimated':isExpense?'actual':isNA?'not_applicable':estimate?'estimated':'actual',amount_paise:value,effective_at:effective,reason,reference:(reference.trim()||autoReference).slice(0,128),
+   supplier:isManual?(paidTo||(billNumber?'Not given':'No bill')).slice(0,128):null,document:isManual?(billNumber||noBill):null,line:isManual?(line.trim()||'1'):null,expense_id:isExpense?expense:null,rate_import_id:isRate?rate:null,rate_booking_id:isRate?picks[0]!.id:null,allocations:rows};
  };
- const continueToBookings=()=>{try{sourceValues();setError('');setStep(1);}catch(e){setError(e instanceof Error?e.message:'Check the cost details.');}};
- const submit=(batch=false)=>{try{const body=build();setError('');if(batch)queue(body);else save(body,isRate);}catch(e){setError(e instanceof Error?e.message:'Check this evidence and its allocations.');}};
- return <section className="report-inline-section service-cost-editor" aria-labelledby="cost-entry-title"><h2 id="cost-entry-title" className="t-title-lg">{original?'Update shipment cost':'Add shipment cost'}</h2>{original&&<p>Source {original.source_id} · current version {original.version}. Saving creates a new version with the allocations shown below. You can still view earlier versions.</p>}<form className="ops-form finance-cost-flow" noValidate onSubmit={e=>{e.preventDefault();if(step===0&&!isRate)continueToBookings();else submit();}}>{!isRate&&<ol className="finance-flow-steps" aria-label="Shipment cost steps"><li aria-current={step===0?'step':undefined}>Cost details</li><li aria-current={step===1?'step':undefined}>Choose bookings</li></ol>}<h3 ref={stepHeading} tabIndex={-1}>{step===0?'What is this cost for?':'Which bookings share this cost?'}</h3><fieldset hidden={step!==0} disabled={locked}><legend>Cost details</legend>
- <SelectField aria-label="Evidence source" label="Evidence source" value={kind} onChange={value=>{setKind(value);setStep(0);if(value==='manual'&&state==='not_applicable')setState('actual');}} options={[{value:'manual',label:'Manual invoice or document line'},{value:'applied_expense',label:'Existing applied expense'},{value:'carrier_rate',label:'Approved purchase rate estimate'},{value:'declaration',label:'Not applicable / no charge declaration'}]}/>
- <SelectField aria-label="Cost category" label="Cost category" value={isRate?'courier':category} onChange={v=>setCategory(v as ShipmentCostCategory)} disabled={!!original||isRate} options={shipmentCostCategories.map(v=>({value:v,label:v[0]!.toUpperCase()+v.slice(1)}))}/>
- {kind==='manual'&&<><SelectField aria-label="Cost evidence status" label="Cost evidence status" value={state} onChange={v=>setState(v as ShipmentCostState)} options={[{value:'actual',label:'Recorded actual — not independently verified'},{value:'estimated',label:'Estimated purchase cost'}]}/><TextField label="Source total (₹)" inputMode="decimal" value={amount} onChange={setAmount} required/><TextField label="Supplier identity" maxLength={128} value={supplier} onChange={setSupplier} required/><TextField label="Document identity" maxLength={128} spellCheck={false} value={document} onChange={setDocument} required/><TextField label="Document line identity" maxLength={128} spellCheck={false} value={line} onChange={setLine} required/><p>These three references identify one cost. Revise the same source when replacing an estimate with an invoice.</p></>}
- {isExpense&&<><SelectField aria-label="Applied expense" label="Applied expense" value={expense} onChange={setExpense} options={[{value:'',label:'Choose applied expense evidence'},...selectors.expenses.map(e=>({value:e.id,label:`${e.category} · ${formatMoney(e.amount_paise)} · ${e.agent_basis??'Expense'} · ${e.id}`}))]} required/>{applied&&<p>Applied gross {formatMoney(applied.amount_paise)} · occurred {formatKolkata(applied.occurred_at)} · root {applied.root_id}. Attribution does not approve or pay this expense.</p>}{zeroApplied&&<p>This applied expense was corrected to zero. Enter an explicit zero allocation for every attributed booking; this retains actual expense evidence and does not declare the category not applicable.</p>}<p>Per-delivery agent fees are attributed automatically from their proof. Period fees require explicit allocation; settlement and advances are not additional costs.</p></>}
- {isRate&&<><SelectField aria-label="Approved purchase rate import" label="Approved purchase rate import" value={rate} onChange={setRate} options={[{value:'',label:'Choose an approved native rate import'},...selectors.rates.map(r=>({value:r.id,label:`Courier ${r.courier_id} · ${r.effective_from} through ${r.effective_to} · ${r.id}`}))]} required/><SelectField aria-label="Rate estimate booking" label="Rate estimate booking" value={rateBooking} onChange={setRateBooking} options={bookingOptions} required/><p>Preview resolves the approved purchase rate using this booking’s frozen service, destination and weight. Freight plus packing purchase estimate is courier cost; it never changes the selling price. The resolved amount is allocated to this booking.</p></>}
- {isNA&&<p>Enter why this shipment has no cost. A previously recorded cost still takes priority.</p>}
- {!isExpense&&<>{original&&<label><input type="checkbox" checked={retain} onChange={e=>setRetain(e.target.checked)}/>Retain original effective instant {original.effective_at}</label>}{(!original||!retain)&&<TextField label="Cost effective time (Kolkata)" type="datetime-local" value={at} onChange={setAt} required/>}</>}
- <TextField label="Evidence reference" maxLength={128} value={reference} onChange={setReference} required/><TextField label="Evidence and allocation reason" minLength={3} maxLength={256} value={reason} onChange={setReason} required/>
- </fieldset>
- {!isRate&&<fieldset hidden={step!==1} disabled={locked}><legend>Which bookings is this cost for?</legend><p>Enter each booking’s share. Any remaining amount stays unallocated.</p>{allocations.map((a,n)=>{const booking=selectors.bookings.find(b=>b.id===a.booking);return <div className="service-allocation-row" key={n}><SelectField aria-label={`Allocation ${n+1} booking`} label={`Allocation ${n+1} booking`} value={a.booking} onChange={value=>setAllocations(rows=>rows.map((r,i)=>i===n?{...r,booking:value,parcel:''}:r))} options={bookingOptions} required/><SelectField aria-label={`Allocation ${n+1} parcel`} label={`Allocation ${n+1} parcel`} disabled={locked||!a.booking} value={a.parcel} onChange={value=>setAllocations(rows=>rows.map((r,i)=>i===n?{...r,parcel:value}:r))} options={[{value:'',label:'Whole booking'},...(booking?.parcels??(a.parcel?[a.parcel]:[])).map(id=>({value:id,label:id}))]}/>{!isNA&&<TextField label={`Allocation ${n+1} amount (₹)`} inputMode="decimal" value={a.amount} onChange={value=>setAllocations(rows=>rows.map((r,i)=>i===n?{...r,amount:value}:r))} required/>}<button type="button" className="btn btn-text" disabled={allocations.length===1} onClick={()=>setAllocations(rows=>rows.filter((_,i)=>i!==n))}>Remove allocation {n+1}</button></div>;})}<button type="button" className="btn btn-outlined" disabled={allocations.length>=100} onClick={()=>setAllocations(rows=>[...rows,{booking:'',parcel:'',amount:''}])}>Add booking allocation</button>{!isNA&&total!==null&&<p>Declared {formatMoney(allocated.toString())} · source remainder {formatMoney((BigInt(total)-allocated).toString())}</p>}</fieldset>}
- {error&&<p role="alert">{error}</p>}<div className="finance-flow-actions">{step===1&&<button type="button" className="btn btn-outlined" disabled={locked} onClick={()=>{setStep(0);setError('');}}>Back to cost details</button>}{step===0&&!isRate?<button className="btn btn-filled" disabled={locked}>Continue to bookings</button>:<button className="btn btn-filled" disabled={locked}>{isRate?'Preview native rate estimate':original?'Save cost revision':'Save cost evidence'}</button>}{!original&&(step===1||isRate)&&<button type="button" className="btn btn-outlined" disabled={locked} onClick={()=>submit(true)}>Add evidence to import batch</button>}<button type="button" className="btn btn-text" disabled={locked} onClick={cancel}>{original?'Cancel revision draft':'Cancel cost entry'}</button></div>
- </form></section>;
+ const submit=(batch=false)=>{try{const body=build();setError('');if(batch)queue(body);else save(body,isRate);}catch(e){setError(e instanceof Error?e.message:'Check the cost and its bookings.');}};
+
+ const dateField=!isExpense&&(original?<><label className="cost-check"><input type="checkbox" checked={retain} onChange={e=>setRetain(e.target.checked)}/>Keep the original date ({formatKolkata(original.effective_at)})</label>{!retain&&<TextField label="Date paid" type="datetime-local" value={at} onChange={setAt} required/>}</>:<TextField label="Date paid" type="datetime-local" value={at} onChange={setAt} required/>);
+ const term=results.term,found=results.data?.bookings??[],totalText=total!==null&&total!==undefined?formatMoney(String(total)):isRate?'From rate card':'₹0.00';
+ return <section className="cost-editor quick" aria-labelledby="cost-entry-title">
+  <header className="cost-editor-head"><span className="cost-editor-badge"><Msym name={original?'edit':'add'}/></span><div><h2 id="cost-entry-title" ref={headingRef} tabIndex={-1}>{original?'Change this cost':'Add a cost'}</h2><p>{original?'Your earlier version stays in the history.':'Only the amount and the bookings are needed. Everything else is optional.'}</p></div></header>
+  <form className="cost-editor-form" noValidate onSubmit={e=>{e.preventDefault();submit();}}>
+   <fieldset className="cost-quick" disabled={locked}><legend className="workspace-visually-hidden">The cost</legend>
+    <div className="cost-amount-card">
+     {isManual&&<><label className="cost-amount-label" htmlFor={amountId}>Amount (₹)</label>
+      <div className="cost-amount-box"><span aria-hidden="true">₹</span><input ref={amountRef} id={amountId} inputMode="decimal" autoComplete="off" placeholder="0" value={amount} onChange={e=>setAmount(e.target.value)}/></div>
+      <div className="cost-quick-add" role="group" aria-label="Quick add">{quickAdd.map(r=><button key={r} type="button" aria-label={`Add ₹${r}`} onClick={()=>bump(r)}>+₹{r}</button>)}</div></>}
+     {isExpense&&<><SelectField aria-label="Expense" label="Expense" value={expense} onChange={setExpense} options={[{value:'',label:'Choose an expense'},...selectors.expenses.map(e=>({value:e.id,label:`${e.category} · ${formatMoney(e.amount_paise)} · ${formatKolkata(e.occurred_at,{day:'numeric',month:'short'})}${e.agent_basis?' · '+e.agent_basis:''}`}))]} required/>
+      {applied?<p className="cost-hint"><Msym name="info"/>{formatMoney(applied.amount_paise)}, paid {formatKolkata(applied.occurred_at)}. This only links the expense to parcels; it does not pay it again.</p>:<p className="cost-hint"><Msym name="info"/>The amount comes from the expense you pick.</p>}
+      {zeroApplied&&<p className="cost-hint"><Msym name="info"/>This expense was corrected to zero, so each share is ₹0.</p>}</>}
+     {isRate&&<><SelectField aria-label="Rate card" label="Rate card" value={rate} onChange={setRate} options={[{value:'',label:'Choose a rate card'},...selectors.rates.map(r=>({value:r.id,label:`Rates from ${formatKolkata(r.effective_from,{day:'numeric',month:'short'})} to ${formatKolkata(r.effective_to,{day:'numeric',month:'short',year:'numeric'})} · ${short(r.id)}`}))]} required/>
+      <p className="cost-hint"><Msym name="info"/>Pick one booking below. We work out the courier cost from its service, place and weight, and show it before anything is saved.</p></>}
+     {isNA&&<p className="cost-hint"><Msym name="info"/>No {cat.toLowerCase()} charge for the bookings you pick. A real cost added later still wins.</p>}
+    </div>
+
+    <fieldset className="cost-section" disabled={locked||!!original||isRate}><legend>What is it for?</legend>
+     <div className="cost-pills">{costCategories.map(c=><label key={c.value} className="cost-pill-choice" title={c.hint}><span className="cost-choice-radio"><input type="radio" name="cost-category" aria-label={c.label} value={c.value} checked={(isRate?'courier':category)===c.value} onChange={()=>setCategory(c.value)}/></span><Msym name={c.icon}/>{c.label}</label>)}</div>
+    </fieldset>
+
+    <section className="cost-section cost-picker" aria-labelledby={pickTitle}>
+     <div className="cost-section-head"><h3 id={pickTitle}>{isRate?'Which booking?':'Which bookings?'}</h3>
+      <div className="cost-seg" role="group" aria-label="How to find bookings"><button type="button" aria-pressed={mode==='search'} onClick={()=>setMode('search')}><Msym name="search"/>Search</button><button type="button" aria-pressed={mode==='lots'} onClick={()=>setMode('lots')}><Msym name="inventory_2"/>Pick a lot</button></div></div>
+     {mode==='search'?<>
+      <div className="cost-search"><Msym name="search"/><input type="search" aria-label="Search customer name or docket number" placeholder="Customer name or docket number" value={query} onChange={e=>setQuery(e.target.value)} autoComplete="off" spellCheck={false}/></div>
+      <div className="cost-results-label">{term?'Matching bookings':'Recent bookings'}{results.phase==='loading'&&<span className="cost-muted"> · looking…</span>}</div>
+      {results.phase==='error'&&<p className="cost-hint"><Msym name="warning"/>Bookings did not load. <button type="button" className="btn btn-text" onClick={()=>setAttempt(a=>a+1)}>Try again</button></p>}
+      {results.phase==='ready'&&!found.length&&<p className="cost-empty-line">{term?`No bookings match “${term}”.`:'No bookings yet.'}</p>}
+      {term&&!!results.data?.lots.length&&<div className="cost-lot-chips">{results.data.lots.map(l=><button key={l.id} type="button" className="cost-lot-chip" disabled={!!lotBusy} onClick={()=>void addLot(l)}><Msym name="inventory_2"/>Add lot {l.name} · {l.bookings}</button>)}</div>}
+      {!!found.length&&<ul className="cost-results">{found.map(b=>{const on=picked(b.id),p=pickFrom(b);return <li key={b.id}><label className={on?'cost-result on':'cost-result'}><span className="cost-result-box"><input type="checkbox" checked={on} onChange={()=>toggle(b)} aria-label={`${p.title} · ${p.detail}`}/></span><span className="cost-avatar" aria-hidden="true">{initials(p.title)}</span><span className="cost-result-main"><strong>{p.title}</strong><small>{p.detail}</small></span>{on&&<Msym name="check_circle"/>}</label></li>;})}</ul>}
+     </>:<>
+      {lots===null&&<p className="cost-muted">Looking for lots…</p>}
+      {lots&&!lots.length&&<p className="cost-empty-line">No open lots yet. Lots you make on the Lots page show up here.</p>}
+      {!!lots?.length&&<div className="cost-lots">{lots.map(l=><button key={l.id} type="button" className="cost-lot" disabled={!!lotBusy||!l.bookings} onClick={()=>void addLot(l)}><span className="cost-lot-icon"><Msym name="inventory_2"/></span><span className="cost-lot-main"><strong>{l.name}</strong><small>{l.bookings} {l.bookings===1?'booking':'bookings'} · {l.code}</small></span><span className="cost-lot-add">{lotBusy===l.id?'Adding…':isRate?'Add one':'Add all'}</span></button>)}</div>}
+     </>}
+     <div className="cost-picked" aria-live="polite">
+      <div className="cost-picked-head"><strong>{n} {n===1?'booking':'bookings'} picked</strong>
+       {!!n&&!isRate&&!isNA&&<div className="cost-seg small" role="group" aria-label="How to split the amount"><button type="button" aria-pressed={split==='even'} onClick={()=>chooseSplit('even')}>Split evenly</button><button type="button" aria-pressed={split==='custom'} onClick={()=>chooseSplit('custom')}>Set each share</button></div>}
+       {n>1&&<button type="button" className="btn btn-text cost-clear" onClick={()=>setPicks([])}>Clear all</button>}</div>
+      {!n&&<p className="cost-muted">Tick bookings above, or pick a lot to add all its bookings at once.</p>}
+      {split==='custom'&&!!n&&!isRate&&!isNA&&total!==null&&total!==undefined&&<p className={left===0n?'cost-split-note good':'cost-split-note warn'}>{left===0n?<><Msym name="check"/>All {formatMoney(String(total))} assigned</>:left>0n?`${formatMoney(left.toString())} not assigned yet`:`${formatMoney((-left).toString())} too much`}</p>}
+      {!!n&&<ol className="cost-picked-list">{picks.map((p,i)=><li key={p.id}><span className="cost-avatar" aria-hidden="true">{initials(p.title)}</span><span className="cost-picked-main"><strong>{p.title}</strong><small>{p.detail}</small></span>
+       {(p.parcels.length>1||!!p.parcel)&&<select className="cost-parcel" aria-label={`Parcel ${i+1}`} value={p.parcel} onChange={e=>setPick(i,{parcel:e.target.value})}><option value="">All parcels</option>{p.parcels.map((x,k)=><option key={x.id} value={x.id}>{x.docket||`Parcel ${k+1}`}</option>)}</select>}
+       {!isRate&&!isNA&&(split==='custom'?<span className="cost-share-box"><span aria-hidden="true">₹</span><input aria-label={`Share ${i+1} (₹)`} inputMode="decimal" value={p.share} onChange={e=>setPick(i,{share:e.target.value})}/></span>:<span className="cost-share t-figure">{shares[i]!==undefined?formatMoney(String(shares[i])):'—'}</span>)}
+       <button type="button" className="cost-remove" aria-label={`Remove booking ${i+1}`} onClick={()=>setPicks(list=>list.filter((_,k)=>k!==i))}><Msym name="close"/></button></li>)}</ol>}
+     </div>
+    </section>
+
+    <div className="cost-section cost-note-field">
+     <label htmlFor={noteId}>{needsNote?(isNA?'Why is there no charge?':'What changed?'):'Note (optional)'}</label>
+     <textarea id={noteId} rows={3} maxLength={256} value={note} onChange={e=>setNote(e.target.value)} placeholder={needsNote?'A few words are enough':'Anything to explain? For example: extra charge for a fragile box'}/>
+     <span className="cost-counter" aria-hidden="true">{note.length}/256</span>
+    </div>
+
+    <details className="cost-more" open={!!original&&original.evidence.kind!=='manual'}><summary>More details <small>optional</small></summary>
+     <fieldset className="cost-section" disabled={locked||!!original}><legend>Where is the amount from?</legend>
+      <div className="cost-pills">{sources.map(s=><label key={s.value} className="cost-pill-choice"><span className="cost-choice-radio"><input type="radio" name="cost-source" aria-label={s.label} value={s.value} checked={kind===s.value} onChange={()=>chooseKind(s.value)}/></span><Msym name={s.icon}/>{s.label}</label>)}</div>
+     </fieldset>
+     <div className="cost-fields">
+      {isManual&&<><TextField label="Paid to" maxLength={128} value={supplier} onChange={setSupplier} placeholder="Courier or shop name"/><TextField label="Bill number" maxLength={128} spellCheck={false} value={document} onChange={setDocument} placeholder="Leave empty if there is no bill"/><TextField label="Bill line" maxLength={128} spellCheck={false} value={line} onChange={setLine} placeholder="1" helper="Use a different line when one bill has several costs."/></>}
+      {dateField}
+      <TextField label="Your reference" maxLength={128} value={reference} onChange={setReference} placeholder={autoReference}/>
+      {isManual&&<label className="cost-check"><input type="checkbox" checked={estimate} onChange={e=>setEstimate(e.target.checked)}/>This is only an estimate. I’ll add the real bill later.</label>}
+     </div>
+    </details>
+   </fieldset>
+   {error&&<p className="cost-error" role="alert"><Msym name="error"/>{error}</p>}
+   <div className="cost-actions cost-footer">
+    <div className="cost-total"><span>Total</span><strong className="t-figure">{totalText}</strong><small>{n?`on ${n} ${n===1?'booking':'bookings'}`:'No bookings picked yet'}</small></div>
+    <span className="cost-actions-gap"/>
+    <button type="button" className="btn btn-text" disabled={locked} onClick={cancel}>Cancel</button>
+    {!original&&<button type="button" className="btn btn-outlined" disabled={locked} onClick={()=>submit(true)}>Add to the list instead</button>}
+    <button className="btn btn-filled" disabled={locked}><Msym name={isRate?'bolt':'check'}/>{isRate?'Work out the estimate':original?'Save changes':'Save cost'}</button>
+   </div>
+  </form>
+ </section>;
 }

@@ -130,3 +130,21 @@ await test('5001 relevant sources fail closed while unrelated source history doe
  const tomorrow=new Date(Date.parse(s.filter.from_day+'T00:00:00Z')+86400000).toISOString().slice(0,10),empty=await s.capture({...s.filter,from_day:tomorrow,to_day:tomorrow});assert.equal(empty.rows.length,0);assert.equal(empty.snapshot.totals.revenue_paise,'0');
  const seen=new Set<string>();let cursor:string|null=null;do{const page=await s.costs.list(s.local.token,{...q,...cursor?{cursor}:{}},randomUUID());assert.ok('items'in page);if(!('items'in page))throw new Error('list expected');for(const item of page.items){assert.equal(seen.has(item.source_id),false);seen.add(item.source_id);}cursor=page.next_cursor;}while(cursor);assert.equal(seen.size,5001);
 });
+await test('cost booking finder matches customer name, docket and lot for cost roles only',{timeout:60000},async t=>{
+ const s=await setupShipmentCosts(t),other=await s.book(),{buildServer}=await import('../../src/server.ts'),{parseEnvironment}=await import('../../src/env.ts');await s.db.prepareRoutes();
+ const config=parseEnvironment({NODE_ENV:'development',HOST:'127.0.0.1',PORT:'3000',LOG_LEVEL:'info',ALLOWED_ORIGINS:'http://localhost:5173',TRUSTED_PROXY_HOPS:'0',DATABASE_SECRET_REF:'local:database',DATABASE_TLS_MODE:'disable',SHIPMENT_COST_WRITES_ENABLED:'true'}),app=buildServer({config,database:s.pool,auth:{keys:s.keys,delivery:{},webhook:undefined}});t.after(()=>app.close());
+ const call=(method:'GET'|'POST',path:string,extra:Record<string,string>={},actor:{id:string;token:string}=s.local,body?:unknown)=>app.inject({method,url:'/api/v1/'+path+'?'+new URLSearchParams({...q,...extra}),headers:{...s.headers,'idempotency-key':randomUUID()},cookies:s.cookies(actor.token),...(body===undefined?{}:{payload:JSON.stringify(body)})});
+ const lot=await call('POST','lots',{},s.operator,{name:'Synthetic Morning Bag',destination_key:'SYN_DEST'});assert.equal(lot.statusCode,201,lot.body);
+ const added=await call('POST',`lots/${lot.json().id}/parcels`,{},s.operator,{parcel_id:s.booked.parcels[0]!.id,expected_version:1});assert.equal(added.statusCode,200,added.body);
+ const find=async(extra:Record<string,string>={})=>{const r=await call('GET','shipment-costs/finder',extra);assert.equal(r.statusCode,200,r.body);assert.equal(r.headers['cache-control'],'no-store');return r.json() as {bookings:{id:string;customer:string|null;parcels:{id:string;docket:string}[];lot:{id:string;code:string;name:string}|null}[];lots:{id:string;code:string;name:string;bookings:number}[]};};
+ const recent=await find(),mine=recent.bookings.find(b=>b.id===s.booked.id)!;
+ assert.deepEqual(new Set(recent.bookings.map(b=>b.id)),new Set([s.booked.id,other.id]));assert.equal(mine.customer,'Synthetic Contact');
+ assert.deepEqual(mine.parcels.map(p=>p.docket).sort(),s.booked.parcels.map(p=>p.docket).sort());assert.equal(mine.lot?.name,'Synthetic Morning Bag');
+ assert.deepEqual(recent.lots.map(l=>({name:l.name,bookings:l.bookings})),[{name:'Synthetic Morning Bag',bookings:1}]);
+ assert.equal((await find({q:'synthetic con'})).bookings.length,2);assert.equal((await find({q:'nobody here'})).bookings.length,0);assert.equal((await find({q:'%'})).bookings.length,0);
+ assert.deepEqual((await find({q:other.parcels[0]!.docket.toLowerCase()})).bookings.map(b=>b.id),[other.id]);
+ assert.deepEqual((await find({q:'morning'})).lots.map(l=>l.id),[lot.json().id]);
+ assert.deepEqual((await find({lot_id:lot.json().id})).bookings.map(b=>b.id),[s.booked.id]);
+ assert.equal((await call('GET','shipment-costs/finder',{q:'x'.repeat(65)})).statusCode,422);assert.equal((await call('GET','shipment-costs/finder',{lot_id:'nope'})).statusCode,422);assert.equal((await call('GET','shipment-costs/finder',{q:'a\u0001b'})).statusCode,422);
+ assert.equal((await call('GET','shipment-costs/finder',{},s.operator)).statusCode,403);assert.equal((await call('GET','shipment-costs/finder',{},await s.grant('accountant',[A]))).statusCode,200);
+});

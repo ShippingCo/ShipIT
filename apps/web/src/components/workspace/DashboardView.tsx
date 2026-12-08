@@ -191,10 +191,12 @@ function Bars({points,empty}:{points:DashboardSeriesPoint[]|null;empty?:React.Re
         </span>)}
       </div>
     </div>
-    <table id={table} className="workspace-visually-hidden">
+    {/* Hidden on a wrapper, not the table: a table grows to fit its rows whatever height it
+        is given, so a month of hidden rows ran past the end of the page as blank space. */}
+    <div className="workspace-visually-hidden"><table id={table}>
       <caption>Parcels booked each day</caption>
       <tbody>{points.map(point=><tr key={point.day}><th scope="row">{point.full}</th><td>{n(point.n)}</td></tr>)}</tbody>
-    </table>
+    </table></div>
   </>;
 }
 
@@ -210,10 +212,10 @@ function MoneyBars({money}:{money:{bars:DashboardMoneyBar[];caption:string}}) {
         <span className="age-amount">{bar.amount}</span>
       </li>)}
     </ul>
-    <table id={table} className="workspace-visually-hidden">
+    <div className="workspace-visually-hidden"><table id={table}>
       <caption>Money still to collect, by age</caption>
       <tbody>{money.bars.map(bar=><tr key={bar.key}><th scope="row">{bar.full}</th><td>{bar.amount}</td></tr>)}</tbody>
-    </table>
+    </table></div>
   </>;
 }
 

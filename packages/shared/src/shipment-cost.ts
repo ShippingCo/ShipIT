@@ -31,6 +31,11 @@ export interface ShipmentCostSelectors {
  rates:{id:string;approval_id:string;courier_id:string;effective_from:string;effective_to:string}[];
  next_cursor:string|null;
 }
+/** Bookings a cost can be put on, found by customer name, docket or lot. */
+export interface ShipmentCostFinder {
+ bookings:{id:string;confirmed_at:string;customer:string|null;service:string|null;destination:string|null;parcels:{id:string;docket:string}[];lot:{id:string;code:string;name:string}|null}[];
+ lots:{id:string;code:string;name:string;bookings:number}[];
+}
 export interface ContributionFilter extends ReportFilter {settings_version_id?:string;effective_at:string|null;recorded_at:string|null;franchise_ids:string[]}
 export interface ContributionCost {
  source_id:string;revision_id:string|null;version:number;category:ShipmentCostCategory;state:ShipmentCostState;
