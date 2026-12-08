@@ -79,31 +79,3 @@
 .balance-age-chart dl { display:grid; grid-template-columns:minmax(72px,1fr) minmax(28px,1.6fr) fit-content(42%); align-items:center; gap:12px 10px; }
 .balance-age-chart dl>div,.balance-age-chart dd { display:contents; }
 .balance-age-chart dd strong { overflow-wrap:anywhere; }
-
-/* The reports shelf.
-   ---------------------------------------------------------------------------
-   Provenance: "18 Reports/PRD.md" R-1 to R-4. Cards grouped by who asks for
-   them, because a select shows one report and tells an owner nothing about
-   what exists. Each card carries the question it answers: a report's name
-   never says what it is for, which is why supporting text is required here
-   and nowhere else in the product. */
-
-.report-group { margin-bottom: 20px; }
-.report-group .t-title-sec { margin: 0 0 10px; }
-.report-cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
-.report-card {
-  display: flex; flex-direction: column; gap: 4px; width: 100%; height: 100%;
-  min-height: var(--touch-min, 44px); padding: 14px 16px; text-align: left; cursor: pointer;
-  border: 1px solid var(--md-outline-variant); border-radius: 12px; background: var(--md-surface);
-  color: inherit; font: inherit;
-  transition: border-color 120ms ease, background-color 120ms ease;
-}
-.report-card:hover:not(:disabled) { border-color: var(--md-primary); background: var(--state-hover); }
-.report-card:focus-visible { outline: 2px solid var(--md-primary); outline-offset: 2px; }
-.report-card.on { border-color: var(--md-primary); background: var(--md-primary-container); color: var(--md-on-primary-container); }
-.rc-title { font-size: 17px; line-height: 23px; font-weight: 650; }
-.rc-why { font-size: 15px; line-height: 21px; color: var(--md-on-surface-variant); }
-.report-card.on .rc-why { color: inherit; }
-.report-open { margin: 22px 0 10px; }
-
-@media (max-width: 600px) { .report-cards { grid-template-columns: 1fr; } }

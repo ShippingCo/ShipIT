@@ -1,7 +1,8 @@
 import React from 'react';
 import {afterEach,expect,it,vi} from 'vitest';
 import {cleanup,fireEvent,render,screen,within,waitFor} from '@testing-library/react';
-import {MemoryRouter} from 'react-router-dom';
+import {MemoryRouter,useLocation} from 'react-router-dom';
+import Reports from '../operations/Reports';
 import {ReportWorkspace,reportWindow,reportMoney,reportCsv} from '../operations/ReportWorkspace';
 import {createScopeController} from '../operator/scope';
 import {reportWorkspace} from '../data-access/report-workspace';
@@ -19,7 +20,7 @@ afterEach(()=>{cleanup();vi.restoreAllMocks();vi.unstubAllGlobals();});
 it('opens all five demo reports with exact assessed totals, aligned columns, payment colors and recorded delivery facts',async()=>{
  const request=transport();app();await screen.findAllByText('₹118');
  for(const [title,expected] of [['Sales register','SYN-14'],['GST summary','18%'],['Outstanding','+12025550100'],['Destinations','Mumbai'],['Delivery performance','Delivered']]){
-  const card=screen.getByText(title).closest('button')!;fireEvent.click(card);const table=await screen.findByRole('table',{name:title});expect(within(table).getAllByText(expected!)[0]).toBeVisible();expect(screen.getByText('1 row')).toBeVisible();
+  const card=screen.getByText(title).closest('button')!;fireEvent.click(card);const table=await screen.findByRole('table',{name:title});expect(within(table).getAllByText(expected!)[0]).toBeVisible();expect(within(table.closest('.card') as HTMLElement).getByText('1 row')).toBeVisible();
   if(title==='Sales register'){expect(within(table).getByText('To pay')).toHaveClass('pill-warn');expect(within(table).getAllByText('₹118')).toHaveLength(2);}
   if(title==='Outstanding')expect(within(table).getByRole('link',{name:'Call'})).toHaveAttribute('href','tel:+12025550100');
   if(title==='Delivery performance'){expect(within(table).getByText('Delivered')).toHaveClass('st-delivered');expect(within(table).getByText('2')).toBeVisible();}
@@ -36,4 +37,56 @@ it('keeps exact paise, Kolkata fiscal boundaries and CSV formula escaping',()=>{
 });
 it('rejects a report response for another requested period',async()=>{
  transport();const c=controller(),source=reportWorkspace(scopedApi(c));await expect(source.finance('2026-01-01','2026-01-02')).resolves.toBeDefined();vi.stubGlobal('fetch',vi.fn(async()=>json({id:id(90),organization_id:org,franchise_id:A,as_of:now,filter:{from_day:'2025-01-01',to_day:'2025-01-02',sort:'confirmed_desc'},rows:[sale],export_token:'synthetic-proof'})));await expect(source.finance('2026-01-01','2026-01-02')).rejects.toThrow();
+});
+it('groups every report on one page and opens a moved report in the same frame without the period chips',async()=>{
+ transport();app();await screen.findAllByText('₹118');
+ expect(screen.getAllByRole('heading',{level:2}).map(h=>h.textContent)).toEqual(['Money','Running the shop','Your accountant and owners']);
+ for(const title of ['Sales register','GST summary','Outstanding','Parcel costs and profit','Destinations','Delivery performance','Messages and the assistant','Accountant register','Owner summaries'])expect(screen.getByRole('button',{name:new RegExp(title)})).toBeVisible();
+ expect(screen.queryByText('Saved reports and advanced reporting tools')).toBeNull();
+ // Every report is the same card, in the same grid: no thin rows mixed in with figure cards.
+ expect(document.querySelectorAll('.report-tile')).toHaveLength(9);
+ expect(document.querySelector('.report-row')).toBeNull();
+ expect(within(screen.getByRole('button',{name:/Owner summaries/})).getByText('On WhatsApp')).toBeVisible();
+ fireEvent.click(screen.getByRole('button',{name:/Owner summaries/}));
+ expect(await screen.findByRole('heading',{level:1,name:'Owner summaries'})).toBeVisible();
+ expect(screen.queryByRole('button',{name:'This month'})).toBeNull();
+ // A moved report keeps the frame its own styles are written against (pill buttons, bordered
+ // cards, tables that scroll inside their box rather than widening the page).
+ expect(document.querySelector('.report-tool-body')).toHaveClass('service-reports','reference-service');
+ fireEvent.click(screen.getByRole('button',{name:'All reports'}));
+ expect(await screen.findByRole('heading',{level:2,name:'Money'})).toBeVisible();
+});
+it('shows only the reports a role may open and draws no empty group',async()=>{
+ transport();render(<MemoryRouter initialEntries={['/business/reports']}><ReportWorkspace controller={controller()} roles={['accountant']}/></MemoryRouter>);await screen.findAllByText('₹118');
+ for(const title of ['Sales register','GST summary','Outstanding','Parcel costs and profit','Destinations','Accountant register','Owner summaries'])expect(screen.getByRole('button',{name:new RegExp(title)})).toBeVisible();
+ expect(screen.queryByRole('button',{name:/Delivery performance/})).toBeNull();expect(screen.queryByRole('button',{name:/Messages and the assistant/})).toBeNull();
+ cleanup();transport();render(<MemoryRouter initialEntries={['/business/reports']}><ReportWorkspace controller={controller()} roles={['delivery_agent']}/></MemoryRouter>);
+ expect(await screen.findByRole('button',{name:/Delivery performance/})).toBeVisible();
+ expect(screen.getAllByRole('heading',{level:2}).map(h=>h.textContent)).toEqual(['Running the shop']);
+});
+it('lists what each customer owes under Outstanding, matching the bookings it adds up',async()=>{
+ transport();app('/business/reports/due');
+ const byCustomer=await screen.findByRole('table',{name:'Outstanding by customer'});
+ const row=within(byCustomer).getByText('Synthetic Sender').closest('tr')!;
+ expect(within(row).getByText('+12025550100')).toBeVisible();
+ expect(within(row).getByText('1')).toBeVisible();
+ expect(within(row).getAllByText('₹118')[0]).toBeVisible();
+ expect(within(await screen.findByRole('table',{name:'Outstanding'})).getAllByText('₹118')[0]).toBeVisible();
+});
+function Where(){const l=useLocation();return <output data-testid="where">{l.pathname+l.search}</output>;}
+it('sends old saved-report links to the report that now holds them, and old advanced links to the grid',async()=>{
+ const saved=id(91);
+ for(const [from,to] of [['/business/reports?owner_report='+saved,'/business/reports/owner?owner_report='+saved],['/business/reports?accountant_snapshot='+saved,'/business/reports/accountant?accountant_snapshot='+saved],['/business/reports?contribution_snapshot='+saved,'/business/reports/costs?contribution_snapshot='+saved],['/business/reports?effectiveness_snapshot='+saved,'/business/reports/messages?effectiveness_snapshot='+saved],['/business/reports?view=advanced','/business/reports'],['/business/reports?ageing_snapshot='+saved,'/business/reports']]){
+  transport();render(<MemoryRouter initialEntries={[from!]}><Where/><Reports controller={controller()} roles={['franchise_admin']}/></MemoryRouter>);
+  await waitFor(()=>expect(screen.getByTestId('where')).toHaveTextContent(to!,{normalizeWhitespace:false}));
+  expect(screen.getByTestId('where').textContent).toBe(to);
+  expect(screen.queryByText('Saved reports and advanced reporting tools')).toBeNull();
+  cleanup();
+ }
+});
+it('says so when the saved report scope cannot be read, rather than silently capturing without it',async()=>{
+ const request=transport();const base=request.getMockImplementation()!;
+ request.mockImplementation(async(path:string,options?:RequestInit)=>path.includes('/settings/franchise')?new Response('{}',{status:503}):base(path,options));
+ app('/business/reports/costs');
+ expect(await screen.findByText('Report scope preference could not be resolved. No saved preference was applied.')).toBeVisible();
 });

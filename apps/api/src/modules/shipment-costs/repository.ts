@@ -1,5 +1,5 @@
 import {randomUUID} from 'node:crypto';
-import {reportLimits,type ShipmentCostRevision,type ShipmentCostInput,type ShipmentCostEvidence,type ShipmentCostSelectors} from '@shippingco/shared';
+import {reportLimits,type ShipmentCostRevision,type ShipmentCostInput,type ShipmentCostEvidence,type ShipmentCostSelectors,type ShipmentCostFinder} from '@shippingco/shared';
 import {scopedQuery,assertTenantAccess,type TenantAccess} from '../security/scope.ts';
 import {HttpError} from '../../plugins/errors.ts';
 import type {RateConfig,RateRow} from '../carriers/rate-validation.ts';
@@ -61,6 +61,16 @@ export async function selectors(s:TenantAccess,cursor:string|null):Promise<Shipm
  const rates=(await scopedQuery<ShipmentCostSelectors['rates'][number]>(s,[...actions],`SELECT r.id,a.id approval_id,i.courier_id,r.config->'policy'->>'effective_from' effective_from,r.config->'policy'->>'effective_to' effective_to FROM shipit.carrier_rate_imports r JOIN shipit.carrier_rate_approvals a ON a.organization_id=r.organization_id AND a.franchise_id=r.franchise_id AND a.import_id=r.id JOIN shipit.carrier_installations i ON i.organization_id=r.organization_id AND i.franchise_id=r.franchise_id AND i.id=r.installation_id WHERE {{franchise:r.organization_id:r.franchise_id}} AND r.purpose='courier_purchase_estimate' AND ($1::uuid IS NULL OR r.id>$1) ORDER BY r.id LIMIT 101`,[cursor])).rows;
  const boundaries=[bookings,expenses,rates].filter(rows=>rows.length>100).map(rows=>rows[99]!.id).sort(),next=boundaries[0]??null;
  return {bookings:bookings.filter(r=>!next||r.id<=next),expenses:expenses.filter(r=>!next||r.id<=next),rates:rates.filter(r=>!next||r.id<=next),next_cursor:next};
+}
+
+/** Search is a contains match on customer name or lot, a prefix match on docket; LIKE wildcards are literal. */
+export async function finder(s:TenantAccess,q:string|null,lot:string|null):Promise<ShipmentCostFinder>{
+ const like=q===null?null:q.replace(/[\\%_]/g,m=>'\\'+m),limit=lot?100:30;
+ const parcel=`shipit.parcels p WHERE p.organization_id=b.organization_id AND p.franchise_id=b.franchise_id AND p.booking_id=b.id`;
+ const member=`shipit.lot_memberships m JOIN shipit.lots l ON l.organization_id=m.organization_id AND l.franchise_id=m.franchise_id AND l.id=m.lot_id WHERE m.organization_id=b.organization_id AND m.franchise_id=b.franchise_id AND m.booking_id=b.id AND m.ended_at IS NULL AND l.state='active'`;
+ const bookings=(await scopedQuery<ShipmentCostFinder['bookings'][number]>(s,[...actions],`SELECT b.id,${instantSql('b.confirmed_at')} confirmed_at,b.customer_snapshot->>'name' customer,b.pricing_snapshot->'inputs'->>'service' service,b.pricing_snapshot->'inputs'->>'destination_key' destination,COALESCE((SELECT jsonb_agg(jsonb_build_object('id',p.id,'docket',p.docket) ORDER BY p.docket,p.id) FROM ${parcel}),'[]'::jsonb) parcels,(SELECT jsonb_build_object('id',l.id,'code',l.code,'name',l.name) FROM ${member} ORDER BY m.started_at DESC,m.id DESC LIMIT 1) lot FROM shipit.bookings b WHERE {{franchise:b.organization_id:b.franchise_id}} AND ($1::text IS NULL OR b.customer_snapshot->>'name' ILIKE '%'||$1||'%' OR EXISTS(SELECT 1 FROM ${parcel} AND p.docket ILIKE $1||'%') OR EXISTS(SELECT 1 FROM ${member} AND (l.name ILIKE '%'||$1||'%' OR l.code ILIKE '%'||$1||'%'))) AND ($2::uuid IS NULL OR EXISTS(SELECT 1 FROM ${member} AND l.id=$2)) ORDER BY b.confirmed_at DESC,b.id DESC LIMIT $3`,[like,lot,limit])).rows;
+ const lots=lot?[]:(await scopedQuery<ShipmentCostFinder['lots'][number]>(s,[...actions],`SELECT l.id,l.code,l.name,(SELECT count(DISTINCT m.booking_id) FROM shipit.lot_memberships m WHERE m.organization_id=l.organization_id AND m.franchise_id=l.franchise_id AND m.lot_id=l.id AND m.ended_at IS NULL)::int bookings FROM shipit.lots l WHERE {{franchise:l.organization_id:l.franchise_id}} AND l.state='active' AND ($1::text IS NULL OR l.name ILIKE '%'||$1||'%' OR l.code ILIKE '%'||$1||'%') ORDER BY l.updated_at DESC,l.id DESC LIMIT 12`,[like])).rows;
+ return {bookings,lots};
 }
 
 export async function auditRead(s:TenantAccess,operation:'read'|'list'|'selectors',source:string|null){

@@ -1,5 +1,5 @@
 import React,{useMemo,useRef,useState} from 'react';
-import {Link,useLocation,useNavigate,useSearchParams} from 'react-router-dom';
+import {useLocation,useNavigate,useSearchParams} from 'react-router-dom';
 import {canAdminister,type OperatorRole,type PerformanceRow,type SalesAmounts} from '@shippingco/shared';
 import type {ScopeController} from '../operator/scope';
 import {scopedApi} from '../data-access/scoped-api';
@@ -10,15 +10,16 @@ import {useResource} from './hooks';
 import {DataRefresh,Loading,Failure} from './AsyncState';
 import {businessDay,dayStart,shiftDay} from './business-dates';
 import {formatKolkata} from './format';
-import {ReportCard} from '../components/workspace/ServiceCards';
+import {ReportTile} from './ReportTile';
 import {FilterChips,IconTile} from '../components/m3/Controls';
 import {Card,EmptyState} from '../components/m3/Surface';
 import {Button} from '../components/m3/Button';
 import {Msym} from '../components/m3/Icon';
 import DataTable,{type Column} from '../components/m3/DataTable';
 import {PageHeader} from '../components/workspace/Workspace';
+import {reportGroups,reportTools,canOpenTool,ReportTool,type ReportGroup} from './report-tools';
 import './report-workspace.css';
-export const reportCatalog=[{id:'sales',icon:'list_alt',title:'Sales register',desc:'Every assessed booking with its charges and tax'},{id:'gst',icon:'receipt_long',title:'GST summary',desc:'Taxable value and GST, grouped by rate'},{id:'due',icon:'currency_rupee',title:'Outstanding',desc:'Booking balances still to be collected'},{id:'city',icon:'pin_drop',title:'Destinations',desc:'Where your parcels and billed amounts go'},{id:'delivery',icon:'check_circle',title:'Delivery performance',desc:'Recorded deliveries, delays and failed attempts'}];
+export const reportCatalog:{id:string;icon:string;title:string;desc:string;group:ReportGroup}[]=[{id:'sales',icon:'list_alt',title:'Sales register',desc:'Every assessed booking with its charges and tax',group:'money'},{id:'gst',icon:'receipt_long',title:'GST summary',desc:'Taxable value and GST, grouped by rate',group:'money'},{id:'due',icon:'currency_rupee',title:'Outstanding',desc:'Booking balances still to be collected',group:'money'},{id:'city',icon:'pin_drop',title:'Destinations',desc:'Where your parcels and billed amounts go',group:'shop'},{id:'delivery',icon:'check_circle',title:'Delivery performance',desc:'Recorded deliveries, delays and failed attempts',group:'shop'}];
 const periods=[{value:'month',label:'This month'},{value:'lastmonth',label:'Last month'},{value:'quarter',label:'This quarter'},{value:'fy',label:'Financial year'}];
 export function reportWindow(period:string,now=new Date()){
  const today=businessDay(now),y=Number(today.slice(0,4)),m=Number(today.slice(5,7)),first=(year:number,month:number)=>`${year}-${String(month).padStart(2,'0')}-01`;
@@ -40,9 +41,11 @@ interface Bar{label:string;value:bigint;tone?:string}
 export function ReportWorkspace({controller,roles}:{controller:ScopeController;roles:readonly OperatorRole[]}){
  const api=useMemo(()=>scopedApi(controller),[controller]),source=useMemo(()=>reportWorkspace(api),[api]),nav=useNavigate(),location=useLocation(),[params,setParams]=useSearchParams();
  const selected=location.pathname.split('/')[3],meta=reportCatalog.find(r=>r.id===selected),period=['month','lastmonth','quarter','fy'].includes(params.get('period')??'')?params.get('period')!:'month',win=reportWindow(period);
+ const tool=reportTools.find(t=>t.id===selected),[toolBusy,setToolBusy]=useState(false);
  const canFinance=roles.some(r=>['org_admin','franchise_admin','accountant'].includes(r)),canDelivery=roles.some(r=>['org_admin','franchise_admin','operator','dispatcher','read_only','delivery_agent'].includes(r)),hasParties=roles.some(r=>['org_admin','franchise_admin','operator','dispatcher','read_only'].includes(r));
  const canExport=meta?.id==='delivery'?canAdminister(roles,'operations.export'):canAdminister(roles,'financial.export')||roles.includes('accountant');
- const data=useResource(api.franchise+'report-workspace:'+win.from+':'+win.to,async(signal:AbortSignal)=>{const [finance,delivery,items]=await Promise.all([canFinance?source.finance(win.from,win.to,signal):Promise.resolve(null),canDelivery?source.delivery(win.from,win.to,signal):Promise.resolve(null),hasParties?allLotPages(cursor=>parcels(api).list({limit:100,cursor},signal)):Promise.resolve([])]);return {finance,delivery,items};});
+ // A moved report brings its own data; the period figures are only for the grid and the five live reports.
+ const data=useResource(api.franchise+'report-workspace:'+(tool?'tool':win.from+':'+win.to),async(signal:AbortSignal)=>{if(tool)return {finance:null,delivery:null,items:[]};const [finance,delivery,items]=await Promise.all([canFinance?source.finance(win.from,win.to,signal):Promise.resolve(null),canDelivery?source.delivery(win.from,win.to,signal):Promise.resolve(null),hasParties?allLotPages(cursor=>parcels(api).list({limit:100,cursor},signal)):Promise.resolve([])]);return {finance,delivery,items};});
  const [notice,setNotice]=useState(''),[busy,setBusy]=useState(false),view=useRef<TableRow[]>([]),captured=data.value;
  const metadata=new Map<string,ParcelRead[]>();for(const p of captured?.items??[]){const entries=metadata.get(p.booking_id)??[];entries.push(p);metadata.set(p.booking_id,entries);}
  const deliveries=captured?.delivery?.rows??[],byBooking=new Map(deliveries.map(r=>[r.booking_id,r]));
@@ -53,6 +56,12 @@ export function ReportWorkspace({controller,roles}:{controller:ScopeController;r
  const text=(key:string,label:string,type:'text'|'enum'|'date'|'num'='text'):Column<TableRow>=>({key,label,type,render:r=>key==='docket'?<span className="mono">{r[key]}</span>:key==='date'?formatKolkata(String(r[key]),{day:'numeric',month:'numeric',year:'numeric'}):key==='booked'?formatKolkata(String(r[key])):String(r[key]??'Not recorded')});
  const money=(key:string,label:string):Column<TableRow>=>({key,label,type:'money',accessor:r=>Number(r[key])/100,render:r=>reportMoney(String(r[key])),total:true,aggregate:visible=>reportMoney(visible.reduce((n,r)=>n+BigInt(String(r[key])),0n))});
  const number=(key:string,label:string):Column<TableRow>=>({...text(key,label,'num'),total:true});
+ // Outstanding, one line per customer: who to call first, from the same booking rows.
+ const debtors:TableRow[]=[];
+ if(meta?.id==='due'){const groups=new Map<string,Sale[]>();for(const r of outstanding){const key=r.customer+'\u0000'+r.phone;groups.set(key,[...(groups.get(key)??[]),r]);}
+  for(const [key,items] of groups)debtors.push({id:key,customer:items[0]!.customer,phone:items[0]!.phone||'Not recorded',count:items.length,oldest:Math.max(...items.map(r=>r.age)),amount:String(total(items,'outstanding'))});
+  debtors.sort((a,b)=>BigInt(String(b.amount))>BigInt(String(a.amount))?1:BigInt(String(b.amount))<BigInt(String(a.amount))?-1:0);}
+ const debtorColumns:Column<TableRow>[]=[text('customer','Customer'),text('phone','Phone'),number('count','Bookings'),text('oldest','Oldest (days)','num'),money('amount','Amount')];
  if(meta?.id==='sales'){
   rows=sales.map(r=>({id:r.id,docket:r.docket,date:r.confirmed_at,customer:r.customer,destination:r.destination,service:r.service,taxable:r.amounts.taxable,cgst:r.amounts.cgst,sgst:r.amounts.sgst,igst:r.amounts.igst,total:r.amounts.gross,payment:paymentLabel(r)}));
   columns=[text('docket','Docket'),text('date','Date','date'),text('customer','Customer'),text('destination','Destination','enum'),text('service','Service','enum'),money('taxable','Taxable'),money('cgst','CGST'),money('sgst','SGST'),money('igst','IGST'),money('total','Total'),{key:'payment',label:'Payment',type:'enum',render:r=><span className={`pill ${r.payment==='Paid'?'st-delivered':r.payment==='To pay'||r.payment==='Part paid'?'pill-warn':'st-booked'}`}>{r.payment}</span>}];
@@ -73,14 +82,31 @@ export function ReportWorkspace({controller,roles}:{controller:ScopeController;r
  }
  async function download(){if(!meta||!captured||busy||!canExport)return;setBusy(true);setNotice('');try{const evidence=meta.id==='delivery'?captured.delivery:captured.finance;if(!evidence)return;const result=await source.execute(source.authorize(meta.id==='delivery'?'delivery':'finance',evidence.export_token));if(result.id!==evidence.id)throw Error('Report identity changed');const selected=view.current,visibleColumns=columns.filter(c=>c.key!=='call'),values=selected.map(row=>visibleColumns.map(c=>{const value=row[c.key];return c.type==='money'?decimal(String(value)):value;}));const csv=reportCsv(['Report','Period','Captured at',...visibleColumns.map(c=>String(c.label))],values.map(row=>[meta.title,win.label,evidence.as_of,...row]));const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})),link=document.createElement('a');link.href=url;link.download=`${meta.id}-${win.from}-${win.to}.csv`;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);setNotice(`Exported ${selected.length} row${selected.length===1?'':'s'} from the current filtered view.`);}catch{setNotice('Export could not be authorized. Refresh the report and check your access before trying again.');}finally{setBusy(false);}}
  const allowed=meta?.id==='delivery'?canDelivery:canFinance;
+ const back=<button className="backlink" disabled={toolBusy} onClick={()=>nav('/business/reports?period='+period)}><Msym name="arrow_back"/>All reports</button>;
+ if(tool)return <div className="page live-reports report-tool">
+  {back}<div className="rep-head"><IconTile name={tool.icon} size="lg"/><div className="u-grow"><h1 className="rep-title">{tool.title}</h1><p className="rep-desc">{tool.desc}</p></div></div>
+  <ReportTool id={tool.id} controller={controller} roles={roles} busy={setToolBusy}/>
+ </div>;
+ // Every report a role may open, grouped by who asks for it. An empty group is not drawn.
+ const figures=reportCatalog.filter(r=>r.id==='delivery'?canDelivery:canFinance),tools=reportTools.filter(t=>canOpenTool(t.id,roles));
  return <div className="page live-reports">
   {/* The index carries the page title; a report that has been opened carries its own. */}
   {!meta&&<PageHeader title="Reports"/>}
-  {meta&&<><button className="backlink" onClick={()=>nav('/business/reports?period='+period)}><Msym name="arrow_back"/>All reports</button><div className="rep-head"><IconTile name={meta.icon} size="lg"/><div className="u-grow"><h1 className="rep-title">{meta.title}</h1><p className="rep-desc">{meta.desc} · {win.label}</p></div><Button icon="download" variant="outlined" onClick={()=>{void download();}} disabled={!canExport||busy||!rows.length||data.phase!=='ready'}>Export</Button></div></>}
+  {meta&&<>{back}<div className="rep-head"><IconTile name={meta.icon} size="lg"/><div className="u-grow"><h1 className="rep-title">{meta.title}</h1><p className="rep-desc">{meta.desc} · {win.label}</p></div><Button icon="download" variant="outlined" onClick={()=>{void download();}} disabled={!canExport||busy||!rows.length||data.phase!=='ready'}>Export</Button></div></>}
  <div className="report-period"><FilterChips options={periods} value={period} onChange={v=>{setNotice('');setParams({period:v});}}/><DataRefresh resource={data} disabled={busy}/></div>{notice&&<p role="status">{notice}</p>}
- {!meta?<><div className="repgrid">{reportCatalog.filter(r=>r.id==='delivery'?canDelivery:canFinance).map(r=><ReportCard key={r.id} icon={r.icon} title={r.title} description={r.desc} metric={headlines[r.id]!.metric} detail={data.phase==='loading'?'Loading…':data.phase==='error'?'Figures unavailable':headlines[r.id]!.detail} onClick={()=>nav('/business/reports/'+r.id+'?period='+period)}/>)}</div>{data.phase==='error'&&<Failure label="Report figures could not be loaded." retry={data.reload}/>}</>:!allowed?<p role="alert">This report is unavailable for your role.</p>:data.phase==='loading'&&!data.value?<Loading label="Loading report figures…"/>:data.phase==='error'?<Failure label="Report figures could not be loaded." retry={data.reload}/>:!rows.length?<Card><EmptyState icon="query_stats" title={`Nothing in ${win.label}`} sub="No assessed records match this report. Try another period."/></Card>:<><Card pad className="rep-chart">{meta.id==='sales'?<DailyChart bars={bars}/>:<ReportBars bars={bars} money={meta.id!=='delivery'}/>}</Card><Card><DataTable key={meta.id+period} caption={meta.title} rows={rows} columns={columns} viewRef={view}/>{meta.id==='gst'&&<p className="rep-note"><Msym name="info"/><span>Tax figures come from each assessed booking and its recorded financial corrections. This report does not calculate or change GST.</span></p>}</Card></>}
- {captured&&<p className="rep-note">Captured {formatKolkata((meta?.id==='delivery'?captured.delivery:captured.finance??captured.delivery)!.as_of)} · Asia/Kolkata. Refresh to include newer records.</p>}
- <p className="report-advanced"><Link to="/business/reports?view=advanced">Saved reports and advanced reporting tools</Link></p>
+ {!meta?<>{data.phase==='error'&&<Failure label="Report figures could not be loaded." retry={data.reload}/>}{reportGroups.map(group=>{
+   const cards=figures.filter(r=>r.group===group.id),rowsInGroup=tools.filter(t=>t.group===group.id);
+   if(!cards.length&&!rowsInGroup.length)return null;
+   return <section key={group.id} className="report-group" aria-labelledby={'report-group-'+group.id}>
+    <h2 id={'report-group-'+group.id} className="report-group-title">{group.label}</h2>
+    {/* One card, one grid: figure reports show this period's figure, the rest say what they give you. */}
+    <div className="report-tiles">
+     {cards.map(r=><ReportTile key={r.id} icon={r.icon} title={r.title} description={r.desc} metric={headlines[r.id]!.metric} detail={data.phase==='loading'?'Loading…':data.phase==='error'?'Figures unavailable':headlines[r.id]!.detail} onClick={()=>nav('/business/reports/'+r.id+'?period='+period)}/>)}
+     {rowsInGroup.map(t=><ReportTile key={t.id} icon={t.icon} title={t.title} description={t.desc} tag={t.tag} onClick={()=>nav('/business/reports/'+t.id+'?period='+period)}/>)}
+    </div>
+   </section>;
+  })}</>:!allowed?<p role="alert">This report is unavailable for your role.</p>:data.phase==='loading'&&!data.value?<Loading label="Loading report figures…"/>:data.phase==='error'?<Failure label="Report figures could not be loaded." retry={data.reload}/>:!rows.length?<Card><EmptyState icon="query_stats" title={`Nothing in ${win.label}`} sub="No assessed records match this report. Try another period."/></Card>:<><Card pad className="rep-chart">{meta.id==='sales'?<DailyChart bars={bars}/>:<ReportBars bars={bars} money={meta.id!=='delivery'}/>}</Card><Card><DataTable key={meta.id+period} caption={meta.title} rows={rows} columns={columns} viewRef={view}/>{meta.id==='gst'&&<p className="rep-note"><Msym name="info"/><span>Tax figures come from each assessed booking and its recorded financial corrections. This report does not calculate or change GST.</span></p>}</Card>{meta.id==='due'&&debtors.length>0&&<Card className="rep-debtors"><DataTable key={'debtors'+period} caption="Outstanding by customer" rows={debtors} columns={debtorColumns}/></Card>}</>}
+ {(()=>{const evidence=captured&&(meta?.id==='delivery'?captured.delivery:captured.finance??captured.delivery);return evidence&&<p className="rep-note">Captured {formatKolkata(evidence.as_of)} · Asia/Kolkata. Refresh to include newer records.</p>;})()}
  </div>;
 }
 function ReportBars({bars,money}:{bars:Bar[];money:boolean}){const peak=bars.reduce((n,b)=>b.value>n?b.value:n,1n);return <ul className="rows report-bars">{bars.map(b=><li key={b.label}><span className="rows-lbl" title={b.label}>{b.label}</span><span className="rows-track"><span className={`rows-fill${b.tone?' tone-'+b.tone:''}`} style={{width:`${Number((b.value>0n?b.value:0n)*10000n/peak)/100}%`}}/></span><span className="rows-val">{money?reportMoney(b.value):String(b.value)}</span></li>)}</ul>;}

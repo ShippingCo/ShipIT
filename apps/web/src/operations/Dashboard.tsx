@@ -106,7 +106,7 @@ export default function OperationsDashboard({controller,roles,workspaceName}:{co
   // ---- money -------------------------------------------------------------------------
   const snapshot=money.snapshot,outstanding=snapshot?.totals.outstanding;
   const stale=snapshot?BigInt(snapshot.buckets['31_60'])+BigInt(snapshot.buckets['61_plus']):0n;
-  const moneyLink=snapshot?'/business/reports?ageing_snapshot='+snapshot.id:canFinance?'/business/reports':'/business/packages';
+  const moneyLink=canFinance?'/business/reports/due':'/business/packages';
   const moneyBars=snapshot?(()=>{
     const rows=[['0_30','Under a month','0–30 days'],['31_60','1–2 months','31–60 days'],['61_plus','Over 2 months','61 days or more'],
       ['unknown','No date','Date unavailable'],['future','Future','Future booking date']] as const;
